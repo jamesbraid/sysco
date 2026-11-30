@@ -119,18 +119,6 @@ which ones.
 The Origin 300 L1's requests, registers and protocols are done. The firmware functions are barely started. The open questions are in [questions/](questions/README.md).
 If you spot a mistake or have a manual we don't, [open an issue](https://github.com/jamesbraid/sysco/issues).
 
-<!-- coverage:begin -->
-<!-- Generated from the firmware block of COVERAGE.md; do not edit. Regenerate: retools/tools/re-run python3 retools/tools/sysco/sysco_tables.py -->
-| Table | Rows | Understood | Located | % understood | % located or better |
-|---|---:|---:|---:|---:|---:|
-| [images](generated/inventory/images.jsonl) | 219 | 28 | 44 | 12.8 | 32.9 |
-| [packages](generated/inventory/packages.jsonl) | 70 | 4 | 66 | 5.7 | 100.0 |
-| [firmware-functions](generated/inventory/firmware-functions.jsonl) | 191808 | 672 | 111850 | 0.4 | 58.7 |
-| [request-codes](generated/inventory/request-codes.jsonl) | 201 | 198 | 3 | 98.5 | 100.0 |
-| [io-registers](generated/inventory/io-registers.jsonl) | 44 | 44 | 0 | 100.0 | 100.0 |
-| [protocols](generated/inventory/protocols.jsonl) | 39 | 39 | 0 | 100.0 | 100.0 |
-<!-- coverage:end -->
-
 ## License
 
 [BSD 3-Clause](LICENSE). The `retools/` scripts started life as gr4's and keep its notice. No SGI binaries in
