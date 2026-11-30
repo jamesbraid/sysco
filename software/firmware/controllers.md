@@ -2,7 +2,7 @@
 
 SGI built five generations of system controller. This repository started with the last two (the L1 and L2 of the Origin 300 and Origin 3000 era). This note covers all of them: what each serves, what runs it, what we hold and what we do not, and the reading jobs that follow. Findings that are not read from a shipped image are marked as hints, per [AGENTS.md](../../AGENTS.md). No hardware is available and none is scheduled here.
 
-Media are named by title. [../IRIX_FILES.md](../../references/irix-files.md) lists the files and carriers; [firmware-versions.md](../../references/firmware-versions.md) lists the L1 and L2 sets; [inventory/images.tsv](../../generated/inventory/images.tsv) has every held image with size, hash and version.
+Media are named by title. [../IRIX_FILES.md](../../references/irix-files.md) lists the files and carriers; [firmware-versions.md](../../references/firmware-versions.md) lists the L1 and L2 sets; [inventory/images.tsv](../../generated/inventory/images.jsonl) has every held image with size, hash and version.
 
 ## The families
 

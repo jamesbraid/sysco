@@ -65,6 +65,28 @@ The five `formats/l1_pkg<n>_console/format.toml` files are written by `tools/l1_
 
 Small and often, straight to `main`. Subjects are lowercase, component-prefixed imperatives (`software/firmware/l1: read the M-Bus start sequence`); bodies say why.
 
+## Inventory status
+
+- Never edit anything under `generated/inventory/`, nor the `inventory:` and `re-status:` blocks of
+  `COVERAGE.md` and `README.md`. They are generated. Fix the page or header, then regenerate.
+- Before pushing a change to a page or header, run `retools/tools/re-run python3 retools/tools/inventory.py
+  status` (no `root/` needed) and commit what it changes in the same commit as the page.
+- Rebuild the checklist with `retools/tools/re-run python3 retools/tools/inventory.py checklist` (needs
+  `root/`) only when `inventory.py checklist --check` says it is stale: you changed the binaries, the inventory
+  config, a header or table the config names, a family block's pattern, or retools' `inventory.py`.
+  Commit the rebuilt files with that change.
+- To do: no entry explains the row, or an entry only names it. Partial: an entry says where it is but not
+  what it does. Done: an entry states its role and effect with a derivation of its own, or says no shipped
+  software depends on it.
+- The README block is produced by `inventory.py status` from `generated/inventory/summary.json`, between
+  `<!-- re-status:begin -->` and `<!-- re-status:end -->`. If a README has no markers, status inserts them after
+  the first paragraph.
+- When CI fails the status check: run `inventory.py status` locally and commit the result. If it says the
+  checklist is stale, run `inventory.py checklist --check` to see which part changed and rebuild the checklist.
+  A sibling pinned at a commit with no `roles.json` is skipped and named in the README; once that sibling has
+  landed one, run `inventory.py status --update-pins` to turn the cross-check on. Never rebase around a
+  generated file: take either side and regenerate.
+
 ## Where new work goes
 
 There is no `evidence/` directory. File each page by what it is about:
@@ -77,7 +99,7 @@ There is no `evidence/` directory. File each page by what it is about:
 - `references/`: what we hold and cite: binary, PROM and firmware lists with checksums, scope lists, source lists.
   Code submodules stay under `references/code/`.
 - `generated/`: tool output that is regenerated and never hand-edited (`generated/inventory/`, diff tables, symbol
-  tables, register output). Hand-kept audit tables sit in `generated/inventory/audits.tsv` by exception.
+  tables, register output). Hand-kept audit tables sit in `generated/inventory/audits.jsonl` by exception.
 - `COVERAGE.md` at the root: progress tallies. The inventory block in it is rewritten by `retools/tools/inventory.py`.
 - `questions/`: open questions.
 

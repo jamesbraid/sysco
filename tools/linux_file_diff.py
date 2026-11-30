@@ -3,7 +3,7 @@
 
 Usage: retools/tools/re-run python3 tools/linux_file_diff.py [--out generated/version-diffs]
 
-Reads the generated table generated/inventory/arm-linux-files.tsv (one row per CramFS entry of each
+Reads the generated table generated/inventory/arm-linux-files.jsonl (one row per CramFS entry of each
 Linux L1 package, with type, mode, size, sha256 and symlink target). Each pair below is compared
 by path. The output lists the paths that are added, removed or changed, not the unchanged ones.
 The kernels inside the packages are compared byte by byte, run by run of differing bytes; each run
@@ -19,6 +19,7 @@ import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sysco_tables as st  # noqa: E402
+import inventory_io  # noqa: E402
 
 OUT = os.path.join(st.REPO, st.VERSION_DIFFS_DIR)
 PAIRS = [
@@ -29,11 +30,8 @@ PAIRS = [
 
 def load(path):
     tab = {}
-    with open(path) as f:
-        next(f)
-        for line in f:
-            pkg, p, kind, mode, size, sha, target = (line.rstrip('\n').split('\t') + [''] * 7)[:7]
-            tab.setdefault(pkg, {})[p] = (kind, mode, size, sha, target)
+    for r in inventory_io.read_jsonl(path):
+        tab.setdefault(r['package'], {})[r['path']] = (r['type'], r['mode'], str(r['bytes']), r['sha256'], r['target'])
     return tab
 
 
@@ -79,7 +77,7 @@ def main():
         (rn, ino), (ro, io_) = [tuple(x.split(':l1#')) for x in (new, old)]
         for r in kernel_rows((rn, int(ino)), (ro, int(io_)), new + ' vs ' + old):
             krows.append(r)
-    inv = load(os.path.join(st.REPO, st.INVENTORY_DIR, 'arm-linux-files.tsv'))
+    inv = load(os.path.join(st.REPO, st.INVENTORY_DIR, 'arm-linux-files.jsonl'))
     rows = [['pair', 'label', 'path', 'change', 'old_type', 'new_type', 'old_sha256', 'new_sha256', 'old_bytes',
              'new_bytes', 'old_target', 'new_target']]
     summary = collections.OrderedDict()
