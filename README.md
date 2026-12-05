@@ -20,7 +20,7 @@ Done is a role written, graded and cited; Partial is located but not yet explain
 | ucode | 0 | 0 | 0 | 0 | 0.0 | - |
 | spec-registers | 0 | 0 | 0 | 0 | 0.0 | - |
 
-Checklist key `81d234b25db4` (159 files in scope); cross-workspace check: skipped.
+Checklist key `0b796229b9fb` (159 files in scope); cross-workspace check: skipped.
 <!-- re-status:end -->
 
 It's all read out of the firmware images and host tools that ship with IRIX, plus the public IRIX source, SGI
