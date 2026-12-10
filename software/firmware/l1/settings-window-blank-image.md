@@ -114,7 +114,7 @@ The chosen fields, relative to record 1:
 |---|---|---|---|
 | rack | big-endian word at `+0`, bits 23:14 (byte 1 and the top two bits of byte 2) | 10 bits | The boot task builds the 16-bit router address as `(rack & 0x3ff) << 6 \| (bay & 0x3f)` (`0xffe105d8` to `0xffe10602`) and gives it to the router (`0xffe78464`). Rack and bay are also copied into the first module record (`0xffe3140a` to `0xffe3143e`). E |
 | bay | byte `+2`, bits 5:0 | 6 bits | as above. E |
-| partition | byte `+0x1f` | 8 bits | copied into the first module record; a value of `0xff` or more is replaced by 0 and written back to the setting (`0xffe31446` to `0xffe3146a`). E |
+| partition | byte `+0x1f` | 8 bits | copied into the first module record; a value of `0xff` or more is replaced by 0 and written back to the setting (`0xffe31446` to `0xffe3146a`). E. The `brick` status line prints the word `none` for 0 and not the digit (package 1 `0xffe14532` to `0xffe14546`, package 2 `0xffe19d0a` to `0xffe19d1e`; E, see [chimera-env-tables.md](chimera-env-tables.md#the-brick-line-and-the-serial-line-e)) |
 | brick type | byte `+0x22` | 1 character | read as setting 9 by the identity routine only when the board identification records name no brick; see [personalities.md](personalities.md) and [cbrick-mbus-registration.md](cbrick-mbus-registration.md). The accepted characters include `C` (`0x43`). E for the location and the fall-back role |
 | brick sub-type | byte `+0x47` | 1 character | setting 16, kept as the pseudo-type only when it is one of the 31 accepted letters. E |
 | auto power-up | byte `+0x04` bit 7 | 1 bit | setting `0x32`; the automatic power-up task is created only for the listed brick types and only when this is non-zero (`0xffe30044`). Blank: 0. E |
