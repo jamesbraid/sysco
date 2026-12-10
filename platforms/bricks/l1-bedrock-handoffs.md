@@ -101,6 +101,8 @@ Cost of one pass, C-brick, in ticks: hold = 10 per present module with type in t
 
 The plain `power up` path waits **50 ticks** (`moveq #$32` at `0xffe4d14e`, delay call at `0xffe4d152`) before this `reset(5)` for the brick types listed in [power-reset-cbrick.md](../../software/firmware/l1/power-reset-cbrick.md) section 2, item 6, and calls it at once for the others (established). The `reset hold` command (`0xffe198f4`) calls `0xffe4f2f0(1)` (hold only, with the parallel-port pulse). The `reset` command is refused with "ERROR: power appears off." unless the supply-state routine reports all on (established, [power-reset-cbrick.md](../../software/firmware/l1/power-reset-cbrick.md)).
 
+**Does a C-brick `reset` reach an I-brick's bridge?** No line does: the C-brick's reset hold and release write only its own expanders (`BEDROCK CNTL 1` and `2`, section 3), and the I-brick's bridge resets are the three bits of its own `XBRIDGE CONTROL` expander at wire `0x48`, which only the I-brick's L1 drives ([power-reset-ibrick-rbrick.md](../../software/firmware/l1/power-reset-ibrick-rbrick.md)). The C-brick `reset`, `reset hold` and `power up` handlers act on this brick only ([power-reset-cbrick.md](../../software/firmware/l1/power-reset-cbrick.md), E for the handlers and their direct callees). The one way a C-brick's L1 can cause an I-brick bridge reset is to forward a text line with a `*`, `ctc` or `cti` prefix over the peer link, which the I-brick's L1 then runs through its own console parser (I: the forwarding is read, the far end's parse is the same command table). Bit-to-chip-input wiring stays U (section 12).
+
 ## 6. Triggers of each hand-off
 
 | Trigger | Calls | Reason | Gating | Grade |
