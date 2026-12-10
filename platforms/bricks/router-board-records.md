@@ -197,6 +197,8 @@ The expander indexes are shared in pairs with opposite halves: `INT N1` and `INT
 
 Reading (inferred): if the record at position `k` is router port `k`, the masks fall out exactly (port 8 wraps to bit 0), and the external names land on ports 1, 6, 7, 8 as the connector labels say. That puts the internal links at port 2 = node 1, port 3 = node 2, port 4 = node 0, port 5 = node 3. The image never states a router port number, so the mapping from position to number is not read. It differs from a plain "node *n* on port *n* + 2" order: here node 0 sits on port 4 and nodes 1 and 2 on ports 2 and 3. The pairing of the internal links on expanders (`N0` with `N1`, `N2` with `N3`) holds in either order. No IRIX 6.5.7 source maps an Origin 3000 node board to a router port (that tree has no Origin 3000 compute-brick code), and the IP35 boot firmware was not read for this.
 
+**What the Cx-brick addendum says (published manual, `007-4572-001` printed page 11, front-panel figure on page 10).** The four NUMAlink 3 connectors are labelled left to right `NUMAlink 1 Port A`, `NUMAlink 8 Port H`, `NUMAlink 7 Port G` and `NUMAlink 6 Port F`; ports A and F connect to a single Cx-brick (one and the same, as the manual words it), and ports G and H each to a separate R-brick. The figure draws the four node boards N3, N2, N1 and N0 between the connectors, with no line from a node to a port. So the manual fixes the external port letters and what each connects to, and says nothing about which router port each node board uses: that stays the inferred reading above (the firmware's internal record names, `INT N0` to `INT N3`, carry the node numbers).
+
 ## Power inlet record (Cx-brick component 0)
 
 Table component 0 is a board record (header, chassis, board and internal-use
