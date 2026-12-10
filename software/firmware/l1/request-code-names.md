@@ -20,6 +20,8 @@ Packages 0 and 2 run the same handler for the 39 codes that package 1 shares wit
 
 - `L1P1_CMD_CODE_GENERAL_REQ_FIRMWARE_REVISION` (code 0x0005) **Established.** Replies 0 followed by three integers parsed out of the firmware version string. The handler at 0xffe122da reads that string.
 
+Kernel side of code 0x0005 (E for the routine and its three results; the interpreter's own failure test is inferred): the IP35 kernel's version routine `sc_version` (`IP35boot/l1_command.o`, IRIX 6.5.30, offset `0x108` to `0x217`) opens the local L1 (`0x0fff f000`), builds task 6 code 5 and sends it, then hands the reply to the response interpreter, which must yield status 0 and three integers. A failure to build returns -103, to send or wait -100, and any failure of the interpreter -112 (`li -112` at `0x1e8`), whatever status the L1 sent. So an L1 that answers any nonzero status, `-104` for example, reaches the kernel as -112 and not as that status (I: the interpreter's own failure test was not decoded; the handler `0xffe122da` was read only as far as the three integer conversions, so whether it can answer -104 is not established). The routine `sc_version_comp` (`0x218`) folds the three integers as major * 1,000,000 + minor * 1,000 + patch.
+
 - `L1P1_CMD_CODE_GENERAL_REQ_EEPROM_READ` (code 0x0006) **Established.** Answers with status 0, the count of bytes left after the window, and a binary field. The handler at 0xffe12526 returns a negative status on its failure paths.
 
 - `L1P1_CMD_CODE_GENERAL_REQ_EEPROM_FORMAT` (code 0x0007) **Established.** Its argument is a record kind, then eight more integers for kind 1 and two for kind 2. The handler is at 0xffe1236a.
