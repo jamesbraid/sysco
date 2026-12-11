@@ -54,6 +54,37 @@ the poster masking digits (e.g. `MYE999` against `MYE900`).
 
 Width of the brick serial (established for the decoder's code, L1 1.44.0, package 2). The board-area decoder `0xffe8d18c` skips the manufacturer field (its length byte is at area offset 6), then copies each following text field into a heap block of (type and length byte & `0x3f`) + 1 bytes and terminates it: the second field is stored at record `+0x4c` (`0xffe8d1f8` to `0xffe8d224`) and the third, the serial that the brick-serial routine returns, at `+0x50` (`0xffe8d23e` to `0xffe8d246`, copied by the same steps). The width is the field's own six-bit length, 0 to 63 characters, with no fixed buffer and no truncation in the decoder; the instructions read do not test the two type bits. Whether the type bits are tested before the decoder runs was not read here.
 
+## Request 8 on a Fuel returns the Ethernet address, not a serial (package 1, board type `A`)
+
+Established, L1 1.44.0 package 1 (`Fuel/PE/O300 1MB image`, body sha256 `9db44f3b...fdd1`, addresses in the first bank).
+
+- The type `A` initialiser (`0xffe49820`, chosen by the dispatcher `0xffe79968`, see [personality-board-init.md](personality-board-init.md)) fills three
+  hooks in the descriptor block at `0x30001f20` that the Origin 300 (`4`) initialiser `0xffe45bac` never writes: `+0xdc` = `0xffe48aac`, `+0xe0` = `0xffe48a90`,
+  `+0xe4` = `0xffe489b0`. The request 8 handler `0xffe12848` tests `+0xe0` first and, when it is set, calls it with one zero argument and replies with the
+  text it returns. `0xffe48a90` returns `0x30001b96` for argument 0 and `0x30001b84` for a nonzero argument. So on a Fuel request 8 never reads setting `0xd`
+  (the system serial); on an Origin 300 it does.
+- `0x30001b96` holds twelve characters and a terminator: the first network field of the board information area of EEPROM record 1, copied by the boot routine
+  `0xffe48aac` (copy at `0xffe48c2e` to `0xffe48c42`, terminator stored at `+0xc`). `0x30001b84` holds the same digits as `xx:xx:xx:xx:xx:xx`
+  (17 characters, colons stored at `0xffe48c54` and following). The zero argument that the handler passes selects the twelve-digit form.
+- Record 1 of the type `A` table (`0xffe49a38`, eight 12-byte entries, registered with `0xffe6ac90`) is named `MAC`: bus selector 2, wire address `0xa0`,
+  512-byte capacity, board record. The other entries are `NODE` (selector 0, `0xa4`), `PIMM` (4, `0xa8`), `XIO` (5, `0xac`) and four `DIMM`s (selector 6 to 9, `0xa0`).
+  So the Fuel's address lives in its own I2C EEPROM, not in an I/O-board record at `0xa4`.
+- Boot behaviour of `0xffe48aac`: it loads record 1; when the board area is invalid it prints `MAC address EEPROM not initialized` and, if setting `0x68` is a
+  twelve-character string, rewrites the EEPROM through `0xffe489b0` (default image `0xffe49926`, 0x70 bytes, placeholder `123456789ABC`); otherwise it prints
+  `System Serial Number needs to be set!`. When the part-number field still holds the factory placeholder `030_9999_001` it prints `Reformatting MAC address EEPROM.`
+  and writes a local byte holding `0xbb` (length argument 2) at EEPROM offsets 7, 0x17 and 0x6f (calls at `0xffe48b94`, `0xffe48bae`, `0xffe48bc8`). When the network field is absent it prints `NULL MAC address in EEPROM.` and leaves `0x30001b96`
+  unfilled (request 8 then answers -104). When setting `0x68` differs from the EEPROM it prints `NVRAM doesn't match EEPROM` and overwrites the setting from the EEPROM.
+  The EEPROM therefore wins over the setting.
+- The `+0xdc` hook is reached from `0xffe533f8`, which the boot task calls at `0xffe105c6` (the `serial set` handler calls it too, at `0xffe161c6`). The function reads
+  settings `0x3d`, `0xd` and `0xf`, then tests `tst.l $dc(a4)` at `0xffe53440`; a set hook is called and the rest of the function is skipped (branch to `0xffe5372e`).
+  I did not read the skipped part. On a Fuel the MAC text is therefore loaded once per L1 start. The console command `eeprom Fuel write default` (command table entry 193)
+  calls the default-image writer `0xffe48370` through the pointer at `0x300002f4`.
+
+What this means for the host: the IRIX kernel's Fuel branch (system serial number request, twelve hex digits or the colon form) is satisfied by the twelve-digit
+text. The colon branch matches the `0xffe48a90` nonzero-argument form; the IRIX request passes no argument, so it sees the twelve-digit form (the kernel side is on the
+chips repository's IOC3 Ethernet address page). The factory placeholder `123456789ABC` and `NA` fields are what an unprogrammed MAC EEPROM carries. What a real
+Fuel's EEPROM holds is unknown.
+
 ## Where the serials live, what "assigned" means, and what the `serial` command writes (packages 0 and 1)
 
 Read in the 6.5.30 `l1.bin` (L1 1.44.0), package 0 (`Base 1MB`, C-brick) and package 1 (`Fuel/PE/O300 1MB`). The pre-power check (package 1 `0xffe52d18`, package 0 `0xffe530c8`) and the `serial` handler (`0xffe16110` in both) are instruction-identical between the two packages with addresses masked (300 and 900 instructions compared). Grades: E established, S a published manual, I inferred, U unknown.
