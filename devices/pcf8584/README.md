@@ -72,7 +72,12 @@ or the deadline passes; returns 1 on a change, 0 on timeout):
   `0x5ad4c` to `0x5ad7c`; probe at `0x5847c`, called at `0x58da8` with the deadline). What a unit
   lasts in time is not established.
 - The caller discards the failure return. A controller that never answers therefore delays that
-  processor for the whole deadline and nothing more.
+  processor for the whole deadline and nothing more. So an Origin 200 or 2000 node does not need the
+  module controller to answer before its PROM proceeds: without one the PROM takes the module number
+  from its own backup and asks for the DIP switches at a prompt (established; see
+  [module management](../../platforms/ip27/module-management.md)). An IP35 node (Origin 3000) has no
+  such bus; it talks to its L1 over a UART, the L1 has no retry, and the node waits for a missing reply
+  (inferred; [node link](../../software/firmware/l1/node-link-receive-path.md)).
 - The address is the table value `0x9200000001a20000` (present in the payload's data at offset
   `0xdd7e8`; the probe reads it through the global pointer, and the table slot was not matched to
   that offset) plus `NASID << 32`, for the data register. The routine at `0x58520`, which

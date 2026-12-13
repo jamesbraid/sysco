@@ -37,6 +37,12 @@ The `0x0006` and `0x0007` handlers of package 2 are the ones at `0xffe14876` and
 - **What is the RISER record?** In the type-7 (2U server) table of the Origin 300-family L1 it is board-record entry 3 (wire `0xa8`, selector 3), served in the common board-record format below; a request for it answers `-104` when the probe failed. Its field contents are unknown; see [../../software/firmware/l1/ip53-eeprom-record-tables-1.44.0.md](../../software/firmware/l1/ip53-eeprom-record-tables-1.44.0.md).
 - **Which router registers does the PROM's diagnostic read, and which reads fail on real hardware?** Unknown here. This page and the L1 images hold no router register map and no capture of the diagnostic; the one L1-side read that answers `-104` on a real router link is a board-area request for component 2 or above (above). The "Error on EEPROM vector read" line seen on a real Origin 3400 capture is not explained by anything in the L1 images. Would be settled by reading the router-diagnostic and vector-read routines of the IP35 PROM, or by a second real capture.
 
+## Open items for the PROM's router state
+
+- **Is bit 2 of a router's flag word a PROM artefact?** Unknown here: the flag word is a PROM data structure and no controller image touches it. Would be settled by the PROM's number-calculation routines.
+- **Which routine sets bit 5 (`0x20`) on routers in the pre-calculation graph?** Unknown for the same reason; the same PROM reading would settle it.
+- **What does the I-brick's PHY expect?** Unknown: no controller image or capture here names the I-brick's 1394 PHY part or its register 1 traffic. Would be settled by the I-brick's board parts list or the PROM's PHY routine.
+
 ## Who asks for the record
 
 Two host programs read the router record (inferred, from the readings of host

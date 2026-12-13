@@ -2,6 +2,10 @@
 
 This note traces the operator `debug` and `reboot_l1` commands in a selected Origin 300 L1 image.
 
+## Short answers
+
+- **What makes the PROM print more detail, an L1 debug switch or a console command?** The PROM reads the L1's 16-bit debug word with request `0x0001`; the word is the L1's setting 3, set from the L1 console with `debug <value>` (decimal, octal or `0x` hexadecimal; the L1 answers `debug switches set to 0x....`) or with request `0x1001`, and it survives an L1 restart. Established for the L1 side. Which bits make the stock PROM print its router number calculation or other verbose text is decided in the PROM and is unknown here; a model run with the word `0x104` showed both the headless-node lines and the discovery tables (asker's observation, not read from the PROM). Would be settled by reading the PROM routine that tests the debug word.
+
 ## Checked image and context
 
 The image is the Origin 300 L1 1.44.0 body described in [package-container.md](package-container.md) (build stamp `20060717182038`, loaded at `0xffe00000`, reset vector `0xffe00400`). Addresses are first-bank; subtract `0xffe00000` for a body offset. Locators are read from the committed listing.
