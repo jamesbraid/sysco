@@ -6,6 +6,8 @@ the shared management NVRAM and the module number. The [ELSC host request set](.
 covers what the IRIX host driver sends to the MSC. The [multi-node console note](../../formats/msc_multinode/README.md)
 covers console ownership across modules. This page covers the hardware they sit on.
 
+Also searched as: the `Slot` and `Module ... from MSC` words of the PROM's debug start-up line, slot-identity decode, "variant declaration" of the slot.
+
 Sections that cite the IRIX 6.5.7 PROM are established; for the rest no shipped image was re-read, so
 nothing is graded established. Each item says what it rests on, following [the published sources](../../references/documents/published-sources.md): a
 hint is a claim from a manual or a public post that no image has confirmed yet. Facts that
@@ -137,6 +139,17 @@ first-boot module-assignment pass) is written into the controller. So a controll
 does not answer makes the module identity fall back to the PROM log, and the DIP switches are then also
 "unavailable". In the debug start-up line `Slot` is the slot number decoded from the node's slot-identity
 register (1 to 4), the same quantity the arbitration code number is built from; it is not the module number.
+
+**Is the printed Slot the quantity the firmware decodes? Yes (established, IRIX 6.5.7 PROM and its node library).**
+There is no separately declared slot value: the start-up line prints the result of the PROM's slot decode, which
+takes the slot-identity field of the Hub's micro-controller status register (`MD_SLOTID_USTAT`), turns the raw bits
+into a slot id (class in the high nibble, slot in the low nibble) and returns the low nibble: 1 (rightmost) to 4
+(leftmost), or, for a two-node variant whose slots are numbered 5 and 6, those folded to 1 and 2. The same decode feeds the POD prompt prefix (`<slot><cpu letter>
+<nasid>`), the two-digit progress display, the node-advertisement word and the I2C own-address and arbitration code
+([Hub driver](../../devices/pcf8584/README.md#hub-driver)). The module number is the other half of that line and
+comes from the controller or the PROM log, not from the slot decode. Rated established for the decode and its
+consumers; whether a given board's identity bits reach the register as the manual draws them is a hardware fact not
+decided here.
 
 ## Midplane part for a four-node module
 
