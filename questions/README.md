@@ -2,7 +2,7 @@
 
 <!-- keep -->
 
-Each entry lists what has been tried and the next route. Open questions are above; answered ones are below, each with a link to the page that holds the answer.
+Each entry lists what has been tried and the next route. Move an answered question into the note that owns it and delete the entry.
 
 Each entry starts with its route, one of:
 
@@ -137,13 +137,3 @@ Each entry is a question a peer asked that the repository does not answer yet. T
 - **Route: software now.** Polling period of the expander input poll loop (`G8`). The poll loop is at `0xffe66100` to `0xffe66232` in [l1/ip45-io-expanders.md](../software/firmware/l1/ip45-io-expanders.md). Step: read the delay the loop calls and its constant.
 - **Route: software now.** Remote SPD and memory-discovery requests during an Altix node's set-up: codes, arguments, order, timeouts and the reply layouts a stub L1 needs. Partly answered: the codes, arguments and `0x0006` reply layout are in [l1/sn2-prom-link-1.62.1.md](../software/firmware/l1/sn2-prom-link-1.62.1.md). Still open: the order and timeouts. Step: the SAL call chain that sends the inferred sixteen `0x0006` SPD reads in the SHub 1 firmware, cross-checked with [l1/sn2-prom-link-1.62.1.md](../software/firmware/l1/sn2-prom-link-1.62.1.md).
 - **Route: missing release or binary.** The Odyssey board information area returned by the L1 for `0x0006` requests. Tried: no Odyssey page or EEPROM dump in this repository. Step: an Odyssey board EEPROM dump, or a serial `all -v` listing from a Tezro or Onyx 350.
-
-## Answered
-
-- **Monitor registers `0x3e` and `0x3f`.** Read only inside one sweep with the values discarded; no image checks an identity or stepping register. [l1/ip45-monitor-registers.md](../software/firmware/l1/ip45-monitor-registers.md#register-sweep-that-reads-0x3e-and-0x3f-established-0xffe69a84)
-- **Word 7 of the bank records.** Read only inside the zero-sum loops, as one of the twelve words. [l1/flash-nvram-and-image-records.md](../software/firmware/l1/flash-nvram-and-image-records.md#boot-flash-layout-and-image-records)
-- **Rack and bay on a fresh L1.** Both 0. [l2/config-request-reply.md](../software/firmware/l2/config-request-reply.md)
-- **Package 2 component number.** The result of the hook at `0x30000fe4` (installed as `0xffe13be4`). [l1/ip53-eeprom-record-tables-1.44.0.md](../software/firmware/l1/ip53-eeprom-record-tables-1.44.0.md#3-the-component-number-a-request-uses)
-- **Package 2 brick serial width and validators.** The decoder takes the field's six-bit length, 0 to 63 characters, with no truncation. [l1/serial-number-requests.md](../software/firmware/l1/serial-number-requests.md)
-- **R-brick power enables.** `POWER CONTROL` bit `0x01` (type 8, 48 V supply) and bit `0x04` (type `0x0f` supply) enable power. [l1/power-reset-ibrick-rbrick.md](../software/firmware/l1/power-reset-ibrick-rbrick.md#r-brick-letter-r)
-- **Who sends the `0x100b` PROM version report.** The node's `sysctl_init` in the flash SAL_B, not the SHub 1 runtime; the ARM L1 checks its count and sends no reply. [l1/sn2-prom-link-1.62.1.md](../software/firmware/l1/sn2-prom-link-1.62.1.md#what-the-node-firmware-sends)
