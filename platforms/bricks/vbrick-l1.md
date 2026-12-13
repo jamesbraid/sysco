@@ -10,6 +10,12 @@ addition: a fact taken from a manual or a driver that no firmware image confirms
 is a **hint**, not established. Nothing here gives a register, a reply value or
 an address in an image.
 
+## Short answers
+
+- **What brick type should a V-brick report?** The best-supported letter is `V`: the IP35 PROM and the IRIX kernel name the type letter `V` `CGbrick` (board type `0x78` in the PROM's naming switch), and the L1 1.44.0 Chimera profile has a `V` letter (`CG Voyager`) with its own fan table ([../../software/firmware/l1/chimera-env-tables.md](../../software/firmware/l1/chimera-env-tables.md)). Software expectation; no source shows that a `CGbrick` is the Onyx 3000 V-brick, so that tie is inferred. Whether a real V-brick L1 reports `V` (rather than `?`, `0` or another letter) is unknown, would be settled by a `brick` or `config` line from a real V-brick.
+- **Does the V-brick L1 answer with the X-brick's board records?** Unknown. No retained image or capture holds a V-brick L1's record table; the closest evidence is the Chimera tables above. Would be settled by an `eeprom` or `serial all` listing from a V-brick.
+- **Does anything in the N-brick or attached-brick identity duplicate when a second graphics pipe sits behind it?** Each brick's L1 answers its own rack and bay from settings 1 and 2 (request `0x0003`/`0x0002`, [../../software/firmware/l1/serial-number-requests.md](../../software/firmware/l1/serial-number-requests.md) and [../../software/firmware/l2/config-request-reply.md](../../software/firmware/l2/config-request-reply.md)), so a duplicate rack and bay can arise only when two L1 models carry the same two settings; nothing in a real L1's identity is shared between bricks. Inferred.
+
 ## Topology
 
 - Hint. The *SGI Onyx 3000 Series Graphics System Hardware Owner's Guide*,

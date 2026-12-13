@@ -6,6 +6,10 @@ The `L1P<n>_CMD_CODE_*` macros in the `generated/c/l1_pkg<n>_requests.h` headers
 
 Packages 0 and 2 run the same handler for the 39 codes that package 1 shares with them, as [brick-request-handlers.md](brick-request-handlers.md) records. Packages 3 and 5 are not covered here.
 
+## Short answers
+
+- **Which request returns `-112`, and what should a C-brick L1 answer to it?** `-112` is the IRIX kernel's own result code, not a status the L1 is known to send: the kernel returns it when its response interpreter rejects the reply to request `0x0005` (firmware revision). A C-brick L1 should answer status 0 followed by three integers (major, minor, patch); any other status reaches the kernel as `-112` (inferred for the interpreter's own test). See the entry for `0x0005` below.
+
 ## General request codes
 
 - `L1P1_CMD_CODE_COMMAND_TASK_LOOP` (code 0x0000) **Established.** Any code that carries one text argument is handled here, and the reply is the status followed by the output lines as text. The handler is at 0xffe1ba5c, under task 3.

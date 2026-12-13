@@ -7,6 +7,12 @@ Answers the open question in [cbrick-env-pimm-display-usb.md](cbrick-env-pimm-di
 
 Grades follow [AGENTS.md](../../../AGENTS.md).
 
+## Short answers
+
+- **What is a fitted PIMM, and which PSC code means PIMM 0 is present?** A PIMM is a processor module; the L1 treats the low nibble of the PSC byte as PIMM 0's code and `0xf` as absent, so any accepted code 0 to 8 or 10 means present (section 2). Which code a typical retail module reports is unknown: the table in section 3 gives each code's voltage, clock and cache, but no image names a processor.
+- **Why does the firmware keep polling PIMM 0's monitors when PIMM 1 is absent?** The absent-module loop disables monitors by the literal numbers 5 and 6 rather than by PIMM index, so PIMM 0's monitors 3 and 4 stay enabled whatever the codes say; the intent cannot be read from the image (reading: a defect). Established for the code, inferred for the intent; [cbrick-env-pimm-display-usb.md](cbrick-env-pimm-display-usb.md) section 2.
+- **Which codes and EEPROM steps does the power code accept for a retail PIMM?** Codes 0 to 8, 10 and 15; section 2 gives the pair rule, the power step per code and the type-change check. A PIMM EEPROM is loaded unless the PSC says absent; a bad header checksum logs an error and is not fatal ([cbrick-env-pimm-display-usb.md](cbrick-env-pimm-display-usb.md)). Established.
+
 ## 1. Where the code is read
 
 - **L1 (established, package 0 `0xffe4482c`).** One read of expander 10, `PIMM PSC`: bus-switch segment 3, wire `0x4a` (write form; reads use `0x4b`, seven-bit `0x25`), all eight bits inputs. Low nibble is PIMM 0, high nibble PIMM 1. A read error is logged and treated as `0xff`. Byte `0xff` therefore means both modules absent: the six supply rows of each PIMM print `<not present>` in `env` and the PIMM 1 sensors are disabled (the PIMM 0 sensors stay enabled, see [cbrick-env-pimm-display-usb.md](cbrick-env-pimm-display-usb.md) section 2).

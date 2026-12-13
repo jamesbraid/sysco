@@ -4,6 +4,12 @@ How the L1 turns monitor registers into the numbers `env` prints, for the C-bric
 
 Soft-float helpers in this image take their operands in D0:D1 and on the stack. Their roles are read from use: `0xffe7e820` multiplies, `0xffe7e39c` adds, `0xffe7e396` subtracts, `0xffe7e64c` divides (doubles), `0xffe7e934` multiplies floats, `0xffe7e160` and `0xffe7e772` convert an integer to double and float, `0xffe7e32e` converts a double to an integer (truncation assumed, inferred), `0xffe7ed98` widens a float. The `env` temperature line shows `1.8 x C + 32` through these (constants `0x3ffccccccccccccd` and `0x40400000`).
 
+## Short answers
+
+- **Temperature:** register `0x27` as a signed byte, one degree Celsius per count, minus 4 on a C-brick (so a register of 0 shows `-4C`, also for a failed read) and minus 0 on an I-brick. Established; section 2.
+- **Fans:** three tachometers per brick (`LEFT`, `CENTER`, `RIGHT`), counts from registers `0x28` and `0x29`; RPM is 1,350,000 divided by count and divisor, which both start values reduce to 337,500 divided by the count; a count of 0 or `0xff` shows 0. Speed is a 5-bit complement field in an expander, not a monitor register. Established; section 3.
+- **Third node monitor (`NODE 2`):** no measurement channel is used; the firmware only initialises it, polls its status registers and writes its register `0x19` as the `DIMM` supply margin. Established; section 4.
+
 ## 1. The monitor part
 
 Every C-brick monitor and every I-brick monitor is the firmware's monitor type 1: seven-bit addresses `0x2c`, `0x2d` and `0x2e` (written `0x58`, `0x5a`, `0x5c`), registers as in [cbrick-env-pimm-display-usb.md](cbrick-env-pimm-display-usb.md) section 1 (voltages `0x20` to `0x25`, temperature `0x27`, fans `0x28` and `0x29`, limits `0x2b` to `0x36`, `0x39` to `0x3c`, status `0x41` and `0x42`, masks `0x43` and `0x44`, configuration `0x40`, divisor byte `0x47`). The register map matches the Dallas DS1780 (and the pin-compatible National LM80 and Analog Devices ADM1024 families): hint from [mbus-ds1780-candidate.md](mbus-ds1780-candidate.md); the part is not named by the image. The monitor record is 12 bytes: type, segment, wire address, a flag byte (1 means "do not start": `NODE 2` and `POWER 2`), a halfword that is the initial divisor byte for register `0x47`, and a name pointer.

@@ -4,6 +4,13 @@ Read from L2 1.44.0 (`/stand/sysco/bin/l2` and `/stand/sysco/lib/libmain.ppclinu
 
 The question this note answers: the daemon logs that it has no receiver for a response addressed to a brick, and lists no L1 in its configuration, although an L1 is attached over USB. The route to an L1 is not made by the USB attach. It is made by the L1's reply to the daemon's own recurring request.
 
+## Short answers
+
+- **What does a real L1 answer to destination `0x0ffff00e`, code 0, from source `0x84000001`, with descriptors 6, serial or 0, 0?** A class-1 response to the request's source word, from the L1's own source word (its rack and bay settings in the upper bits, task 14 in the low five), status 0, the request's code and sequence, and descriptors 7, 0, `N`, `0x70`, a byte array of `N` table indices and `N * 0x70` bytes of table data. Established; section 3.
+- **Which reply content avoids the fault a guessed reply caused?** The daemon dereferences integer descriptors 4 and 5 as addresses when `N` is above 0, so a reply with `N > 0` must carry a byte array in descriptor 4 and a data block in descriptor 5 of at least `N * 0x70` bytes, in the layout above. Established; end of section 3.
+- **Why does the daemon report the flash image as corrupt and the version as unknown, with erased flash and with `l2.bin` at the start of the flash window?** The version lookup validates the image at window offset `0x40000` (header pointer, header size and sum, relocation table, image sum); erased flash fails the first test. The file passes only when its payload, after the 0x2c-byte file header, starts at window offset 0; a write that keeps the file header, or starts anywhere else, fails the same checks. Established; section 5.
+- **Where does the 2 s request period come from?** The re-arm callback uses 2 s until a reply has been processed, then NVRAM key 15, which is 0 on a fresh store and 5 after the first start. Established; section 4.
+
 ## 1. What the attach creates, and what the reply adds
 
 The configuration object is the structure at `0x10044640` in `bin/l2` (the "local node"; library routines take it as their first argument). Relevant layout (established from `L2CfgMAddPort` `0x13a8c`, `L2CfgMCfgPort` `0x15a54`, `L2CfgMFindBrickIP` `0x160e8`, all in `libmain`):

@@ -2,6 +2,11 @@
 
 Written 2026-11-13. Re-reads section 13 of [l1-conversation.md](l1-conversation.md) against the shipped bytes and turns it into rules. L1 facts are from L1 1.44.0 (`l1.bin` of IRIX 6.5.30, sha256 `c355c542554a41b23b69dca4c201c566e8352e8f9fb870d2365c74cdd8ab0c0f`), package 1 (`Fuel/PE/O300 1MB`) as the reference, with packages 0 and 2 compared for the routines named (normalized instruction streams equal over `0xffe31300` to `0xffe34400` for package 0; package 2 equal at a fixed offset). L2 facts are from L2 1.44.0 (`bin/l2`, `lib/libmain`, `lib/libsys`, `lib/libpart`, `l2part`; `l2.bin` sha256 `6bcfda07a24cb4d56850922dab17a98223abcd14221d307e3a8c3778434e8761`). Addresses are first-bank addresses in L1 package 1 and virtual addresses in the named L2 file. Grades: established (whole routine read), inferred (reasoning stated), unknown (routes at the end). Each carried row says "re-read: confirmed", "re-read: corrected" or "not re-read".
 
+## Short answers
+
+- **How is a partition defined and stored, and what does a minimum two-partition system look like (for example two Origin 3400 C-bricks plus I-bricks behind one router)?** On the controller side each compute brick holds its partition number in L1 setting 14 (1 for one partition, 2 for the other, 0 for unpartitioned); I-bricks adopt the number of the compute brick they attach to; a router's setting is forced to 0; the L2's partition database lists every compute brick with its partition byte. Every brick needs a nonzero rack and bay so the L2 can select it. Established; "What to preload". The router cabling and the PROM's own partitioning step are outside the controller images and are not settled here; they would be settled by the router and node PROM readings.
+- **What are the partition rules at 512 processors with up to 8 partitions?** The controllers accept partition numbers 1 to 63 (the L2 refuses 64 and above); 8 partitions fit. The partition database record has room for 64 partitions. Established; "Partition 0 and partition 64 or more". Which partition each Cx-brick or I/O brick belongs to is a configuration choice; the XIO wiring per Cx-brick node board is in [../ix-px-brick-topology.md](../ix-px-brick-topology.md).
+
 ## The rules, then the evidence
 
 ### What to preload, and where

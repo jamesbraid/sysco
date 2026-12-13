@@ -2,6 +2,12 @@
 
 Reads the packet router and its B2B (brick-to-brick) error lines in package 0 (`Base 1MB`, C-brick) of the IRIX 6.5.30 `l1.bin`, for a launch whose board log reads `nvram log reset`, `L1 booting 1.44.0`, `** fixing BSN mismatch`, `B2B: no receiver for response, port 00000001, dest 0000000e`, `USB0: waiting on open`, `power up (COMMAND)` and where no reply reaches the PROM. Grades: E established (routine read), I inferred, U unknown. Addresses are package 0, first copy. Peer-slot numbering is in [peer-link-slots-and-cables.md](peer-link-slots-and-cables.md); the frame layer in [node-link-receive-path.md](node-link-receive-path.md).
 
+## Short answers
+
+- **What must happen before the L1 can answer the node?** Nothing but the node-link UART being open and the framing engine set up at boot: no link-up or hello exchange, no power-up, no scan, no node release and no USB open. Established (no such dependency in the receive path).
+- **Is the `B2B: no receiver for response` line a response to a request the L1 sent at boot?** Not established. It is a response that the router could not deliver because the chosen port's UART was not open; the boot task sends no request to the node, and two readings fit the evidence (a peer-link response on slot 1, or the node's own reply routed to a closed port). Section 3 and the capture list at the end settle it.
+- **Is the line benign, and does the L1 already answer the PROM's `0x0003` and `0x0001`?** It is a specific delivery failure, not a probe of absent ports, so it is not harmless by itself; a successful answer prints nothing by default. The L1 has handlers for both requests ([brick-request-handlers.md](brick-request-handlers.md)). Verbose logging exists: the L1 debug command `l1dbg promreq on` prints `L1REQ: <source word> - <request code>` for every request the general handler sees. Established for the handler and the log text; section 4.
+
 ## 1. Where the line is printed and what a "receiver" is (E)
 
 - **Print site.** `0xffe2eb38`, in the response router `0xffe2eadc(port, packet)`. The format is at `0xffe2f887`; the arguments are the router port (`%08x`) and the packet's destination word (packet `+0x18`). A second text, `B2B: queueing error for response`, is the same routine's other failure (the slot is open but its queue refused the packet). The request twin is `0xffe2ea3c`, and the default-route function `0xffe2e8e4` prints `B2B: no receiver (REQ)` and `(RSP)` when it can pick no port.

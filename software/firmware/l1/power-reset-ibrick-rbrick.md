@@ -2,6 +2,12 @@
 
 Read from the IRIX 6.5.30 `l1.bin` (L1 1.44.0, sha256 `c355c542554a41b23b69dca4c201c566e8352e8f9fb870d2365c74cdd8ab0c0f`), ColdFire package 0 (`Base 1MB image`, supported-brick string `CIPXYN&?RG`), first bank, load address `0xffe00000`. Package 2 (`MIPS 2MB image`) carries the same code for these two letters; where a locator is given for package 2 it was matched by byte pattern and the surrounding routine read, and where it is not given the package 2 body was not compared (inferred equal). The I-brick is brick letter `I`, the R-brick letter `R` ([personalities.md](personalities.md)). Both letters are in packages 0 and 2 only; packages 3 and 5 do not list them. Grades follow [AGENTS.md](../../../AGENTS.md): E established, I inferred, U unknown. "Tick" is the unit of the firmware's delay routine `0xffe40e54`; its length in time was not read (U).
 
+## Short answers
+
+- **Does the R-brick L1 accept `power` and `reset`?** Yes: both commands have no brick-type filter, so the R-brick takes them from its own console or from a USB host (an L2). Power-up clears the two enable bits in order with a 25-tick delay each, then runs the router-port helper for ports 0 to 5 and the release sequence; power-down reverses it. Established; section "R-brick".
+- **Does a C-brick command reach an R-brick with no L2?** No. The R-brick does not open the RS-422 peer ports, so a C-brick `*`, `ctc` or `cti` has no listener on the R side. Established for the R side, inferred for the C side.
+- **Does an I-brick power at mains?** No: its L1 comes up with supplies off and the bridges held in reset until a `power up` reaches it from its console, a C-brick's `* power up` or an L2. `reset` holds or releases the bridge reset bits of `XBRIDGE CONTROL`; `power down` cuts the seven switched supplies and leaves the two auxiliary rails. Established; section "I-brick".
+
 ## Common machinery (E)
 
 - **Command entries.** `power`, `power check`, `power up`, `power up hold`, `power down`, `reset` and `reset hold` have no brick filter (entries `0xffe1e9c4` to `0xffe1eba0`, handlers `0xffe185b8`, `0xffe19740`, `0xffe1988c`; read with [../../scripts/l1_command_table.py](../../../tools/l1_command_table.py)), so both letters accept them from any request source. The commands that send onward (`*`, `<id>`, `ctc`/`nia`, `cti`/`iia`) list the types allowed to issue them, and neither `I` nor `R` is in any of those lists (`0xffe1c0dc` to `0xffe1c95c`): an I-brick or R-brick L1 cannot forward a command.

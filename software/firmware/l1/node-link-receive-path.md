@@ -2,6 +2,12 @@
 
 What the C-brick L1 (package 0, `Base 1MB`, 1.44.0 of the IRIX 6.5.30 `l1.bin`) accepts on its node link (software port 6, channel 3 of the quad UART, 8N1 at 57,600 baud nominal, client class 3), how it checks a frame, what each logged PPP error means and which byte errors give which length pattern. Written for a launch that logs `SCC 0 PPP error (len=9..113): PPP:bad FCS (checksum)` 25 times and `short read/frame` once. Grades: E established (routine read in full), I inferred, U unknown. The framing constants for the peer and node links are also in [rs422-router.md](rs422-router.md) and [node-link-sn1-vs-sn2.md](node-link-sn1-vs-sn2.md); this note adds the receive state machine, which those do not give.
 
+## Short answers
+
+- **What is the node-to-L1 link protocol?** UART port 6 (channel 3 of the quad UART), 8N1 at 57,600 baud nominal. Frames are delimited by `0x7e`, with `0x7d` escaping (next byte xor `0x20`); the first byte after the flag is the L1 link header (class in bits 7:5, index in bits 4:0); a 16-bit check follows the body. Established; section 1.
+- **How does the L1 validate the check?** CRC-16 in the PPP form: reflected polynomial `0x8408`, initial value `0xffff`, no byte swap, covering every unescaped byte between the flags including the header and the two check bytes; the sender sends the complement, low byte first, and the receiver accepts when the running value ends at `0xf0b8`. Length limits: at least 3 bytes between the flags, at most 256 body bytes plus the 2 check bytes. Established.
+- **Which side sends first, and what is the first PROM request?** The node sends first; the L1 sends nothing unsolicited after the node is released. The PROM asks `0x0001` (debug switches), `0x0003` (rack, bay, type) and the others listed in section 4; their order is a PROM property. Replies are plain frames of the same format, the L1 never resends, and a node that gets no reply waits. Established for the L1 side; the PROM's own timeout is not in the L1 image.
+
 ## 1. The frame the L1 accepts (E)
 
 The receiver is the read engine at `0xffe628e4` to `0xffe62d92` (check helper `0xffe6252c`, error reporter `0xffe62604`; the frame sender is `0xffe626fc`), set up for the node link at `0xffe346ce` to `0xffe34706` by `0xffe62678` with a 256-byte receive buffer, a 256-byte transmit buffer, both optional escape flags zero, no buffer offset and no growth.

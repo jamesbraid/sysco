@@ -29,6 +29,14 @@ That reading is not repeated in this repository. Those entries are Unverified.
 The `0x0006` and `0x0007` handlers of package 2 are the ones at `0xffe14876` and
 `0xffe146ba` in [l1/ip53-eeprom-record-tables-1.44.0.md](../../software/firmware/l1/ip53-eeprom-record-tables-1.44.0.md).
 
+## Short answers
+
+- **What does the L1 answer for an absent record, and for a number past the table?** `-104` for both, and for a board-area request aimed at a memory-module record (or the reverse). Established for the Cx-brick handler (personality `6`, 38 entries); see "Component numbers by requesting port".
+- **How does the `0x0006` handler map the requesting port onto the 38-entry table?** A request on a node board's port *n* (0 to 3) maps component *c* to *c* + 9*n*, except component 0, which maps to `NODE` *n* (entry 2 + 9*n*); a request on the router port (4) maps component 0 to the power inlet (entry 0) and component 1 to `ROUTER` (entry 1), and every higher component to `-104`. Established, with the rule table above.
+- **What does component 0 (the power inlet) hold, and what reads it?** A checksummed board record at bus selector 0, wire `0xa4`, registered as `PWR INLET`; its field contents are unknown. The L1's own identity routine reads that address at start-up, and only a router-port request for component 0 reaches it from a host; neither the boot firmware nor any traced host path asks for it. A model may leave it absent and answer `-104` if it says so. Unknown contents would be settled by an L1 `eeprom` or `serial all` listing from a Cx-brick.
+- **What is the RISER record?** In the type-7 (2U server) table of the Origin 300-family L1 it is board-record entry 3 (wire `0xa8`, selector 3), served in the common board-record format below; a request for it answers `-104` when the probe failed. Its field contents are unknown; see [../../software/firmware/l1/ip53-eeprom-record-tables-1.44.0.md](../../software/firmware/l1/ip53-eeprom-record-tables-1.44.0.md).
+- **Which router registers does the PROM's diagnostic read, and which reads fail on real hardware?** Unknown here. This page and the L1 images hold no router register map and no capture of the diagnostic; the one L1-side read that answers `-104` on a real router link is a board-area request for component 2 or above (above). The "Error on EEPROM vector read" line seen on a real Origin 3400 capture is not explained by anything in the L1 images. Would be settled by reading the router-diagnostic and vector-read routines of the IP35 PROM, or by a second real capture.
+
 ## Who asks for the record
 
 Two host programs read the router record (inferred, from the readings of host

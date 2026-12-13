@@ -6,6 +6,13 @@ Grades as in [../../AGENTS.md](../../../AGENTS.md): E established (routine read 
 
 The questions behind this note were what a C-brick L1 does with a request addressed to an L2 that is not there, whether its `power` and `reset` commands reach another C-brick, how `*` resolves its targets, and what a first `pwr d` does. No L2 is assumed anywhere below.
 
+## Short answers
+
+- **Does a plain C-brick `power down`, `power up` or `reset` reach the RS-422-linked other C-brick?** No. The three commands act on this L1's own brick only; what crosses the link is the power-state notice they publish, and anything sent with a `*`, `ctc` or `cti` prefix. Established; section 2.
+- **In what order does `* power up` power the bricks?** The L1 hands a remote request to the router for every other valid module record, highest table index first, then runs its own `power up` last (index 0). The remote L1s start when their request arrives, so the powering overlaps; no brick type is compared, so there is no fixed C, I, R order. Established; section 3.
+- **What does the L1 console print for a first `pwr d` with no event subchannel registered?** Nothing: with no subchannel registered there is no deferral for any brick type, and the power-down runs at once. The effects are a log entry, the display lines `Pwring Down` and `Powered Down`, and the subchannel clearing. Established; section 4.
+- **What does a task-3 request addressed to an L2 get when no L2 is attached?** The L1's own undeliverable answer, the "iRouter error" form: code `-1`, detail 8 (internal result `-1608`), no count byte (section 1); the L2-side equivalent and what the kernel does with it are in [../l2/routed-shutdown-and-partition-fetch.md](../l2/routed-shutdown-and-partition-fetch.md).
+
 ## Routines
 
 | Routine | Package 0 | Package 1 | Package 2 | Role | Grade |

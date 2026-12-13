@@ -4,6 +4,10 @@ Read from the IRIX 6.5.30 `l1.bin` (L1 1.44.0). Package numbers and labels follo
 
 Method. Each package's dispatcher was run symbolically over every code from `0x0000` to `0x4fff` (compare chains, the two 16-bit jump tables) to get the handler address of every code; the results agree with the o300 rows of [request-codes.tsv](request-codes.tsv). A handler runs from its entry to the next handler entry. Each handler was disassembled in all five packages and compared with the o300 one after masking registers, frame offsets, RAM addresses and branch targets, and the differing instructions were read against the listing. Handlers that came out identical after masking (`0x0001`, `0x0005`, `0x0009`, `0x000b`, and in package 3 also `0x1002`, `0x1004`, `0x1005`) are not described again.
 
+## Short answers
+
+- **What is request `0x1005` (the display line), and does a real L1 answer it?** It writes one text of at most 12 characters to the front-panel display; the reply is status 0 with no arguments. Fewer than two words give `-100` and a non-text argument gives `-102`. Request `0x1004` has the same handler. Established; the `0x1004` and `0x1005` entry below.
+
 ## What every handler shares
 
 Established from the o300 dispatcher (`0xffe11e18`), the package 3 dispatcher (`0xffe11258`) and the package 5 dispatcher (`0xffe3eecc`).
