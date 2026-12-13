@@ -59,6 +59,28 @@ meaning of the other status bits, and whether the router queues a second word.
 
 **Established** (Ghidra, ARM 1.62.1 `l1`, SHA-256 `22cb6287...bfc5`; node side in the chips repository, `software/firmware/snprom/l1-requests.md`, "Console input"). `FUN_0009d1e0` (one caller, `SMPLibrary`) builds a task-5 request with the typed character as one immediate argument; `syscom_process_outbound_request` (`0xc31dc`) turns it into a frame whose payload is two bytes: the header `SysComGetSubc(tag)` with the class bits clear, then the character. `PPPWrite` adds the flags, escapes and FCS-16. The tag is `slab * 32 + subchannel` for brick type `F`, and the console target is set by `SMPConsoleSubchannel` (`0x9c9d0`) from the node's last class-2 frame header (`header & 0x1f`; `syscom_process_inbound_event`, `0xc271c`), except that a slab whose recorded subchannel is 4 takes priority. So the header is the node's console index (4 for the remote console) and the PROM's receiver accepts it. Brick type `?` sets `0x40` in the header and appends LF after CR; those frames would be rejected for indices 0 to 4. No batching: one frame per character. That is the framed form; when the slab record's mode word at `+4` is 0, `syscom_process_outbound_request` instead sends the bare character as a single byte through the channel's own write routine, with no header and no FCS (read, not run; what sets the word was not traced). The mapping `SysComGetSubc` for type `F` is the `tag mod 32` branch of `0xc11d4` (read, not run).
 
+### Console input frame against the console output frame (q: is the input frame class 2 with `0x40`?)
+
+**No (established, ARM 1.62.1 `l1` for the input side; the output side from the L1's inbound-event path and the node request builder).** The two directions use different header classes:
+
+| | Console output (node to L1) | Console input (L1 to node) |
+|---|---|---|
+| Header byte | class 2 (an event): `0x40 | subchannel` | the console subchannel index alone, class bits clear (class 0 position); `0x40 | index` only for brick type `?` |
+| Payload after the header | the printed bytes, many per frame (the L1 strips NUL bytes before forwarding) | exactly one typed character per frame; for type `?`, a carriage return is followed by a line feed |
+| Framing | flag, escapes, FCS-16 as above | the same |
+| Raw mode (channel mode word 0) | bare bytes in, no header | bare byte out, no header, no FCS |
+
+So the input frame is not "class 2 with `0x40` plus the typed bytes": `0x40` marks the output (event) direction, and an input frame for an Altix node whose index is 0 to 4 starts with `0x00` to `0x04`.
+
+### Flow control and acknowledgement of console input
+
+**Established** (ColdFire L1 console-input path, [cbrick-console-routing-1.62.1.md](cbrick-console-routing-1.62.1.md), and the ARM `l1` reading above, whose input frame has the same one-character shape).
+
+- *No acknowledgement frame.* The node sends nothing back for a typed character. The L1 counts a character as sent when its own link writer finishes the transmit; if that does not happen within 3000 ticks it prints "no console response" and drops it.
+- *No stop and go between L1 and node at the frame level.* One frame goes out per character with no batching, no sequence number and no window. The escape for XON and XOFF (`0x11`, `0x13`) and for carriage return is an option of the channel; the SysCom channels are created with both options off, so those bytes pass unescaped.
+- *Line level.* Where the node link uses UART hardware flow control (CTS), that is the only back-pressure: see [node-link-cts-flow-control.md](node-link-cts-flow-control.md).
+- *A frame for a subchannel the node has not opened.* Not acknowledged; the node's receiver accepts a header only when it names an open slot (the acceptance rule in the section on type `?` frames below). Unknown: whether the ARM L1 times out its own write as the ColdFire one does; that routine was not read.
+
 The Altix 3000 C-brick is served by the ColdFire `2MB image`, not this ARM program; its console routing, with one node link per slab, is in [cbrick-console-routing-1.62.1.md](cbrick-console-routing-1.62.1.md).
 
 ## Frame header and argument encoding
