@@ -120,6 +120,16 @@ there is always a console).
 - After I/O discovery: `jien`, with the operator's "use default console" virtual DIP switch selecting
   the default IOC3 port. IOC3 serial A is the normal console from here on. `console=d` is a kernel setting
   and does not choose a firmware serial port.
+
+**What `console=d` does, and which serial port is the console (established, IRIX 6.5.7 kernel and IP27 PROM).**
+The kernel's console setup tests only whether the `console` boot argument starts with `g` (graphics console) or is
+unset (also graphics); any other value, `d` included, selects the one serial console. It never names a port. The
+port is the PROM's: its base I/O discovery takes the first IOC3 whose NVRAM `ConsolePath` matches (or accepts
+`default`, a module id of 0, or a forced console) and sets the console UART to that IOC3's serial port A
+(register offset `IOC3_SIO_UA_BASE`), baud from the IOC3 NVRAM `dbaud`; port B is never chosen by that code. So a
+model that routes `console=d` to IOC3 serial A matches the software; one that sends it to B, or to the controller's own port,
+does not. Only a mapping in prose said otherwise. Whether any emulator version routed it wrongly is an emulator
+question this repository does not hold the answer to.
 - On entry to the POD prompt for a failure ("bad path": a diagnostic failure, a General Exception, an NMI, a
   cache error, and the other reasons that are not a request for the debugger or a pass): `jein`. The controller
   serial now comes before IOC3, so the console moves to the AUX port whenever the controller answers, even
