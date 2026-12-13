@@ -157,6 +157,26 @@ conditions raise it:
 So the message-waiting gate follows the processor that owns the console (the last `acp` sender in auto mode),
 not code 0 specifically. It is not tied to one slot.
 
+**Is a response pending for a code, and has it been fetched? (established, Origin 200 and 2000 controller firmware
+source and IRIX 6.5.7 host driver.)** Only two kinds of data can be pending for a processor code, and both are
+read with `get`. Every other request (`ver`, `tas`, `pwr`, `nic`, `acp` and the rest) has no pending state: the
+reply is read in the same combined transfer that sent the request, so a request is either answered in that exchange or
+has failed (checksum, timeout or error code in the [host request set](../../formats/elsc_host/README.md#reply-packet)).
+For code 2 (slot 2, processor A) the two kinds are:
+
+- *Interrupt text.* Pending while the controller's interrupt flag is set (it lasts one second after a warning or
+  alarm) and bit 2 of the interrupt mask is still set. The token carries bit 3 for code 2 while that holds. `get`
+  from code 2 writes the first text byte and clears bit 2 of the mask, which is the controller's record that this code
+  has fetched it; the flag as a whole lapses after the second whether or not every code fetched.
+- *Console input.* Pending while bytes wait in the controller's console queue and code 2 is the selected or
+  last-`acp` code. A `get` that finds no interrupt text starts sending the queue instead; the token keeps bit 3
+  until the queue is empty.
+
+So "pending for code 2 and not fetched" means: code 2's token carries bit 3 and code 2's `get` has not run since it
+was raised. A processor that never sees bit 3 on its code makes the driver drop the `get` with error -10 ("no message
+waiting") before any bus traffic. Whether a particular frozen emulator run was in that state is a property of that
+run, not of the firmware; a dump of the model's console queue, interrupt mask and token code at the wedge settles it.
+
 What the Hub does (`i2c_arb`). The routine takes the two byte values `0xe0 + code` (first form) and that plus 8
 (second form). It has three wait loops, all sharing the caller's time budget:
 
