@@ -6,8 +6,8 @@ the shared management NVRAM and the module number. The [ELSC host request set](.
 covers what the IRIX host driver sends to the MSC. The [multi-node console note](../../formats/msc_multinode/README.md)
 covers console ownership across modules. This page covers the hardware they sit on.
 
-No shipped image was re-read for this page, so nothing here is graded established. Each
-item says what it rests on, following [the published sources](../../references/documents/published-sources.md): a
+Sections that cite the IRIX 6.5.7 PROM are established; for the rest no shipped image was re-read, so
+nothing is graded established. Each item says what it rests on, following [the published sources](../../references/documents/published-sources.md): a
 hint is a claim from a manual or a public post that no image has confirmed yet. Facts that
 rest only on non-public source were left out.
 
@@ -97,6 +97,46 @@ in `_MPLN` (family 0x0b).
   description of the midplane would settle it; the captures do not.
 - **Inferred.** The `MODULEID` record in those captures has empty part and revision fields and
   `ff` in its group, capability and variety bytes.
+
+## DIP switches and diagnostic level
+
+**Established** (IRIX 6.5.7 IP27 PROM, `read_dip_switches` and its users), with the switch meanings from SGI
+*Origin 2000 hardware guide* tables 53 to 66 (cached in the Library). The PROM keeps sixteen switch bits in the high
+half of its boot status word: switches 1 to 8 are the physical DIP switches and 9 to 16 are "virtual" switches that
+exist only as a byte in the controller's NVRAM.
+
+- Source of the bits. The PROM sends `rsw` and gets the physical port back, inverted by the driver so that a
+  closed switch reads as a one. It then XORs that byte with the controller NVRAM byte at `0x706` (the physical
+  override) and takes the virtual byte straight from NVRAM byte `0x705`. So the PROM honours a diagnostic setting
+  stored in NVRAM as well as the physical switches, and the `dbg` console command edits those two bytes. If the
+  controller answers `rsw`, the "DIP switches available" bit is set in the status word; if it does not, both bytes
+  default to zero and the PROM prints "MSC DIP switches unavailable", lists the values below and waits five
+  seconds for a four-digit hex entry (default `0000`).
+- Diagnostic level, switches 1 and 2 (bit 0 and bit 1 of the physical byte): both off is Normal, switch 2 only
+  is Heavy, switch 1 only is None (no diagnostics), both on is Manufacturing (extra FRU output; the guide says the
+  console is then the controller port). Mode numbers: normal 0, heavy 1, none 2, manufacturing 3, with
+  switch 1 the high bit. In the PROM's manual entry format these are hex `01` (none), `02` (heavy), `03` (manufacturing).
+- Switch 3 (`04`): verbose. Switches 4 and 5 (`08`, `10`): boot stop point (`08` global POD, `10` local POD,
+  `18` stop before memory diagnostics). Switch 6 (`20`): default environment. Switch 7 (`40`): bypass the I/O
+  base board. Switch 8 (`80`): do not become global master. Origin 200 only: physical switch 10 selects whether this
+  controller is the master (on) or slave (off) of a two-tower system; see
+  [two towers](../../formats/msc_multinode/README.md#two-towers-of-an-origin-200).
+- Virtual switches: 9 override CPU disabling, 10 override partitioning, 11 use the default console, 12 router oven
+  mode, 13 show error state, 14 ignore autoboot, 15 skip I/O and network discovery for midplane diagnostics,
+  16 meta-router diagnostics.
+
+## Where the module number comes from
+
+**Established** (6.5.7 PROM). The PROM reads the module number from controller NVRAM byte `0x708`; the read
+is valid only when the controller's NVRAM marker byte `0x700` is `0x37`. If the read fails or the value is zero
+or negative, the PROM falls back to the module number it has kept in its own log (the node board's PROM log) and
+records that choice in its status; its start-up line then ends "from PROM backup" instead of "from MSC". On a
+single-node system with no module controller (SN00) the number is always the PROM-log value. A number read from the
+controller is saved into the node's PROM log as the backup; only a number the PROM itself assigns (the
+first-boot module-assignment pass) is written into the controller. So a controller that
+does not answer makes the module identity fall back to the PROM log, and the DIP switches are then also
+"unavailable". In the debug start-up line `Slot` is the slot number decoded from the node's slot-identity
+register (1 to 4), the same quantity the arbitration code number is built from; it is not the module number.
 
 ## Midplane part for a four-node module
 

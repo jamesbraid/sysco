@@ -12,7 +12,7 @@ The driver talks to the controller over an I2C master it does not implement itse
 
 | Slave argument | Used by | What is there | Grade |
 |---|---|---|---|
-| 8 | `elsc_command` | the controller's request mailbox: one write of the request packet and one read of the reply packet in a single combined transfer | established that the argument is 8 in the call; inferred that it is a 7-bit address |
+| 8 | `elsc_command` | the controller's request mailbox: one write of the request packet and one read of the reply packet in a single combined transfer | established that the argument is 8 in the call; established from source that it is the 7-bit address `0x08` (the controller's own firmware writes it as the 8-bit `0x10`) |
 | `0x50` or-ed with `(address >> 8) & 7` | `elsc_nvram_read`, `elsc_nvram_write` | a byte-wide non-volatile store with an 8-bit in-page address and eight pages (addresses 0 to 0x7ff); see "Non-volatile store" | established for the arithmetic; the part identity (a 2 KB serial EEPROM) is a hint only |
 | 0x20 (32) | `elsc_ust_read`, `elsc_ust_write` | a single byte, written or read with no register address; what it holds is not named anywhere in the object | established for the call shape; unknown for the meaning |
 
@@ -43,7 +43,7 @@ All three ring indexes wrap at 128 (a signed remainder done with the xor, subtra
 
 **Reply packet.** The same transfer reads up to 96 bytes. The routine accepts it only if, in order: the transfer returned a non-negative status; the number of bytes accepted by the send equals `n + 2` (otherwise -100); the number of bytes received is at least 2, equals the reply's first byte `m` plus 2, and `m` is below 96 (otherwise -112); and `m` plus the `m` text bytes plus the final byte sums to 0 modulo 256 (otherwise -111). On success the `m` text bytes are copied to +536 and NUL-terminated and the routine returns 0. A negative status from the transfer is returned unchanged. Established.
 
-**Second argument.** `elsc_command` passes its second argument through as the last stack argument of the transfer routine. Every caller passes 0 except `elsc_process` (the `get` poll), which passes 1. What the transfer routine does with it is not in this object. Unknown.
+**Second argument.** `elsc_command` passes its second argument through as the last stack argument of the transfer routine. Every caller passes 0 except `elsc_process` (the `get` poll), which passes 1. Established from the IRIX 6.5.7 source: it is the "only if a message is waiting" flag. The transfer routine arbitrates first (see [bus arbitration](../../devices/pcf8584/README.md#bus-arbitration)); if the flag is set and the controller's token for this processor did not carry the message-waiting bit, the exchange is dropped with error -10 ("no message waiting") before anything is put on the bus. `elsc_process` treats that error as "nothing to do". The 6.5.30 object does the same; only the object, not the transfer routine, was read there.
 
 ## Reply grammar
 
@@ -229,9 +229,39 @@ All the copies in `root/` were checked for routine names, string tables and call
   - The error codes and their texts are unchanged.
   Established for the routine, string and callee differences (names, strings, immediate values and calls compared for every routine); inferred for what the missing requests mean for 6.4-era controller firmware: that firmware either lacks them or the 6.4 kernel never issued them.
 
+## Controller side
+
+**Established** from the controller's own firmware source in the IRIX 6.5.7 tree (the entry-level controller for the Origin 2000 module and its Origin 200 variant) and the host driver. A command is three letters followed by a space or carriage return; anything else is `err cmd`. The controller answers `ok [words]` or `err csum`, `err cmd`, `err arg`, `err perm` or (later firmware) `err pwr_state`.
+
+Two firmware variants exist in the source (version as read; later controller firmware may add commands). The Origin 200 variant has no `dsc`, `dsp`, `key`, `fre` or `vlm` command, so every `dsc` and `dsp` the PROM sends to an Origin 200 controller is answered `err cmd`. The PROM's display routines ignore the result (the progress-code display is best effort), so this is harmless and the PROM does not wait for it to change. The Origin 2000 variant implements both. Neither variant has a request named `t`; the `t` commands are `tas`, `tst` and `tmp`.
+
+| Request | What the controller does and answers |
+|---|---|
+| `ver` | `ok` and up to eight characters of firmware version. The PROM treats a good answer as "the controller is present" before it uses the controller serial as a console. |
+| `rsw` | `ok` and the DIP-switch input port as hex. The host driver inverts the byte (xor `0xff`), so a switch that reads as set is a one in the driver's value. The PROM merges it with the controller's virtual (NVRAM) debug bytes; see [module management](../../platforms/ip27/module-management.md#dip-switches-and-diagnostic-level). |
+| `tas c` | Test and set on one stored lock character. The reply word is the **old** value. The argument is the literal character (a byte), not a hex number. `0` clears the lock; any other character sets it only if the lock was `0`. |
+| `dsc n c` | Display character: `n` is `1` to `8` (the driver formats it with `%x`, so `1` to `8` are the digits) and `c` is a printable character; anything else is `err arg`. The PROM shows a two-digit progress code in the pair of display positions `2 * slot - 1` and `2 * slot` for its node's slot. |
+| `dsp xxxxxxxx` | Display message: eight printable characters, space padded by the driver. |
+| `pwr q` | `ok` and `1` if the power-on flag is set, else `0`; reading clears it. The PROM uses it to find out which node first sees a power-on. |
+| `pwr r` | Reports power-supply state as `ok` followed by one word per supply: the driver treats a word starting with `n` as unknown, a word containing `fl` as failed and one containing `ok` as good, and uses word 1 normally and word 2 for a non-master node of a small configuration. Origin 2000 firmware in the source does not implement `pwr r` (it replies `err arg`); a later controller must, since the driver of 6.5.5 and later sends it. The driver source carries a test string `ok m:fl s:ok` (master failed, slave good). Because the driver uses substring tests, a one-colon word such as `m:ok` and a longer tagged word such as `m:y:ok` are both accepted; which one a real controller sends is not in any source read (unknown, would be settled by a capture of the reply). |
+| `pwr d [t]` | Power down. The host driver always sends one hex argument: seconds (`pwr d 0` for an immediate cut, `pwr d 1e` for 30 s). The controller accepts 1 to 600 seconds (`0x258`) as a delayed soft power-down with a warning interrupt; 0, or no argument while a delay is already running, removes power immediately. No argument with nothing pending is a soft power-down. Values above 600 are `err arg`. |
+| `pwr c [t]` | Power cycle. The host driver sends no argument. The controller accepts 5 to 600 seconds as the off time and defaults to 5 s. |
+| `pwr u` | Power up; operator only (the host driver never sends it). |
+| `rst` | System reset: `err cmd` if the system is not powered, `err perm` from the serial port unless in supervisor mode, otherwise a system reset is issued. |
+| `nic p s d` | Bit-slice of a one-wire exchange with the module's serial-number part: the controller pulls the part's pin low for `p` microseconds (it divides each value by five before using it as a delay-loop count), releases it, waits `s` microseconds, samples the pin, waits `d` microseconds, and answers `ok 0` or `ok 1`. The PROM's one-wire library runs the one-wire protocol itself, one `nic` request per slice. So the system serial is read by the PROM driving a one-wire master through the controller's command channel, not by a controller that fetches and returns the whole record. |
+| `acp n text` | Console output to the controller serial. `n` is the sender's code. Answers `ok` and the number of characters accepted, as hex. Sets the "last console sender" used for the message-waiting flag. |
+| `get` | Collects what the controller has for the sender: pending interrupt text (answered `ok`-style as a message, with the code word first) or the console input bytes (`acp n text` in the reply, the number being the selected processor). With nothing pending the controller still answers in the console form, `acp n ` with no text bytes. |
+| `sel`, `see` | Select which processor receives console input (`1a` to `4b`, `all`, `none`, or `auto` for `sel`), or which one's output is shown. With no argument the reply is the current setting. |
+| `hbt a b` | Heartbeat: first number 5 to 600 seconds, or 0 to turn it off; the optional second number is the cycle timeout (default 30 s). Out of range is `err arg`. |
+| `sla c` | Origin 200 only, slave controller to master; see [two towers](../msc_multinode/README.md#two-towers-of-an-origin-200). |
+
+How a request goes out. Everything above travels as an I2C write and read to the controller at 7-bit address `0x08`, after the arbitration described above. The write of the Hub's own processor-interrupt register that appears next to controller polling in PROM listings (offset `0x90` of the Hub's processor interface, the "pending interrupt modify" register) is the PROM's own interrupt bookkeeping and is not a doorbell to the controller. The controller reaches the Hubs the other way, with a panic-interrupt output pulse and the message-waiting bit of its next token. There is no other command path.
+
+A command the controller rejects does not change arbitration: the token rotation continues and the message-waiting bit is unaffected, because that bit follows the interrupt-text and console-input conditions, not command results. A processor that is only polling its token without having a message pending therefore never sees bit 3 and does not stall; it stalls only if the controller fails to broadcast its code at all.
+
 ## Open points
 
-- The controller's side of each request (what `pwr_state` means, what the words of `pwr q`, `rsw` and `nic` carry, what `fl` and `ok` in the `pwr r` reply stand for, the empty-reply convention on `get`). The MMSC image's MSC client was read for this ([mmsc/msc-client.md](../../software/firmware/mmsc/msc-client.md)): it speaks a different, serial dialect (line framing with the byte `0x14`) and sends only `fsc`, `ech`, `mod`, `pas` and `pwr <word>` plus operator text, so it does not carry the replies to the request set above.
+- The controller's side of each request is now in "Controller side" above. What `pwr_state` means (an `err pwr_state` reply to a power command in the wrong state) is only known from the driver. The MMSC image's MSC client was read for this ([mmsc/msc-client.md](../../software/firmware/mmsc/msc-client.md)): it speaks a different, serial dialect (line framing with the byte `0x14`) and sends only `fsc`, `ech`, `mod`, `pas` and `pwr <word>` plus operator text, so it does not carry the replies to the request set above.
 - The byte at absolute address -15069 in `elsc_rpwr_query`, the `ust` byte at slave 0x20, and the second argument of `elsc_command` are listed in [open-questions.md](../../questions/README.md).
 
 ## Used by

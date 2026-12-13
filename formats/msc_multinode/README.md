@@ -9,6 +9,10 @@ and the diagnostic output then span those controllers. This note records which m
 the interactive console, where a failing node's output goes, how the kernel relays messages
 to every module, and which facts are still open.
 
+Also searched as: dual-tower Origin 200, the second tower's controller, master and slave controller, master/slave
+sense, the AUX or ACP or diagnostic port, `console=d`, the pre-IOC3 console, "bad path" console, POD console,
+General Exception, module letter prefix.
+
 Every fact here is restated from the IRIX 6.5.7 IP27 PROM (console selection, master
 election and output formatting) and from the IRIX 6.5.7 kernel system-controller driver
 (the console and warning broadcast). The PROM and kernel images are not re-read against the
@@ -102,6 +106,72 @@ The module's controller storage is the primary source of the module id. Each nod
 a persistent backup in its own PROM log. Firmware reconciles the two during discovery. The
 complete Origin 2000 storage, voting and persistence rules are not covered here.
 
+## Console selection order
+
+**Established** (IRIX 6.5.7 IP27 PROM `pod_console`). The firmware picks its console by trying a list of
+devices in order and taking the first that answers. The letters are: `j` junk UART (the manufacturing serial
+on the Hub, local master only), `e` the controller's own serial port (the ACP or AUX port), `i` IOC3 serial on the
+base I/O board (local master only, and not if I/O is disabled), `n` the network UART (always last, so
+there is always a console).
+
+- Early boot, before I/O is up: `jen`. With no junk UART attached the controller serial is taken whenever the
+  controller answers a `ver` request. That is why the earliest lines of every boot appear on the controller AUX
+  port and nowhere else.
+- After I/O discovery: `jien`, with the operator's "use default console" virtual DIP switch selecting
+  the default IOC3 port. IOC3 serial A is the normal console from here on. `console=d` is a kernel setting
+  and does not choose a firmware serial port.
+- On entry to the POD prompt for a failure ("bad path": a diagnostic failure, a General Exception, an NMI, a
+  cache error, and the other reasons that are not a request for the debugger or a pass): `jein`. The controller
+  serial now comes before IOC3, so the console moves to the AUX port whenever the controller answers, even
+  if IOC3 is healthy. For the non-failure reasons (debug, passed, field analysis) the list stays `jien` and the
+  prompt stays on IOC3.
+
+So the AUX port is not an "always-on diagnostic channel", and it is not only the fallback for a failed IOC3.
+It carries (a) everything printed before the second selection, which includes early diagnostic result lines and
+partition warnings, and (b) the whole POD session of any failing processor whose controller answers. A General
+Exception is a failure entry, so it takes the same `jein` choice: the exception text appears on the AUX port
+of its module when the controller answers `ver`, and on IOC3 otherwise. A run that shows it on IOC3 either
+had no controller answer at that moment or never reached the POD entry.
+
+Each processor selects independently; the junk and IOC3 choices are skipped on a processor that is not its node's
+local master. The controller-serial choice is not role-gated, so a non-master processor can end up on the AUX
+port while the master is on IOC3.
+
+## Console line prefix
+
+**Established** (6.5.7 PROM POD code and the controller serial driver). A line on the controller serial port is
+prefixed `<slot digit><cpu letter> <nasid, three digits>: `: the slot (1 to 4) of the node board, the letter `A`
+plus the processor number in the node (`A` or `B`), and the node's NASID, for example `1B 000: `. The prefix is added
+at the start of every line by the controller-serial writer. On IOC3 the POD prompt carries the same text,
+produced by the POD code only while it is not on the controller serial, so a POD prompt such as
+`1B 000: POD IOC3 Cac>` names the slot, the processor and the node, and does not mean a second module. The
+module number appears in a different place: in the `Module: N from MSC` line the PROM prints during start-up
+when diagnostic output is on (`from PROM backup` when the number was not read from the controller).
+
+## Two towers of an Origin 200
+
+**Established** (controller firmware source for the Origin 200 variant, and the 6.5.7 host driver). Both towers'
+Hubs sit on one I2C bus with the **master** controller. The second tower's controller is a **slave**: it is the
+fifth token slot (code 4, byte `0xe4`) of the master's rotation, it does not send tokens itself, and it
+does not run the NVRAM or the module-number logic.
+
+- The interconnect is the same I2C bus, not a separate cable. The slave is a bus slave at 7-bit address `0x04`
+  and the master at `0x08`; each acts as a master transmitter to the other when it has something to say.
+- Master or slave is read once at power-up from a control input on each controller (physical DIP switch 10 on the
+  Origin 200: on means master, off means slave).
+- The slave announces itself repeatedly with `sla` and a "present" code until the master accepts; after that it
+  sends `sla` with a one-character code whenever its state changes: normal, high or over temperature (`n`, `h`,
+  `o`), fan failure, multiple fan failure, or power-supply failure. The master raises the matching interrupt
+  toward the Hubs and begins a power-down for the severe ones. The master folds the slave's temperature and fan
+  state into its own `tmp` and `fan` replies once the slave is present.
+- Inferred: because only the master sends tokens, the host driver can arbitrate with and talk to only the
+  master controller, so a processor's controller-serial console is the master's serial port. The slave's own
+  serial port is not reachable by host requests in anything read.
+
+Not read: how the second tower's Hubs reach the shared bus in the physical cabling (the source says nothing
+beyond the bus), so the claim is that the controllers are on one bus, not that each tower has a separate
+bus.
+
 ## Topology: open
 
 The master election and the console relay both use the existing fabric. Arbitration is a
@@ -109,7 +179,8 @@ routed read of the hub NI scratch registers over CrayLink. The relay is a kernel
 to each module's controller over the same fabric. Nothing in the PROM or kernel reading
 above needs a separate hardware channel between controllers.
 
-Whether real multi-module hardware carries a dedicated controller-to-controller interconnect
+For the two towers of an Origin 200 the interconnect is the shared I2C bus (section above). For separate
+Origin 2000 modules whether real hardware carries a dedicated controller-to-controller interconnect
 is unknown. The IRIX PROM and kernel reading above names no such channel, and nothing here
 settles the question. The next route is a wiring description of a multi-module chassis, or
 a published hardware manual that shows the controller connectors. The arrangement above
