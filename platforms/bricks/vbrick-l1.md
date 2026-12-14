@@ -19,11 +19,11 @@ an address in an image.
 ## Topology
 
 - Hint. The *SGI Onyx 3000 Series Graphics System Hardware Owner's Guide*,
-  007-4264-002, printed pages 52 to 55, places an L1 controller on the V-brick
+  007-4264-002, printed pages 52 to 55 (PDF pages 70 to 73), places an L1 controller on the V-brick
   power board. That controller is separate from the XBridge midplane board and
   the V12 boards. The guide does not give the controller's type, firmware or
   serial.
-- Hint. The same guide, printed page 131, describes an Onyx 3000 management
+- Hint. The same guide, printed page 131 (PDF page 149), describes an Onyx 3000 management
   connection that runs from the C-brick and R-brick to an L2. It is written for
   Onyx 3000. It does not show how a V-brick L1 attaches to anything, and it does
   not apply to the Origin 300.
@@ -31,7 +31,7 @@ an address in an image.
 ## Type character
 
 - Hint. The *SGI L1 and L2 Controller Software User's Guide*, 007-3938-002,
-  printed page 39, lists `?` as an unknown brick type in its configuration
+  printed page 39 (PDF page 61), lists `?` as an unknown brick type in its configuration
   table. `?` is byte `0x3f`. The table is a label, not a reply. No source held
   shows that a V-brick L1 returns `0x3f` for the brick-type request.
 
@@ -39,8 +39,8 @@ an address in an image.
 
 - Inferred, from a software expectation. The OpenBSD SGI L1 header,
   `sys/arch/sgi/sgi/l1.h` at commit `2df91d80c104636deeef8124252ddd5951b55fbf`,
-  names general task 6 (EEPROM read) and a reply status for "no data" called
-  `L1_RESP_NXDATA`, with the value -104.
+  names local addressing, general task 6 (EEPROM read) and a reply status for "no data" called
+  `L1_RESP_NXDATA`, defined as the unsigned `-0x68`, which is -104.
 - The L1 request tables for packages 1, 3 and 5 return -104 as "no data" for
   brick serial and system serial when the value is absent, and package 1 does
   the same for inventory (see
