@@ -6,18 +6,23 @@
 
 | Page | Title | Summary |
 |---|---|---|
+| [cbrick-ibrick-l1-profile.md](bricks/cbrick-ibrick-l1-profile.md) | C-brick and I-brick L1: names, type letters, record tables and power scope | What the published manuals and the shipped consumers say about the L1 of an Origin 3000 C-brick and I-brick. |
 | [cbrick-node-reset-and-disable.md](bricks/cbrick-node-reset-and-disable.md) | Compute bricks: what reset, soft reset, NMI and disable do per node (type `C` and type `6`) | This note settles one question from the earlier hand-off note (l1-bedrock-handoffs.md, section 11): on the two L1... |
+| [cxbrick-l1.md](bricks/cxbrick-l1.md) | Cx-brick L1: placement, identity and attachments | How the L1 of a Cx-brick (Origin 3900, Onyx 4) sits in the brick, how bricks are numbered and what the manuals say... |
+| [ibrick-io-topology.md](bricks/ibrick-io-topology.md) | I-brick: XBridge, PCI buses, onboard functions and what the software expects | The I-brick as a system: its XBridge ports, PCI buses and slots, the onboard IO7 functions and their PCI identities... |
 | [l1-bedrock-handoffs.md](bricks/l1-bedrock-handoffs.md) | L1 to Bedrock hand-offs: the ordered events the firmware drives | This note lists, in the order the firmware performs them, everything the Origin 300 and C-brick L1 does that the... |
 | [l1-pci-expansion.md](bricks/l1-pci-expansion.md) | L1 in the Origin 300 PCI expansion chassis | The Origin 300 PCI expansion chassis has an L1 of its own. |
 | [router-board-records.md](bricks/router-board-records.md) | Router board records in the L1 EEPROM | A router's board record sits in an EEPROM on the router board. |
 | [router-role-setting.md](bricks/router-role-setting.md) | Router role: persistent setting `0x3c` (L1 1.44.0, packages 0, 1, 2, 3 and 5) | Which values the L1 accepts for the router role, where each is legal, what the console command is, what is stored... |
 | [tezro-l1-brick-identity.md](bricks/tezro-l1-brick-identity.md) | Tezro L1 brick identity | Which brick-type character the L1 firmware gives a Tezro, and what the published software says about the Tezro... |
+| [vbrick-enclosure-and-attachment.md](bricks/vbrick-enclosure-and-attachment.md) | V-brick: enclosure, ports, midplane XBridge and host-side expectations | The Onyx 3000 V-brick as a system: what it holds, how it attaches to a host, how its bandwidth is quoted, and what... |
 | [vbrick-l1.md](bricks/vbrick-l1.md) | V-brick L1 controller: published sources | The Onyx 3000 V-brick carries an L1 controller of its own. |
 
 ## ip27
 
 | Page | Title | Summary |
 |---|---|---|
+| [gigachannel-cabinet.md](ip27/gigachannel-cabinet.md) | Origin 200 GIGAchannel (XBOX) expansion cabinet: identity, composition and how the IP27 PROM finds it | The cabinet that adds Crosstalk (XIO) and PCI slots to an Origin 200 CPU module pair, and how the IP27 boot PROM... |
 | [midplane-record.md](ip27/midplane-record.md) | One-wire records of an Origin 2000 module: `MODULEID` and `8P12_MPLN` | Byte layouts of the two module-level one-wire parts the node PROM formats into the manufacturing string, and the... |
 | [module-management.md](ip27/module-management.md) | Origin 2000 module management | How a four-node Origin 2000 module wires its management resources: the module system controller (MSC, also called... |
 | [msc-aux-serial-port.md](ip27/msc-aux-serial-port.md) | Origin 200 module controller: the alternate-console serial port and the operator manual | What the Origin 200 Owner's Guide (SGI 007-3708-002) says about the controller's rear serial port, its operator... |

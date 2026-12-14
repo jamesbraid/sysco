@@ -15,3 +15,5 @@
 |---|---|---|
 | [host-tool-functions.md](userland/host-tool-functions.md) | Host controller-client routines | These entries are from a full read of the 6.5.30 `l1cmd` bodies with the repository fact generator. |
 | [host-tool-options.md](userland/host-tool-options.md) | Host tool command lines: `l1cmd`, `l2cmd` and `flashsc` | What the IRIX-side tools accept and what they send, read from the IRIX 6.5.30 files (`usr/sbin/l1cmd`... |
+| [ip35-prom-l1-client.md](userland/ip35-prom-l1-client.md) | IP35 PROM 6.210 as a client of the Origin 300 L1 | How the stock IP35 boot PROM reaches the L1 UART, which requests it sends in which order, how it parses the replies... |
+| [irix-l1-client.md](userland/irix-l1-client.md) | IRIX 6.5.30 as a client of the Origin 300 L1 | What the IRIX 6.5.30 IP35 kernel and its operator tools ask of the L1, how they interpret the replies and the order... |
