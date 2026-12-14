@@ -6,7 +6,7 @@ I2C-bus controller on the management bus. The bus layout is in
 Bit values and field codes are in [devices/pcf8584/registers.toml](registers.toml), with the generated
 reference at [devices/pcf8584/registers.md](registers.md).
 
-Also searched as PCD8584, "the I2C chip on the junk bus", the system-controller arbitration, the token or
+Also searched as PCF8584, S0 (data), S0' (own address), S1 (control and status), S2 (clock) and S3 (interrupt vector), PCD8584, "the I2C chip on the junk bus", the system-controller arbitration, the token or
 signal bytes the controller broadcasts (0xe0 to 0xef, "signal1" and "signal2"), the message-waiting flag, and
 the status byte 0x88/0x89 that the PROM polls.
 
@@ -34,6 +34,10 @@ register" gets the interrupt-vector case wrong. With ESO and ES1 both set the ch
 long-distance (4-wire) mode, where only the data and control registers are addressable (table 6).
 (An earlier version of this table said ES1 stops selecting once ESO is set; the specification's
 table 5 lists ESO set only with ES1 clear.)
+
+The Hub driver selects only own address, clock control and data; it never writes or reads the interrupt-vector
+register (established, IRIX 6.5.7 Hub driver). The clock register is always programmed to `0x1c`: 12 MHz main
+clock, 90 kHz SCL.
 
 The control bits used with this table are PIN at `0x80`, ESO at `0x40` and ES1 at `0x20`
 (inferred). ES2 is the next bit down, `0x10` (table 4 bit order: PIN, ESO, ES1, ES2, ENI, STA, STO, ACK).
@@ -84,6 +88,14 @@ or the deadline passes; returns 1 on a change, 0 on timeout):
   initialises the chip, writes the control register eight bytes higher. No Hub-local alias was
   found in the payload and none is claimed.
 
+The probe's address is built from the Hub's explicit-node window, with the NASID the executing processor
+currently reports (established, 6.5.30 PROM disassembly). Before node numbering every Hub reports NASID zero, so
+a processor in a second module computes the same numeric address as one in the first. Which Hub the fabric
+serves for a duplicate initial NASID is not known; would be settled by a capture of the real fabric during
+start-up. Once a Hub reports its real NASID the address changes, so a retained NASID-zero address would name the
+first module's chip. The probe's first data read is at payload offset `0x584b0` and its repeat at `0x584ec`; the deadline check
+calls the Hub time-conversion routine, whose body lies within `0x5ad4c` to `0x5ad7c`.
+
 Consequence: a data register that returns a fixed value tells the probe that nothing is on the bus.
 Any implementation of the controller has to keep the data register changing when the real
 controller would send bytes.
@@ -92,8 +104,13 @@ controller would send bytes.
 
 The chip has an interrupt output, enabled by the ENI control bit. The Hub's slot-identity and
 micro-controller status register carries an I2C interrupt bit, named in the public Linux and
-OpenBSD headers for that register (inferred; its bit position is not given here). Whether any
-guest enables ENI is not known.
+OpenBSD headers for that register; the bit is bit 3 ([Board wiring](#board-wiring)).
+
+The Hub driver defines the ENI bit but never sets it in any control write, so it never uses the interrupt:
+every wait is a poll of the PIN flag (established, IRIX 6.5.7 Hub driver). Per the specification, with ENI set
+the INT output goes active (low) each time PIN goes low, that is after every byte and on BER (section 6.8.2.1;
+inferred). Whether any other guest enables ENI is not known; would be settled by reading each guest's driver
+for writes of bit `0x08` to the control register.
 
 ## Hub driver
 
@@ -106,7 +123,7 @@ guest enables ENI is not known.
   listings are doubleword loads, not byte reads.
 - Reset and bring-up, in order: write PIN to S1 (reset); write `0x7f` into the own-address register; select
   the clock register (PIN with ES1) and write 12 MHz main clock with 90 kHz SCL (`0x1c`); select own address
-  again and read it back, which must return `0x7f` or bring-up fails with "initialization error"; write the real
+  again and read it back, which must return `0x7f` or bring-up fails with "initialization error"; write PIN to the control register a second time (redundant, because own address is still selected, but a write-for-write replay sees it); write the real
   own address (7-bit `0x09` plus the node's slot minus one, so `0x09` to `0x0c`; the controller's firmware calls the
   slot-1 node `0x12` in 8-bit form); finally write PIN with ESO, which leaves the data register selected.
 - The chip is never used as a slave. The driver describes the result as a "monitor mode": every address byte
@@ -207,6 +224,144 @@ for the console owner, not just when the console queue is non-empty.
 
 Unknown: the interval between tokens in time; the controller firmware's tick is not given in the source in
 microseconds, and the Hub needs only the 250 microsecond hold.
+
+## Timing and ordering
+
+Order of the two registers in a START (established, IRIX 6.5.7 Hub driver). A first START writes the address and
+direction byte to the data register, then the control register with STA. A repeated START, both the direction
+change inside a combined transfer and the closing invalid-address step, writes the control register with STA
+first and the address after it. The chip sees only register writes, so the discriminator is whether a transfer
+is already active: a STA write with no transfer active uses the address already in the data register; a STA
+write during an active transfer waits for the next data write. Both orders occur in every combined transfer.
+
+Arbitration wait (established for the logic from the 6.5.7 driver, and for the counter conversion from the
+6.5.30 PROM disassembly, where the loop reads the control register for bus-not-busy and the data register for
+the token):
+
+- The wait leaves when the bus is idle and the same token value has been visible for more than 250 counter units,
+  measured as `floor(8 * raw / 10)` on the Hub's real-time counter, so the test is `converted_now > converted_start
+  + 250`. A start residue matters: a raw advance of 314 ticks is always enough.
+- Physical duration is unknown, because the counter's tick rate is not established. The firmware treats the
+  converted unit as a microsecond (an assumption, inferred); public Linux's IP27 timer hard-codes the same 0.8
+  ratio and says it does not know the clock, so it is not independent support.
+- The 250 limit is the consumer's check that a sampled address stays visible. It is not a dwell time the
+  controller publishes, and it does not need an absent or zero gap between two grants.
+- The caller's deadline is separate from the 250 limit. On expiry the wait returns its error and the caller
+  retries from the liveness phase.
+- Before the liveness phase the routine reads a flag word and a failure counter and returns a distinct error at
+  once if the flag is set and the counter is five or more. Its meaning is not established, and it has not been
+  seen to fire; would be settled by finding a writer of that flag in the controller or host driver.
+
+Controller schedule, Origin 200 (inferred from the retained 6.5.7 controller source; no 6.5.30 controller image
+has been recovered): a one-millisecond periodic interrupt attempts one address-only grant. The counter covers
+processor codes 0 to 3 and a fifth position for the second tower's controller, so an idle bus rotates every five
+milliseconds. A busy bus or a controller-owned transfer skips the tick without advancing. The counter advances
+before an eligible attempt and restarts from zero after the controller's five-second recovery reinitialisation.
+On a free tick a pending controller transfer goes first, then a pending serial command, then the grant. The Hub
+polls without delay; each processor's own one-millisecond position must stay stable past the hold, and its four
+other positions give the gap in which its own token is absent. Valid Origin 200 pairs:
+
+| Module | Local processor | Code | Pair |
+|---|---:|---:|---|
+| 1 (master) | 0 | 0 | `0xe0` / `0xe8` |
+| 1 (master) | 1 | 1 | `0xe1` / `0xe9` |
+| 2 (slave) | 0 | 2 | `0xe2` / `0xea` |
+| 2 (slave) | 1 | 3 | `0xe3` / `0xeb` |
+
+The encoding is bounded at eight codes: bit 3 is the message-waiting flag, so the code must fit three bits or one
+processor's flagged byte would equal another's plain byte. Four node slots of two processors give eight codes,
+and the one configuration with more slots forbids the extra slots from using the controller. The Hub computes the
+token pair from its own slot and processor registers, so every caller of the wait sees the same pair (the 6.5.30
+binary and the 6.5.7 source agree once the compiler's folding of the slot subtraction into a constant is
+allowed for).
+
+Origin 2000 grant byte (established, controller source and 6.5.7 driver): the raw byte `0xe0` to `0xe7`, or
+`0xe8` to `0xef` with a message waiting, is the address and direction phase of a transaction. The controller
+loads it, requests START, waits for the nine address and acknowledge clocks, then requests STOP with no data
+byte. These are unmatched addresses, not a general call, even though a source comment says otherwise. The Hub
+side has a nonzero own address and still needs the last unmatched grant address readable from the data register
+while the bus is free (see the open point under [Errata](#errata-and-driver-workarounds)).
+
+## Reset values
+
+Philips product specification, sections 6.4, 6.6 and 6.10 (inferred: no shipped image reads the chip before writing it):
+
+- A low pulse on the RESET input, with the clock running, clears every S1 status flag except PIN and BB, which read one. The own-address register S0' and the interrupt-vector register S3 read `0x00`. The chip starts in the 80XX bus mode, and the control bits are clear, so S0' is the register selected (the page's own selection table). The chip resets only while its clock runs, which includes power-up (Philips application note AN96040, section 5).
+- S0' of zero makes the chip a passive bus monitor (specification section 6.12.3), so a freshly reset chip is in monitor mode until software writes an own address.
+- The specification gives no reset value for the data register S0 or the clock register S2. Unknown: those two values; would be settled by a register read straight after reset on real silicon, which no image or document here has.
+- Writing PIN to S1 clears the status bits only (section 6.8.1.1). It is the software reset the Hub driver uses and does not claim to touch S0', S2 or S3.
+- The Hub driver depends on no reset value: its first write is PIN, and the one value it reads back is the placeholder own address it wrote itself (established, [Hub driver](#hub-driver)).
+- Unknown: whether the Hub drives the chip's RESET input, and when; would be settled by the module's schematic or a probe of the line.
+
+## Access width and byte order
+
+- Every chip register is eight bits, so the chip has no byte-order question. The Hub reaches it with 64-bit loads and stores in a window of 64-bit registers and uses only the low byte (established, [Hub driver](#hub-driver)).
+- Unknown: which lane of the Hub's 64-bit register feeds the chip's eight-bit data bus; would be settled by the Hub's micro-controller register definition or the board netlist. The driver's masking to the low byte fixes only what software sees.
+- A read of the data register S0 is not free: the Philips specification (PDF pages 9, 17 and 20) says the first read after a receive-direction address is a dummy read of the address byte, which software discards, and that this read starts receipt of the first data byte (inferred). The Hub driver does exactly that: it reads and discards the data register after the address phase of every receive, then reads one byte per completed transfer (established, IRIX 6.5.7 Hub driver). A model that splits one 64-bit guest read into two chip reads would run the pipeline twice and drop a byte; the Hub's access is one read per register (inferred).
+
+## Error behaviour
+
+Chip side (specification section 6.8.2 and AN96040 sections 6.4 and 7.2; inferred):
+
+- BER is set by a misplaced START or STOP. It forces PIN active and reads BB as free.
+- LAB is set when another master wins arbitration. The chip releases the bus and becomes a slave receiver. PIN is not raised at the loss; it rises when the winning master's byte has finished at its acknowledge clock. If the winner addressed this chip or sent a general call, AAS is set (AD0 for a general call).
+- LRB holds the last received bit while AAS is clear, so a NAK from the target shows as LRB set after the address byte.
+- To end a lost transfer, read S1 then S0, or read S1, write PIN to S1 and set ESO again. In both cases the chip no longer tracks the bus, so software should wait longer than the longest message before it tries again (AN96040 section 7.2).
+
+Hub driver side: every transfer is refused with the "unexpected chip state" code if BER, AAS or LAB is set at entry or at any status poll, a NAK after the address ends the transfer with the NAK code, each wait has its own timeout code, and every exit path writes the stop condition (PIN, ESO and STO). The codes are in [Hub driver](#hub-driver). Established, IRIX 6.5.7 Hub driver.
+
+## Revision differences
+
+- The Hub driver's header names Philips documents for both the PCD8584 and the PCF8584, two parts a letter apart, while its first line says it drives the PCF8584 (inferred that a PCF8584 is fitted). The specification used here is the PCF8584 one of 21 October 1997, which supersedes the 19 March 1997 issue. Its only comparison is with the older MAB8400 interface (section 6.11), which lacks the clock prescaler, the ES1 and ES2 register selects and the BER flag.
+- Unknown: what differs between the PCF8584 and the PCD8584; would be settled by the Philips PCD8584 data sheet, which no document held here covers.
+- Unknown: the date code or mask of the chips fitted on any Origin module; would be settled by a board photograph of the chip marking or a parts list.
+- Unknown: whether the Origin 200 and Origin 2000 module controllers use the same chip. Both run the same driver (established), which is evidence of the same register behaviour, not of the same part.
+
+## Errata and driver workarounds
+
+Vendor notes (AN96040; inferred, none checked against these machines):
+
+- The chip flags bus busy only after it has seen a START. A chip initialised in the middle of a transfer, or inserted live, reads the bus as free.
+- In slave mode there is a window, from the last-byte read or write until PIN is serviced, in which a START is missed.
+- In a multi-master system a node that powers up late misses ongoing traffic and can break it; the specification (section 6.9) says to delay initialisation by the longest message.
+
+Workarounds the driver applies (established, IRIX 6.5.7 Hub driver):
+
+- It ends every transfer with a repeated START to the unused address `0x7f`, whose NAK is ignored, so that a known harmless byte is left in every Hub's data register ([Hub driver](#hub-driver)).
+- It writes a placeholder own address and reads it back as its liveness check, then writes the real address.
+- For a receive it clears ACK (writes ESO without ACK) before reading the second-last byte, so that the last byte is NAKed.
+- It waits for an arbitration token before it starts any transfer ([Bus arbitration](#bus-arbitration)).
+
+Open point: the specification promises passive capture of every address on the bus only when the own address is zero. The Hub driver sets a nonzero own address and still relies on the last unmatched address byte, a token, staying readable in the data register while the bus is free (software expectation; since real modules boot, the chip must do so, but no document says it). Unknown: whether a nonzero-address chip copies an unmatched address into the read buffer and whether it keeps it through STOP; would be settled by a register-and-bus capture of a real module, or a Philips note on the case.
+
+## Board wiring
+
+- The chip sits in the Hub's micro-controller register 0 window at Hub offset `0x220000` (data) and `0x220008` (control and status). Public Linux names the window "uController/UART 0 register" and uses it as the I2C register (`hubmd.h`, `addrs.h`; inferred for this board).
+- Processor address for a given NASID: `0x9200000001a20000 + (NASID << 32)` for data, eight bytes higher for control (established, [liveness probe](#bus-liveness-probe)). Hub-local alias `0x9200000001220000`, by the same address arithmetic; no image uses it.
+- Bus addresses: Hub chips take `0x09` plus the node slot minus one; the module controller answers at `0x08`; its configuration store answers at `0x50` to `0x57` ([Hub driver](#hub-driver), [configuration store](../elsc_nvram/README.md)).
+- Interrupt: the chip's INT output reaches bit 3 of the Hub's slot-identity and micro-controller status register at `0x220048` (public Linux `hubmd.h`, name `MSU_I2CINTR`; software expectation). Which Hub interrupt that sets, and whether the line is wired on every module type, is unknown; would be settled by the Hub register manual or the board netlist.
+- Unknown: pull-up values, the other devices on the module bus (temperature and fan parts that IRIX driver comments mention) and the chip's clock input. The PROM programs the clock register for 12 MHz, which is the board's clock if the program is right (inferred); would be settled by a board photograph or schematic.
+
+## Behaviour checklist
+
+| Section | Answer |
+|---|---|
+| register map | [Register selection](#register-selection) |
+| reset values | [Reset values](#reset-values) |
+| bring-up sequence | [Hub driver](#hub-driver) |
+| interrupts | [Interrupt output](#interrupt-output) |
+| DMA and descriptor formats | Not applicable: the chip is a parallel-bus slave with no bus master or descriptors; every byte moves through the data register |
+| byte order | [Access width and byte order](#access-width-and-byte-order) |
+| error behaviour | [Error behaviour](#error-behaviour) |
+| timing and ordering | [Timing and ordering](#timing-and-ordering) |
+| revision differences | [Revision differences](#revision-differences) |
+| software expectations | [Hub driver](#hub-driver) |
+| pixel formats and arithmetic | Not applicable: the chip handles no pixel data |
+| algorithms | [Bus arbitration](#bus-arbitration) |
+| errata and driver workarounds | [Errata and driver workarounds](#errata-and-driver-workarounds) |
+| board wiring | [Board wiring](#board-wiring) |
+
+Checklist: complete
 
 ## Used by
 
