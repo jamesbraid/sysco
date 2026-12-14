@@ -113,6 +113,8 @@ All of [l2/userspace.md](userspace.md) section 3's nodes are listed there with t
 
 The serial banner text is `ttyS%02d at 0x%04x is a %s`. The processor family is therefore one with four SCCs and a fast Ethernet controller, the MPC860T class (inferred from the register use; the manual was not re-read).
 
+**Endpoint reset and close (established for the request order, from an earlier reading of the L2 1.44.0 kernel's endpoint-reset routine, not re-read for this page).** The driver resets one bulk endpoint of an L1 by sending to that endpoint, in order, a `SET_FEATURE` request selecting endpoint halt, a short delay (length not recorded), a `CLEAR_FEATURE` request for the same feature with the host's data toggle reset, and a `GET_STATUS` request. The step fails if bit 8 (`0x0100`) of the status word read back is still set, so the halt bit must read clear afterwards. The device-reset ioctls (`0x20005301` read side, `0x20005302` write side, `0x20005305` write then read, `0x20005303` whole device; [userspace.md](userspace.md) section 4) use this on the endpoints, and closing the device node resets the whole device through a hub port reset, so an L1 sees a USB bus reset at every close. An L1 that rejects the halt feature on an endpoint would fail the open on the combined path (inferred).
+
 ## 5. System-call and library surface of each program
 
 Established from the dynamic symbol tables of each file in the 1.44.0 tree (undefined symbols that name a system call or its thin wrapper). These are the kernel entry points the programs rely on; library routines that need more than one call (`system`, `popen`, `syslog`) add `fork`, `execve`, `wait4`, `pipe`, `dup2`, `socket`/`connect` to `/dev/log`.

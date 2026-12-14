@@ -10,7 +10,7 @@ Grades: established means the instructions and data were read and the statement 
 
 | Argument | Effect | Grade |
 |---|---|---|
-| `-net` | connection mode 1: accept L1 controllers over the network (`l1net`, routine at `0x10007cc0`) | established |
+| `-net` | connection mode 1: accept L1 controllers over the network (`l1net`, routine at `0x10007cc0`); the usage text prints this option as `-enet` (an earlier reading, not re-read for this page) | established |
 | `-pc` | sets two flags (`0x10043b90` and discovery `0x10043b80`, both 1) | established |
 | `-usb` | mode 2: L1 controllers over USB through the SGI kernel driver | established |
 | `-noconn` | mode 0: no L1 connection at all | established |

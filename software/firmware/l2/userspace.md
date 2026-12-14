@@ -108,7 +108,7 @@ The wrapper at `0x100041a8` skips the ioctl and returns 0 when the word at `0x10
 | Byte | Meaning | Grade |
 |---|---|---|
 | 0 | USB bus number | established |
-| 1 | the number `P` of hub ports in the path, at most 6 (the kernel stops the walk after 6) | established |
+| 1 | the number `P` of hub ports in the path, at most 6 (the kernel stops the walk after 6) | established. An earlier reading describes it as the number of hubs above the device (0 to 5); for a device on a root-hub port the two could both read 0 or 1. Unknown; would be settled by the kernel's fill routine and one decoded location for an L1 on a root port |
 | 2 | USB device address on that bus | established |
 | 3 to 3+P-1 | port numbers from the root hub down, one byte each | established |
 
