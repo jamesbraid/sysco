@@ -2,6 +2,8 @@
 
 This is the hardware contract the shipped L1 firmware assumes on the C-brick, the I-brick and the R-brick: which on-chip peripherals and external devices it touches, at which address and width, what it writes and what it expects back, in the order it does so up to the first line it logs. It is a reading of the firmware, not of a board. Where the firmware does not say what a device is, the entry says so and names the software test that would settle it.
 
+Also looked up as: the L1 board, the L1 system controller board, the ColdFire L1, the MCF5206e controller board, the brick L1 controller (C-brick, I-brick, R-brick; the Origin 3000 and Origin 3900 system controller), the `Base 1MB image` and `MIPS 2MB image` packages of `l1.bin`. The Origin 300 board (IP45, package 1) shares this contract: see [board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md). Reset state, errors, timing, revisions, consumers and wiring are in [behaviour.md](behaviour.md); what the L1 keeps across restarts, and its power-on from mains, in [lifecycle.md](lifecycle.md).
+
 ## 1. Scope, sources, grades
 
 **Image.** IRIX 6.5.30 `usr/cpu/firmware/sysco/l1.bin` (sha256 `c355c542554a41b23b69dca4c201c566e8352e8f9fb870d2365c74cdd8ab0c0f`), L1 version 1.44.0, build stamp `20060717181954`. Five ColdFire packages sit in the container; this note reads package 0, `Base 1MB image` (container offset `0x68`, 982,376 bytes, body sha256 `3c8a7aa93eb38502289cf0c2921ea91e6800228005bd8abd67425ce615f7b364`, load address `0xffe00000`). Its supported-brick string is `CIPXYN&?RG`, so one image serves the C-brick (type character `C`), the I-brick (`I`) and the R-brick (`R`) plus the P, X, Y, N, `&` and G boards. Every address below is a first-bank address in package 0. The second bank is the same program `0x70000` higher with relocated pointers ([personalities.md](../../software/firmware/l1/personalities.md), [package-container.md](../../software/firmware/l1/package-container.md)). Package 2 (`MIPS 2MB image`) carries the same C, I and R code; its tables were not re-decoded here (see unknown U15).
@@ -612,6 +614,27 @@ An independent reviewer read this note against package 0 of the 6.5.30 image (bo
 **Rejected.** None of the five groups. One supporting detail was not adopted: the reviewer's suggestion that the status read returning `0xff` makes the fallback matter "on every reset where the marker survives" is stated as a condition in U3, because the main task's clear makes the skip rule inert for any reset after `0xffe10764`.
 
 **Not re-checked.** The reviewer's "verified correct" list (loader vectors, SIM and chip-select values, timers, UART tables, board tables, power orders, NVRAM and clock) was not repeated line by line; the spot checks that touched it (chip-select size probes, `ICR` use, reset-hold order, soft-reset and NMI orders, expander indices of the R-brick reset row) agreed.
+
+## Behaviour checklist
+
+| Section | Answer |
+|---|---|
+| register map | [Address map](#3-mcf5206e-sim-memory-map-and-chip-selects), [peripheral registers](#4-timers-watchdog-reset-status) and the [bit layouts](registers.md) |
+| reset values | [Reset state](behaviour.md#reset-state); state kept across resets: [What the L1 keeps](lifecycle.md#what-the-l1-keeps) |
+| bring-up sequence | [Boot order and every access before the banner](#11-boot-order-and-every-access-before-the-banner); from mains: [Power-on from mains](lifecycle.md#power-on-from-mains) |
+| interrupts | [External interrupt wiring](#3-mcf5206e-sim-memory-map-and-chip-selects) |
+| DMA and descriptor formats | Not applicable: no DMA register is used and no board device bus-masters; the scan behind this is in [behaviour.md](behaviour.md#dma-and-descriptor-formats) |
+| byte order | [Byte order and access widths](behaviour.md#byte-order-and-access-widths) |
+| error behaviour | [Error behaviour](behaviour.md#error-behaviour) |
+| timing and ordering | [Timing and ordering](behaviour.md#timing-and-ordering) |
+| revision differences | [Revision differences](behaviour.md#revision-differences) |
+| software expectations | [Software expectations](behaviour.md#software-expectations) |
+| pixel formats and arithmetic | Not applicable: the L1 is a controller board with no pixel path |
+| algorithms | [Algorithms](behaviour.md#algorithms) |
+| errata and driver workarounds | [Errata and workarounds](behaviour.md#errata-and-workarounds) |
+| board wiring | [Board wiring](behaviour.md#board-wiring) |
+
+Checklist: complete
 
 ## Used by
 
