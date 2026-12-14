@@ -182,6 +182,28 @@ Not read: how the second tower's Hubs reach the shared bus in the physical cabli
 beyond the bus), so the claim is that the controllers are on one bus, not that each tower has a separate
 bus.
 
+## Console probe order and two-module notes
+
+**`get` does not poll before acceptance; probe sequence at boot.** For a boot that reaches and accepts the system-controller console the forced sequence is: sixteen reads of EEPROM `0x57` (page 7 offsets 0 to 15, each its own combined write-then-read transaction with its own arbitration wait); then `rsw` to the controller at `0x08` (its failure is ignored); then `ver` to `0x08`, which must return a correctly framed, correctly checksummed reply beginning `ok`. No `get` occurs before acceptance (input polling belongs to the session that follows). Each ELSC transaction ends with the closing repeated start to the invalid address, which must NAK. A failure of `rsw` is survivable: its result is folded into a status register only if it succeeded, the candidate loop is not gated on it, and the routine does not propagate its result, so `err cmd` is enough as long as the transaction completes; both callers of that read tolerate a negative return but not a stalled bus. The interactive monitor's own console-selection call passes no cache, so the routine goes to EEPROM `0x57` itself for the magic byte and, only if it matches, two debug-switch bytes. Firmware's opening line then reports the debug switches unavailable, prints its table of what they select, prints a switch value of zero and carries on.
+
+Grade: Software expectation (PROM source plus disassembly). Source: IRIX 6.5.7 IP27 PROM console-selection routine and its start-up caller; 6.5.30 PROM disassembly.
+
+**Candidate loop gates.** The candidate loop stops at the first candidate that succeeds, so an earlier candidate winning means the controller is never probed on that pass. The controller case is guarded by a variable intended to carry the chip-initialisation result; in the firmware release read here that call is compiled out and the variable is set to zero, so the guard is open unconditionally. The bring-up serial port is the first candidate in all three of the PROM's device lists and its presence probe writes a value to one of its registers and reads it back, so a register block that behaves as plain read-write scratch makes the probe pass by accident, the loop stops there and the controller is never probed. The PROM's first candidate list contains no I/O-controller entry; its later list does. SGI's numbered boot sequence places the initial console determination before the step that initialises the Hub's I/O section, the Bridge and PCI, and says the initial console is normally the alternate console port on the system controller, with a switch away to base I/O later if a console port is found there. The same manual's diagnostics-mode table instead prefers the I/O controller over the controller when the controller is responsive: "if no I/O controller is available and the controller is responsive". Both are correct for the situation they describe.
+
+Grade: Software expectation (source) and vendor-manual statement. Source: IRIX 6.5.7 IP27 PROM `pod.c`/`main.c`; SGI Origin 2000 hardware guide tables (diagnostics console table; boot-sequence list).
+
+**Cross-module wire path: inference.** The Owner's Guide shows only a grounding lead and the CrayLink cable connecting the two modules and no separate management-bus cable (printed pages 77 to 78). Combined with the shared five-position grant schedule this suggests the arbitration and bus visibility ride sideband conductors in the CrayLink cable assembly; neither the manual nor the firmware identifies the pins, levels, buffering, or whether raw I2C lines or encoded grant state cross the cable. The existing page states the controllers are on "the same I2C bus" as established; this is the supporting reading.
+
+Grade: Inferred. Source: SGI 007-3708-002 pages 77 to 78; module controller firmware (master-owned five-position schedule).
+
+**Role effects on traffic.** Only the master controller makes the NVRAM check at its start; the slave controller neither checks nor initialises the page, so the slave module's store has no controller-defined contents; the slave controller does not run the module-number logic, and the master's NVRAM initialisation does not apply to it. (See N3.)
+
+Grade: Established. Source: IRIX 6.5.7 module controller firmware.
+
+**Controller-to-controller forwarding (Origin 200).** A master sends its slave, as I2C bus master: `pwr d 0` whenever it removes its own module's power, `pwr u` whenever it powers up, `nmi` on every NMI by command or button (and on a heartbeat NMI only once the link is up), and `fan h`/`fan n` when it receives them while the link is up. Only one forward can be pending (a later one replaces an earlier one not yet sent); each is attempted when the master holds the bus grant, at most five times, then dropped. The slave treats each as an ordinary I2C command. `rst` is never forwarded. The slave's own `sla` announcements repeat until the master accepts.
+
+Grade: Established. Source: IRIX 6.5.7 module controller firmware; from an earlier reading, not re-read for this page.
+
 ## Topology: open
 
 The master election and the console relay both use the existing fabric. Arbitration is a

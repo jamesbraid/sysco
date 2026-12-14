@@ -126,6 +126,36 @@ controller-defined contents, and what it holds is unknown by the same route.
   (established); the clock-select default depends on the midplane type, as above.
 - Whether shipped Origin 200 controllers had a module number set is unknown; would be settled by the same POD dump.
 
+## Further readings
+
+**Boot-time sixteen-byte cache layout.** The IP27 PROM fills a 16-byte cache of page 7 offsets 0 to 15 with sixteen separate combined transactions to slave `0x57`, each preceded by its own arbitration wait. Offsets: 0 magic (compared with `0x37`; the whole page is untrustworthy if different), 1 to 4 password, 5 and 6 debug-switch values (read straight out of the cache by the console-selection routine), 7 configuration, 8 module number, 9 self-test flags, 10 to 13 identity bytes (partition at 10, domain at 11, cluster at 12, cell at 13). Only the magic byte changes what firmware does on this path; the identity bytes are displayed rather than acted on. The return value of each read is discarded and the buffer is never written on failure, so a refused read leaves the cache holding whatever was on the firmware's stack; on real hardware the controller is powered before any processor runs, so the reads succeed.
+
+Grade: Software expectation. Source: IRIX 6.5.7 IP27 PROM start-up code and ELSC driver; from an earlier reading, not re-read for this page.
+
+**Offset 12 disagreement.** Two consumers of byte 12 disagree: the driver's accessors place partition at 10 and cluster at 12 (agreeing with the header, with a compiled later-release kernel, and with the controller's own library constants), but one start-up site subscripts the raw cache with the literal 12 and calls it the partition, twice (a front-panel message labelled for a partition and a range check). The reading that fits is a long-standing defect at that site rather than a moved layout; nobody has observed its consequence; the module number read from the same cache two entries earlier at that site is correct.
+
+Grade: Software expectation (best reading, marked inferred for "defect"). Source: IRIX 6.5.7 PROM start-up code (literal `12` subscript) and ELSC header constants; later-release kernel accessor offsets.
+
+**Transactions, wear-free writes and write pacing.** Per-byte writes: the Hub firmware's inventory-log writer does not retry; a refused byte cuts the record short and unterminated while the next record is still written at its computed address. Nothing recorded shows a busy NAK. The controller writes bytes 0 to 11 of block 7 in one transaction (write of the word address then up to twelve data bytes). Every transaction passes the arbitration wait (existing). A 24C16-class part fits the addressing; the Deskside Owner's Guide gives 1024 x 8 bits (conflict already on page).
+
+Grade: Established (writer) / unknown (NAK). Source: IRIX 6.5.7 PROM log writer; module controller NVRAM init.
+
+**Board-inventory log details.** The inventory log is written by the lowest-NASID Hub that has a processor and memory among those whose discovered module number equals byte `0x708`; one ASCII record per KLCONFIG board not flagged duplicate, from address 0, one byte per I2C transaction, NUL-terminated and never reaching `0x700`; each record names board class, NASID and PROM version where they apply, NIC and revision and ends with a space, newline and carriage return; nothing compares the old log with the new; when the marker is wrong or no Hub's module number matches `0x708` nothing is written; the controller's serial configuration-dump command prints it and no PROM or IRIX path reads it back. (Largely present; the record-format sentence is new.) Addresses `0x000` to `0x6ff` hold it.
+
+Grade: Established (source), from an earlier reading, not re-read for this page. Source: IRIX 6.5.7 PROM; from an earlier reading, not re-read for this page.
+
+**Origin 200 module number.** On the Origin 200 the IP27 PROM takes the module number from the node's own PROM log and sets that log entry to 1 when a one-node system's node becomes partition master; no PROM path on this product writes `0x708`; only operator action does (the controller's `mod` command, POD `scw`, IRIX's root-only byte interface). A store left at the controller's 0 gets the log on a boot where the node's PROM log holds no module number and not on later boots; a store set to 1 gets it on every boot. Which of these shipped machines were in is unknown. (Partially present: "the domain likewise comes from the node's PROM log"; this add-on is new.)
+
+Grade: Established (source). Source: IRIX 6.5.7 PROM; from an earlier reading, not re-read for this page.
+
+**Initial-store values and checks.** The NVRAM page is checked only once, at the controller's own start (Origin 200 build: only by a master), looking only at offset 0: if it already holds `0x37` nothing is written even if the configuration byte holds `0`; module power-up does not check it. A page holding `0x37` with configuration `0` stays that way: `aut` answers `ok 0` and an Origin 200 master does not power on at start. A fresh Origin 200 store reads `0x37`, `none`, `0x02` at `0x707`, 0 at `0x708`, `0x78` at `0x70b`; the Origin 2000 build writes configuration 0, module 0 and a clock-select byte depending on midplane type (E31). Whether anything other than the controller writes the page on real machines was not read (unknown). On the Origin 200 the PROM fetches `0x70b` in its sixteen-byte read but neither PROM uses it as the domain.
+
+Grade: Established. Source: IRIX 6.5.7 module controller firmware start-up (`acp_buf[0] != 0x37`, bytes 0 to `0xB` written: `0x37`, `n o n e`, 0, 0, configuration, 0, 0, 0, clock-select; `TEST_CORE_DEFAULT 0x78`, verified).
+
+**Accessors are write-and-display.** All four identity accessors (partition, domain, cluster, cell) have no callers anywhere in the shipped later-release kernel outside the driver that defines them; the group is write-and-display, so a naming disagreement could persist (the one start-up site subscripting offset 12 as the partition, E-N2).
+
+Grade: Software expectation; unverified here. Source: A compiled later-release kernel's symbol and call-site survey (from an earlier reading, not re-read for this page).
+
 ## Behaviour checklist
 
 | Section | Answer |
