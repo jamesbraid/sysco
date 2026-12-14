@@ -78,6 +78,21 @@ Faults the controller reports and recovers from by restarting, with the texts th
 | Board and part revisions | Fitted oscillator, flash, NVRAM, quad UART, USB controller, monitor and expander parts and any board revision: no image names them | Unknown: fitted parts and board revisions; would be settled by component markings of a revision-matched board photograph | |
 | Manual revision | The reference is the MCF5206e user's manual revision 1; the revision 3 errata corrects some of its register descriptions (see the errata section below) | established | |
 
+Part families the firmware's register use points at. None is named by any image, so every row is inferred and the fitted part is unknown (U6, U9, U12); a data sheet for a family describes a possible part, not evidence that a board uses it.
+
+| Device | What the register use matches | Where |
+|---|---|---|
+| Boot flash (CS0) | 16-bit NOR flash with the AMD-style command set and a top-boot sector table; autoselect codes never compared | [contract section 2](README.md#2-boot-vector-loader-and-flash-layout) |
+| NVRAM and clock (CS1) | 2 KB battery-backed SRAM with BCD calendar registers at the top, the layout of the DS1742 family (a Dallas part, which an owner found on an L1 board); whether a DS1742W is fitted on these boards is not shown | [contract section 7](README.md#7-nvram-log-ring-and-clock-cs1) |
+| Quad UART (CS4) | 16C654-class: 16550 registers plus the enhanced feature register and Xon/Xoff characters | [quad-uart-and-serial-links.md](../../software/firmware/l1/quad-uart-and-serial-links.md) |
+| USB device controller (CS3) | USS-820-shaped: revision at `+0x18`, scratch at `+0x1b`; the image's diagnostics name the family | [usb-controller-registers.md](../../software/firmware/l1/usb-controller-registers.md), [usb-controller-public-hardware.md](../../software/firmware/l1/usb-controller-public-hardware.md) |
+| Hardware monitors | LM78/DS1780-shaped register map | [mbus-ds1780-candidate.md](../../software/firmware/l1/mbus-ds1780-candidate.md), [ip45-monitor-registers.md](../../software/firmware/l1/ip45-monitor-registers.md) |
+| I/O expanders | PCF8574-class quasi-bidirectional single-byte ports | [ip45-io-expanders.md](../../software/firmware/l1/ip45-io-expanders.md) |
+| Front-panel display | a 2-line, 12-character LCD behind the display expander and a two-wire module with its own controller; no part number | [cbrick-env-pimm-display-usb.md](../../software/firmware/l1/cbrick-env-pimm-display-usb.md) |
+| Power-bay controller | an 8051-family part (inferred from its image) | [power-bay-link.md](../../software/firmware/l1/power-bay-link.md) |
+
+Which personality runs is not strapped: no strap, GPIO or flash record selects it. The letter comes from the board-name field of the identity EEPROM at wire `0xa4` and then the one at `0xa8`, falling back to setting 9; the only boot-time probe that differs between boards is the flash size, which sets the 1 MB or 2 MB text of the `brick` command and not the letter ([contract section 11](README.md#11-boot-order-and-every-access-before-the-banner) step 8, [personalities.md](../../software/firmware/l1/personalities.md)). A stored `4` in setting 9 is turned into `?`, so an Origin 300 whose node EEPROM cannot be read runs the unknown personality.
+
 ## Software expectations
 
 - **The firmware's own requirements** (what it asks of the processor, the chip selects, the interrupts and each peripheral) are the contract; start at [section 11](README.md#11-boot-order-and-every-access-before-the-banner).
@@ -160,4 +175,6 @@ Not visible to the image and open: which cable each peer port reaches (U10), the
 | Board-level errata and service notes | SGI service documentation for the brick |
 | Fitted parts and board revisions | component markings, from a revision-matched board photograph |
 | Which Bedrock unit decodes the Hub special window at `+0x80` for the L1 UART, and the electrical path between channel 3 and that block | a node-side register document or a hardware read of the Hub special window on a physical machine |
+| The real node-side scan chain behind the TAP and the role of the `PSI` line | a board net trace |
+| Retained-record behaviour after a watchdog reset on real silicon | a reset-time trace on a board |
 | Whether console selection and thresholds survive an L1 restart and a mains cycle | a capture of `select`, `env` and request `0x000e` before and after a restart and a mains cycle |
