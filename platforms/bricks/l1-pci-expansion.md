@@ -58,6 +58,18 @@ record numbers (`0xff` to `0xfc`) that
   routine `0xffe44544` list no IO-8 record and no memory-module record
   (established for the registered tables; other paths were not searched).
 
+## Rack and bay latch writes at startup
+
+Software expectation, selected 1.44.0 package 1 (Fuel/PE/O300 1 MB image, SHA-256 `0c969f9e98c73826495dc37bff685b3403e248993ba92194a288333d9d42b2f4`), read in the listing for this page.
+
+- Controller startup calls the expansion initialiser through an installed product callback (call at `0xffe105c0`); it calls the rack/bay writer at `0xffe4464c`, which is the routine at `0xffe5da50`. The routine reads settings 1 (rack) and 2 (bay) and packs `((rack & 0x3ff) << 6) | (bay & 0x3f)`, the same packing the L1 uses for its own address.
+- For each of two registered positions, and only when its presence byte is set, it writes the high byte of the packed word first and then the low byte, each as a one-byte-payload transfer through the common transfer routine at `0xffe65b3c`. A failed high write logs and the low write is still attempted; a failed low write logs and the loop moves to the next position (`0xffe5dade` to `0xffe5db8a`).
+- The initialised flag at `0x30000418` is set at `0xffe5db90` after the loop, whatever the writes returned, so the flag does not show that a write completed.
+- The transfer routine returns a completion status after command and payload processing, and the status can be an error after the firmware's own cache has changed.
+- Carried from the Origami datasheet's earlier reading, not re-derived here: the destination is bus 0, address byte `0x8c` for position 0 and `0x8e` for position 1, with command `0x13` for the high byte and `0x12` for the low byte. These are software observations, not electrical address conventions or a register specification.
+
+Unknown: what the BIC does with the writes (that it holds a latch read back at the second board window is inferred from the matching `(rack << 6) | bay` packing on the PROM side, on the chips repository's Origin 300 PCI expansion module page); would be settled by a capture of the controller bus during startup or a BIC register specification.
+
 ## UART selectors and slots
 
 - Type `0x25` associates UART API selectors 3 and 4 with software slots 1 and 2
