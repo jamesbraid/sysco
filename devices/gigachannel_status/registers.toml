@@ -20,9 +20,9 @@ event_1 = { bits = [1, 1], grade = "inferred", doc = "The kernel prints a level-
 event_2 = { bits = [2, 2], grade = "inferred", doc = "The kernel prints a level-4 notice on every poll while set. Its text was not recorded." }
 blower_failure = { bits = [0, 0], grade = "inferred", doc = "Cabinet blower failure. The kernel prints the blower message on every poll while set and starts the orderly shutdown once per boot." }
 event_3 = { bits = [3, 3], grade = "inferred", doc = "The kernel prints a level-4 notice on every poll while set and starts the orderly shutdown once per boot, the same as bit 0. Its text was not recorded." }
-redundancy_lost = { bits = [4, 4], grade = "inferred", doc = "Backup power supply has taken over and redundancy is lost. The kernel prints the notice when it sees the bit newly set and never sees it clear again, so once per boot. The BASEIO PROM prints a lost-redundancy line while it is set." }
+redundancy_lost = { bits = [4, 4], grade = "inferred", doc = "Backup power supply has taken over and redundancy is lost. The kernel prints the notice when it sees the bit newly set and never sees it clear again, so once per boot. The BASEIO PROM appends `Lost Redundancy` to its redundant-supply line while it is set (and bit 6 is set)." }
 manufacturing_mode = { bits = [5, 5], grade = "inferred", doc = "Cabinet in manufacturing mode. The kernel prints its notice once per boot." }
-redundant_supply = { bits = [6, 6], grade = "inferred", doc = "A redundant supply is fitted in the cabinet unit. The BASEIO PROM prints its redundant-supply line while it is set. The kernel records the unit's inventory only while it is set at start-up." }
+redundant_supply = { bits = [6, 6], grade = "inferred", doc = "A redundant supply is fitted in the cabinet unit. The BASEIO PROM prints its one redundant-supply line, `Redundant Power Supply in Gigachannel unit on Module %M (%s)`, only while it is set. The kernel records the unit's inventory only while it is set at start-up." }
 
 [words.XBOW_ID]
 width = 32

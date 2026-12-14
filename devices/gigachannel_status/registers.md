@@ -1,7 +1,7 @@
 <!-- generated from devices/gigachannel_status/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 06e11e4ad875431e68642ff526b9a62587f7178aa44dd234a7444e5160042043 -->
+<!-- input sha256 ee566930c4b86a09f275cf0138498a1a07abc638aef6494157e6b78cbc9f3bbc -->
 
 # GIGAchannel cabinet system-controller status word, as IRIX and the BASEIO PROM read it
 
@@ -28,9 +28,9 @@ Cabinet status word, read at STATUS_OFFSET within the widget-8 window of the nod
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
-| 6 | `redundant_supply` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | A redundant supply is fitted in the cabinet unit. The BASEIO PROM prints its redundant-supply line while it is set. The kernel records the unit's inventory only while it is set at start-up. |
+| 6 | `redundant_supply` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | A redundant supply is fitted in the cabinet unit. The BASEIO PROM prints its one redundant-supply line, `Redundant Power Supply in Gigachannel unit on Module %M (%s)`, only while it is set. The kernel records the unit's inventory only while it is set at start-up. |
 | 5 | `manufacturing_mode` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Cabinet in manufacturing mode. The kernel prints its notice once per boot. |
-| 4 | `redundancy_lost` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Backup power supply has taken over and redundancy is lost. The kernel prints the notice when it sees the bit newly set and never sees it clear again, so once per boot. The BASEIO PROM prints a lost-redundancy line while it is set. |
+| 4 | `redundancy_lost` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Backup power supply has taken over and redundancy is lost. The kernel prints the notice when it sees the bit newly set and never sees it clear again, so once per boot. The BASEIO PROM appends `Lost Redundancy` to its redundant-supply line while it is set (and bit 6 is set). |
 | 3 | `event_3` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | The kernel prints a level-4 notice on every poll while set and starts the orderly shutdown once per boot, the same as bit 0. Its text was not recorded. |
 | 2 | `event_2` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | The kernel prints a level-4 notice on every poll while set. Its text was not recorded. |
 | 1 | `event_1` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | The kernel prints a level-4 notice on every poll while set. Its text was not recorded. |

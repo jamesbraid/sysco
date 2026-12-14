@@ -2,7 +2,7 @@
  * edit, change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 06e11e4ad875431e68642ff526b9a62587f7178aa44dd234a7444e5160042043 */
+/* input sha256 ee566930c4b86a09f275cf0138498a1a07abc638aef6494157e6b78cbc9f3bbc */
 /* GIGAchannel cabinet system-controller status word, as IRIX and the BASEIO
  * PROM read it */
 #ifndef GCSTATUS_GEN_H

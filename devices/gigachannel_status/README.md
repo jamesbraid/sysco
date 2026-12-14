@@ -44,9 +44,9 @@ No image here writes the word, so nothing says what sets its bits.
 | 1 | `0x02` | Level-4 notice on every poll while set. Text not recorded. | IRIX kernel | inferred |
 | 2 | `0x04` | Level-4 notice on every poll while set. Text not recorded. | IRIX kernel | inferred |
 | 3 | `0x08` | Level-4 notice on every poll while set. Also starts the orderly shutdown once per boot, the same as bit 0. Text not recorded. | IRIX kernel | inferred |
-| 4 | `0x10` | Backup power supply has taken over, redundancy lost. The kernel prints `Backup power supply kicked in - redundancy lost` once per boot, and the BASEIO PROM prints a lost-redundancy line while it is set. | IRIX kernel, BASEIO PROM | inferred |
+| 4 | `0x10` | Backup power supply has taken over, redundancy lost. The kernel prints `Backup power supply kicked in - redundancy lost` once per boot, and the BASEIO PROM appends `Lost Redundancy` to its one redundant-supply line when bit 6 is also set (`Enabled` when bit 4 is clear). | IRIX kernel, BASEIO PROM | inferred |
 | 5 | `0x20` | Manufacturing mode. The kernel prints `Manufacturing mode` once per boot. | IRIX kernel | inferred |
-| 6 | `0x40` | Redundant supply fitted in the cabinet unit. The BASEIO PROM prints its redundant-supply line while set, and prints nothing for the cabinet supply when clear. The kernel records the inventory item only at start-up. | BASEIO PROM, IRIX kernel | inferred |
+| 6 | `0x40` | Redundant supply fitted in the cabinet unit. The BASEIO PROM prints `Redundant Power Supply in Gigachannel unit on Module %M (%s)` while set, and prints nothing for the cabinet supply when clear. The kernel records the inventory item only at start-up. | BASEIO PROM, IRIX kernel | inferred |
 | 7 to 15 | `0xff80` | No reading. The kernel keeps only the low byte, and the PROM tests only bits 4 and 6. | none | unknown |
 
 Two things to keep in mind. Bits 0 to 3 repeat their notice on every poll for as long as they stay
@@ -63,6 +63,58 @@ When bit 0 or bit 3 first sets, the kernel asks init for an orderly shutdown, an
 still up two minutes later it sends the module-controller reset text command and, if that fails,
 writes a warm reset to the Hub port-reset register. The sequence is software behaviour and is only
 inferred here. The Hub register's bit meanings are not in this repository.
+
+## Further readings: PROM line, kernel tables and addresses
+
+### What the BASEIO PROM prints for the cabinet supply, exactly
+
+The BASEIO PROM's cabinet-supply line is produced by one routine. It first checks the machine-type word at physical `0x1000_0090`, then reads the node's widget-0 identification word and accepts part `0` or `0xd000` (compare at `0xc000000011c4a84c`). If both pass it loads the status halfword at `(nasid << 32) + 0x9200_0000_08e0_0000` (load at `0xc000000011c4aa94`). With bit 6 set it prints one line, `Redundant Power Supply in Gigachannel unit on Module %M (%s)`, where `%s` is `Lost Redundancy` when bit 4 is set and `Enabled` when bit 4 is clear. With bit 6 clear it prints nothing for the cabinet supply. So there is one line, whose tail follows bit 4, not a separate lost-redundancy line. The path from the `hinv` command to this routine was not traced.
+
+Grade: Inferred (single reading; established on a second). Source: BASEIO PROM 6.156 (payload above), code `0xc000000011c4aa4c` to `0xc000000011c4ab20` (routine extends to `0xc000000011c4ab74`), strings at `0xc000000011c91af8`, `0xc000000011c91b38` and `0xc000000011c91b48`.
+
+### The kernel's notice table and literal addresses
+
+The kernel's table of notices sits at `0xc000000001487590`: six 16-byte entries, one per bit 0 to 5, each a string pointer and a 32-bit flags word. Flags value 2 marks the bits that start the orderly shutdown (bits 0 and 3). The status address is held in the kernel as one 64-bit literal `0x9200_0000_08e0_0000` at `0xc0000000015602a8`; a scan of the kernel text for global-pointer-relative loads of that literal finds two, at `0xc00000000003ffac` and `0xc00000000003ffe4`. Other literals the routines load: the machine-type address `0x9000_0000_1000_0090`, the widget-0 identification base `0x9200_0000_e000_0000`, the warm-reset address `0x9200_0000_0160_0008`. String addresses: `xscd%d` at `0xc00000000147dc58`, `Gigachannel System Controller[%s]: %s` at `0xc00000000147dc20`, `Shutting down the system` at `0xc00000000147dc00`, `Powering off the system.` at `0xc00000000147dbb0`, the reset-failure message at `0xc00000000147dbd0`, `xbox_rps` at `0xc00000000147e408`, `_detail_invent` at `0xc00000000147e198`, `XboxNasid` at `0xc00000000147d690`, and the text command `rst` at `0xc000000000428388`.
+
+Grade: Inferred (software expectation read by disassembly). Source: IRIX 6.5.30 IP27 kernel (SHA-256 above); its global pointer is `0xc000000001565e70`, from the options record and the `_gp` symbol.
+
+### Message levels per event
+
+Levels the kernel passes to its error-message routine: bits 0 to 3 print at level 4 on every poll while set; bit 4 prints at level `0x401` when it newly sets; bit 5 prints at level 4, once per boot; `Shutting down the system` goes out at level 6; `Powering off the system.` at level 4; the `MSC Reset command failed.Doing warm reset` text is printed with the plain print routine, not at a level. Which console prefix (`NOTICE:`, `WARNING:`, `ALERT:` or none) levels 4, 6 and `0x401` give is unknown.
+
+Grade: Inferred. Source: The kernel's status-check, shutdown and forced-reset routines (`0xc00000000003fd1c`, `0xc00000000003fcb8`, `0xc00000000003fc54`).
+
+### Where the thread name in the notice comes from
+
+The `%s` in `Gigachannel System Controller[%s]: %s` is the running thread's name when the running thread is a kernel thread, copied out of the thread record, and `xscd` otherwise. The poll thread is always a kernel thread, so the name reads `xscd` plus the node number plus one (`xscd1` for node 0). That the test selects kernel threads is inferred from the code.
+
+Grade: Inferred. Source: Kernel status-check routine, string `xscd%d`.
+
+### A bit 4 that is already set at start-up is never reported
+
+At start-up the kernel stores `status & 0x10` in a per-node word (`0xc000000001571ff0 + 4 * nasid`). The poller prints the bit-4 notice only when the set bit differs from that word, so if bit 4 was already set when the first read was taken nothing is ever printed for it. The inventory record for the redundant supply is built with byte 4 equal to 1 when bit 4 was clear at start-up. A clear bit 4 is never examined afterwards, so the stored value never returns to zero and a loss of redundancy is reported at most once per boot and its return is never reported.
+
+Grade: Inferred. Source: Kernel first-read routine (`0xc00000000003ffd8`) and status check.
+
+### The inventory edge and record in full
+
+The first read, with bit 6 set, adds a hardware-graph edge named `xbox_rps` under the vertex stored at offset `0x5150` of the node's per-node data, and attaches to it, as its `_detail_invent` label, a 16-byte inventory record of class `0x17`. Byte 4 of the record is 1 when bit 4 is clear (redundancy good) and 0 when it is set; the word at offset `0xc` is 1. Which `/hw` path the vertex has, and what `hinv` prints for class `0x17`, are unknown.
+
+Grade: Inferred. Source: Kernel first-read routine and the hardware-graph helper it calls.
+
+### The warm-reset write address
+
+The forced reset's fallback stores the 64-bit value `0x81` to `0x9200_0000_0160_0008`: widget 1's window on node zero plus `0x60_0008`. That is the position-independent path to the executing processor's own Hub, not necessarily node 0's; offset `0x60_0008` is the Hub network-interface port-reset register, where bit 7 sends a warm reset over the CrayLink port and bit 0 resets the Hub itself.
+
+Grade: Inferred. Source: Kernel forced-reset routine; literal read from the global-pointer table at offset `-0x5e90`.
+
+### The IP27 PROM scan, as run
+
+The scan of the IP27 PROM payloads (6.156, SHA-256 `c2c69bf33c375b43ec7ac511fab41ddf595be1b6838ae717e58a9a1273437fdd`, and 6.11, SHA-256 prefix `14e0d0a77b92`) was 4-byte aligned and looked for the 64-bit value `0x9200000008e00000`, for `lui` of `0x08e0`, and for `ori`, `addiu` or `daddiu` with immediate `0x08e0`. The only hit, in 6.11 at image address `0x1fc4b6e0`, is a `daddiu` of a structure offset, not an address.
+
+Grade: Inferred (negative result; a scan cannot rule out an address built another way).
+
+The cabinet itself and how the IP27 PROM finds it are in [../../platforms/ip27/gigachannel-cabinet.md](../../platforms/ip27/gigachannel-cabinet.md).
 
 ## Unknowns
 
@@ -171,7 +223,7 @@ would be settled by the cabinet controller's firmware or the Bridge and Crossbow
 ## Revision differences
 
 - Crossbow identification: the kernel accepts part `0x0000` only. BASEIO PROM 6.156 accepts `0x0000` and
-  `0xd000`; PROM 6.11 accepts `0x0000` only. `0x0000` is the Crossbow. What `0xd000` identifies is unknown; would
+  `0xd000`; the IP27 PROM 6.156 accepts both and the IP27 PROM 6.11 `0x0000` only (the BASEIO PROM of release 6.11 was not read). `0x0000` is the Crossbow. What `0xd000` identifies is unknown; would
   be settled by a public header or specification naming that part.
 - Cabinet Bridge: widget revision 4 (Bridge revision D), from three inventories in the earlier cabinet datasheet.
   Whether the word differs between cabinet revisions is unknown; would be settled by a capture from another
