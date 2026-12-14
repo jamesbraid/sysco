@@ -69,9 +69,9 @@ record numbers (`0xff` to `0xfc`) that
   [rs422-router.md](../../software/firmware/l1/rs422-router.md).
 - These are software tables. They do not establish which connector a selector
   reaches, and they do not allow forwarding between slots with the same number.
-- Inferred, not traced: the expansion path skips the compute chassis's port
+- Software expectation (call paths; an earlier reading of the selected image, not repeated here), previously graded inferred: the expansion path skips the compute chassis's port
   naming, output queue and writer task, and its common endpoint initialiser
-  writes a RAM descriptor without touching UART registers.
+  writes a RAM descriptor without touching UART registers. Unknown whether that reading covered the type `0x25` initialiser in full; would be settled by reading it and citing its address.
 - The selected image probes four external UART blocks and configures peer
   selectors 3 and 4 and management-console selector 5 for type `%`; the node
   link on selector 6 is configured for `4` and not for `%`
@@ -89,3 +89,17 @@ record numbers (`0xff` to `0xfc`) that
 - What request `0x0003` returns on a real expansion chassis. A controller
   capture of that request, with the L1 version recorded, would test the reading
   above. No such capture is on record.
+
+## Further readings from the Origin 300 node-side reading
+
+### Expansion chassis: serial and port-service distinctions are read in full, not inferred
+
+The selected 1.44.0 image takes a different path for type `0x25`: it skips the compute personality's port naming, output queue and writer task, and its common endpoint initialiser stores a RAM descriptor without touching any UART register. For type `0x34` it additionally configures selector 6 and attaches its processor packet service to it; type `0x25` omits both. Software expectation (call paths), not evidence that any UART initialised.
+
+Grade: software expectation (call paths, from an earlier reading not repeated for this page; the page's own grade for the same statements is inferred). Source: an earlier reading of the selected 1.44.0 image's serial-service paths.
+
+### Routing of I/O-brick requests by board word and class
+
+12 of the Hub-special word at `0x34000000` and a brick class from the early `0x0003` type probe (letters `7 8 9 0 Q` are classes 1 to 5; any other letter class 0; only class 0 cached by the PROM). I/O-brick requests (`0x0003`, `0x0005`, `0x0008`, `0x000c`, `pci` text): board word `0x4`: local L1; class 3: local; `0xc` (PCI-expansion board): rack and bay from the Hub-special word at `0x35000000` then a concrete address; `0x8`: local, except a widget hint of 1 or a widget other than 14 and 15 selects the attached form; any other word with class 0 (the IP35 compute brick): always the attached form (`0x4ffff006` or `0x4ffff003`) whatever the widget; a failed request is retried with the hint cleared, to the same place (on every other row a hint-0 retry goes local); any other word with class 1, 2, 4 or 5: local for hints 0, 12 and 15, attached otherwise. `0x0008` and `0x000c` take no widget hint: local on `0x4` and `0x8` boards and any nonzero class, attached otherwise. Linux v2.5.40 `l1_command.c` sends `0x0003` and `0x0008` to the local-I/O address with no board case. A C-brick's board word reads 0 in bits 15:12 (OpenBSD `ip27.h`); a C-brick's own `0x0003` letter must not be one of `7 8 9 0 Q`, or the PROM and IRIX treat it as IP53-class and route locally."
+
+Grade: software expectation. Source: kernel and PROM 6.210 objects.

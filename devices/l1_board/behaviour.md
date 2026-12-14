@@ -214,3 +214,17 @@ Not visible to the image and open: which cable each peer port reaches (U10), the
 | The real node-side scan chain behind the TAP and the role of the `PSI` line | a board net trace |
 | Retained-record behaviour after a watchdog reset on real silicon | a reset-time trace on a board |
 | Whether console selection and thresholds survive an L1 restart and a mains cycle | a capture of `select`, `env` and request `0x000e` before and after a restart and a mains cycle |
+
+## Further readings from the Origin 300 node-side reading
+
+### Hub-special UART seen by consumers: local-form window and the diagnostic monitor
+
+The node-side register block is reached through the remote-form window at node HSPEC base plus `0x3000_0080`. The Origin 300 field-diagnostic monitor (sMDK, run under the stock PROM's `console=d`) writes its console straight to the L1 UART and polls line status through the local-form address, node HSPEC base plus `0x1000_0080`. No public consumer uses that form for the UART, and whether the Bedrock decodes the UART there is open. The stock PROM's L1-protocol client uses the remote form only.
+
+Grade: inferred (consumer requirement; the Bedrock's decode of the local form is unknown). Source: the diagnostic monitor's own register accesses; the stock PROM's use of the remote form.
+
+### UART interrupt output toward the node
+
+The L1-facing UART's interrupt reaches the node as pending bank 0 bit 4 (established from a public SN1 header; the Origin 2000 Hub uses the same bit for its serial port and node microcontroller). Which processor-interface destination real silicon uses, and whether the line is broadcast to both interfaces or targets one, is not established by any public source.
+
+Grade: established (bit), unknown (destination). Source: public SN1 headers; no hardware measurement.

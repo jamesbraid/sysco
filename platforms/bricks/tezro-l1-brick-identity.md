@@ -70,3 +70,11 @@ says nothing about which node boards a rack Tezro carries.
   board revision is recorded, showing the character returned.
 - Whether the Linux names match a Tezro's firmware character. Settling this needs
   the same retained reply; the patch text is carried above second-hand.
+
+## Further readings from the Origin 300 node-side reading
+
+### IP53 `brick` command output and text format
+
+The image labels types `0x37`, `0x39`, `0x51` 'Chimera Server', 'Chimera WS' and 'Rackmount WS'. A local `brick` (and `brick `) command returns the text `rack: %03d, slot: %02d, partition: <partition>, type: <type> [<flash>MB flash], serial:<serial>, source: <source>` followed by two newlines and a NUL. Partition 0 prints `none`, 1 to 254 decimal, larger `?`; an absent serial prints `(null)`; flash selector 1 or 2 prints `1` or `2`, other values `?`; source selector 1 or 2 prints `EEPROM` or `NVRAM`, other values `OTHER`. Example reply for type `0x39`, rack/slot 1/1, partition none: `rack: 001, slot: 01, partition: none, type: Chimera WS [?MB flash], serial:(null), source: OTHER`; 99 text bytes including the NUL, an inner fragment of `0x87` bytes (20-byte header, two eight-byte descriptors, 99 text bytes) returned in two serial chunks of 77 and 22 text bytes.
+
+Grade: established for the formatter in the image; the fitted flash/source values unknown. Source: 1.48.1 image reading; a public rack discussion for the printed fields.
