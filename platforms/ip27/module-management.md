@@ -289,7 +289,7 @@ Established (whole routines read in the IP27 PROM, IO6 PROM and kernel). Each no
 progress code to two display positions, 2s-1 and 2s for its slot s, so the four nodes share the eight positions two
 each; the replies are ignored (which physical positions those are is unknown). At power-off the kernel sends `dsp
 PowerOff` and then `pwr d 1` to every module's controller, each through the first node it saw in that module, then spins
-until power goes. A controller-initiated shutdown sends `pwr d 8` about once a second to the modules that reported the
+until power goes. If a request in the shutdown-extend routine fails, the kernel prints `module N MSC: Unable to delay shutdown` followed by the reason (established from the 6.5.30 kernel reading). On the `dsc` writes, a slot of 5 or more gives a position the Origin 2000 build rejects with `err arg`, and slot 0 gives position -1, formatted as `ffffffff` and also rejected (inferred; harmless because the reply is ignored). A controller-initiated shutdown sends `pwr d 8` about once a second to the modules that reported the
 event. A normal or panic reboot resets through the Hub's network-interface port reset and sends no `rst` unless the
 reboot-on-panic tunable is 2; a module-wide `rst` therefore reaches the module only from that setting or from the I/O
 PROM's SCSI-timeout recovery. Every command is one exchange; error replies are not retried; no code in the three

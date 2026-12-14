@@ -112,7 +112,7 @@ One entry per routine in the lane. Sizes are the symbol sizes. A routine called 
 
 ### Message and state
 
-- `get_myid` (static, `usr/cpu/sysgen/IP27boot/elsc.o`, 6.5.30, `0x0`, 16 bytes). Loads the 64-bit word at the address held in the first `.lit8` slot, the constant `0x9200000001000020`, and returns its low 32 bits sign-extended. Used as the sender id in `acp`. That address is in the uncached window of a node's local hub registers; the register is identified as the processor number by its use (inferred), not by a name in the object. Established for what it loads; inferred for what the register is.
+- `get_myid` (static, `usr/cpu/sysgen/IP27boot/elsc.o`, 6.5.30, `0x0`, 16 bytes). Loads the 64-bit word at the address held in the first `.lit8` slot, the constant `0x9200000001000020`, and returns its low 32 bits sign-extended. Used as the sender id in `acp`. That address is in the uncached window of a node's local hub registers; the register is identified as the processor number by its use, and public Linux and OpenBSD headers name the same processor-interface register `PI_CPU_NUM` (inferred), not by a name in the object. Established for what it loads; inferred for what the register is.
 - `elsc_init` (`usr/cpu/sysgen/IP27boot/elsc.o`, 6.5.30, `0x10`, 68 bytes). Calls `bzero` on the block for 632 bytes, stores -1 in the word at +432 and 1 in the word at +436, and stores the second argument as the halfword at +0. Established.
 - `dequeue_msg` (static, `usr/cpu/sysgen/IP27boot/elsc.o`, 6.5.30, `0x54`, 200 bytes). Takes the state block, a destination and its size. Returns -1 at once if the queue ring is empty. Otherwise it reads the length byte, advances the read index, and copies characters until the record is used up, storing only the first `size - 1` of them; it always consumes the whole record, writes the terminating NUL, and returns 0. If the ring runs dry in the middle of a record it returns -1 without a terminator. A zero-length record gives an empty string and returns 0. Established.
 - `elsc_msg_check` (`usr/cpu/sysgen/IP27boot/elsc.o`, 6.5.30, `0x11c`, 36 bytes). Calls `dequeue_msg` with its own second and third arguments and returns 1 if that call succeeded and 0 if it returned negative. It therefore takes the message out of the queue into the caller's buffer; it does not merely test. Established.
@@ -262,6 +262,8 @@ A command the controller rejects does not change arbitration: the token rotation
 ## Host-side details
 
 Further readings of the IRIX 6.5.7 PROM ELSC driver and the 6.5.30 senders. The controller's own handling of each request is in [msc-controller-behaviour.md](../../platforms/ip27/msc-controller-behaviour.md).
+
+**Reply text content.** Nothing in the controller or the host loop checks that reply text is ASCII; the byte count, the length byte (text under 96) and the checksum are the only structural checks (the 6.5.7 reading).
 
 **Reply length byte unclamped.** The host transfer starts with a 96-byte limit and then replaces it, unclamped, with the reply's own first byte plus two, so a length byte above 94 makes the driver read past its 96-byte buffer before any of the length and checksum checks run; a controller must never emit a length byte above 94, which caps response text at 94 bytes and the whole packet at 96. The request buffer is likewise 96 bytes.
 
