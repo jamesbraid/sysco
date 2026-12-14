@@ -35,3 +35,11 @@ The selected `ctc` command is an alias for the connected NI port A route (body o
 - Peer behaviour for `ctc` depends on the peer's own image; the other ColdFire packages in the container carry the same task-3 handler and can be read for the reply shapes.
 
 The numeric and settings branches are in [debug-console.md](debug-console.md); this note covers the response packet and routing path.
+
+## Further readings from the Origin 300 node-side reading
+
+### Task 3 command interpreter request details
+
+The request code is not examined: any code with one text argument runs the text as a command (argument tag unchecked), with the same target prefixes the prompt accepts (`*`, module names). Reply: status code (0 when the command ran), then one text field per non-null output item; when the argument count is not one or the command fails to parse or send, a non-zero status in the same shape (an unknown command answers `ERROR: command not found.`, parser result -1200 in the console path). Two optional board-installed filters may rewrite the reply; whether either is installed on the Origin 300 is unknown. OpenBSD and the SN1 port send `* pwr d`; IRIX sends `* pwr d` at halt (repeated every three seconds), `env reset` after an auto-power-down event and rewrites `pci ...` slot commands to the local address; the stock PROM sends no text command. IRIX accepts code 0 with no fields or with one text field and its parser requires the count to match exactly.
+
+Grade: established for structure, software expectation for consumers. Source: firmware `0xffe1ba5c`; consumers.

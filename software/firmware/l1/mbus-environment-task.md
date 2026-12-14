@@ -44,3 +44,11 @@ The image establishes byte-wide M-Bus operations, divider selection, state order
 - Whether the third monitor route can be used: trace every use of monitor index 2 (the table at `0xffe45de8`, the loop at `0xffe69958`) in this image and in the 1.48.1 package of the same layout.
 - Processor clock: unknown from this image; the timer and UART divider setup in the reset and boot code is the route (open-questions note). MAME's MCF5206E core documents which register writes set the clock-dependent dividers.
 - Sample period and debounce: the wait arguments above are task-clock units; converting them needs the task-clock source, which the timer setup in the boot path would name.
+
+## Further readings from the Origin 300 node-side reading
+
+### Environmental M-Bus monitor routes of the IP45
+
+The IP45 path registers three monitor software routes with 8-bit M-Bus address forms `0x58`, `0x5a`, `0x5c`, 17 expander descriptions, ten supply descriptions, five fan-tachometer descriptions and two temperature records. The high-priority worker handles monitor indices 0 and 1, the low worker expander indices 0 to 15; the M-Bus transaction-complete interrupt is separate. Fan and temperature workers make up to five read attempts; each success adds the sample and divides the running sum by the current attempt count; a later failed attempt leaves the last computed value unchanged. A bus-free check and a reset check each stop after at most 1,000 status reads.
+
+Grade: established. Source: firmware.

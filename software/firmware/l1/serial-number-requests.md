@@ -310,3 +310,23 @@ Established (IRIX 6.5.30 IP35 boot kernel; symbol names and `.text` offsets).
 ## Not settled
 
 - Whether a tower Tezro's SSN starts with `P`. Route: a `serial all` or `hinv` capture from one, or a package 2 profile that stores a different letter. The package 2 validator and pre-power check were read (above); for brick type `9` they require `P`.
+
+## Further readings from the Origin 300 node-side reading
+
+### `0x0008` Fuel value, `0x0004` D class
+
+`0x0008` on an IP34 (Fuel) returns the twelve-hex-digit station address, which the base-I/O PROM 6.210 converts directly into six Ethernet-address bytes; elsewhere the stored system serial number. `0x0004` returns the serial as stored in the board EEPROM, the stored length.
+
+Grade: established for the firmware, inferred for the PROM conversion. Source: firmware package 1; reviewed PROM binary reading.
+
+### Fuel L1 1.44.0 MAC-text EEPROM parsing
+
+Selected when the parsed board-identity record begins `IP34`, giving runtime platform value `0x41`. The request-`0x0008` hook returns a RAM copy of the twelve MAC characters filled at initialisation; it does not clock the EEPROM per request; a separate buffer holds the colon form. Initialisation: EEPROM is authoritative; when it differs from NVRAM setting `0x68`, the setting is overwritten. If the read fails, a twelve-character setting `0x68` seeds a rebuilt record, after which the controller reboots (first reading, pending independent review). The generic system-serial setting `0x0d` is limited to eight characters and cannot hold a MAC. Record checks: the eight-byte header and the selected area each need a byte sum of zero modulo 256; header byte 3 gives the area start in 8-byte units, the area's byte 1 its length in the same units, accepted only if start plus length is below 512 (in units as stored). Field walk: cursor starts at `7 + (area[6] & 63)`; each field prefix's low six bits are its length; first two fields advance length + 1 (the second is shortened by one when it ends in a tab, and the shortened length is used for the advance), a third advances length + 2, a fourth length + 3, a fifth length + 2, then 14 bytes over three four-byte values and two intervening bytes; when the first field begins `MAC ` the next length-prefixed field is the MAC text. The firmware does not bound each field within the area and does not require hex characters. The initial record template places the twelve characters at device offset `0x5a` (template-specific). The recovery writer asks to transfer 112 bytes from a template area allocated for 88 bytes (overrun).
+
+Grade: established for the firmware reading except the reboot-after-recovery (single reading) and the chip identity (inferred). Source: independent binary review of L1 1.44.0 package 1; public Fuel photographs (DS1742W-120, Atmel 24C04-family) and AT24C04 specification (512 bytes, 16-byte write pages).
+
+### Prints on power-on and refusal
+
+`power up` prints nothing itself (007-3938-001 pp. 18 and 73); then the L1 switches into console mode on its own and prints the mode message (see lifecycle step 4). A refused power-up prints an error in the standard form and leaves the node off: `001c01 ERROR: SerNum:No assigned System Serial Number. See log for details.`, once per brick for `* power up` on a two-chassis Origin 300 (Usenet 2005); a router printed `001r07 ERROR: SerNum:Invalid System Serial Number format. See log for details.` The image's pre-power check texts: `System failed pre-power check`, `Brick serial number mismatch`, `System serial number mismatch`, `Brick disabled`, `System serial number invalid format`, `No system serial number assigned`. Rules, from 108-0240-002 p. 3-2 for the family: the brick serial in NVRAM must match the EEPROM; the system serial must be of the form `Lnnnnnnn`, must not be the disabling value and must match neighbours; a blank `L0000000` is learned from a neighbour. A `power up` while on prints `Power is already on`. Display `Powering Up` then `Powered Up` (007-4498-002 p. 181). Log `power up (COMMAND)` or `power up (PANEL)`.
+
+Grade: established / software expectation. Source: as stated.

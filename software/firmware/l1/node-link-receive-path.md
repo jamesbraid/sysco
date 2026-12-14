@@ -82,3 +82,11 @@ Read in the listing of IP35 PROM 6.210 (IRIX 6.5.30 media; addresses are PROM of
 - Whether the L1's UART interrupt keeps up with a burst: the ColdFire clock and the FIFO trigger level programmed for the node channel were not read for this note.
 - The exact PROM request order and the PROM's own timeouts (PROM-side readings).
 - What the `BEDROCK CNTL 2` straps select.
+
+## Further readings from the Origin 300 node-side reading
+
+### Receive tolerance table (firmware)
+
+bytes before any flag: the first is logged once as `PPP:read stream not in frame`, the rest discarded to the next flag; doubled flags restart silently; a frame of 1 or 2 bytes is dropped, logged once as `PPP:short read/frame`; a bad check on a frame of 3 bytes or more is logged as `PPP:bad FCS (checksum)` and the closing flag is taken as the opening flag of the next frame, so the next frame is not lost (the last two bytes are the check sequence, so a three-byte frame whose check passes is delivered as a one-byte payload); escape then flag drops the frame (`PPP:escape sequence in read stream`) and resynchronises at that flag; escape then escape re-arms the escape (not an error); escape outside a frame is ignored; payload over 256 bytes holds two extra bytes, a third is `PPP:read buffer overflow` and bytes are discarded to the next flag; carriage return is data in PPP mode (in raw mode it ends the read, `PPP:control sequence in read stream`). Log lines are `SCC-<n> read error (PPP) <text>` and `SCC <n> PPP error (len=<l>): <text>`, once per distinct consecutive error; `l1dbg pppdump on` adds `PPP data`, `PPP FCS` and `PPP RAW` dumps. No error produces a frame on the link.
+
+Grade: established. Source: firmware 1.44.0 package 1.

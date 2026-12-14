@@ -221,3 +221,11 @@ All handlers below are task 6 handlers. The reply helpers are the status writer 
 The FRU task installs seven hooks into RAM words at `0x300013c8`, `0x300013cc`, `0x300013d0`, `0x300013d4`, `0x300013d8`, `0x300013dc` and `0x300013e0`, pointing in package 5 at `0xffe2d2c8`, `0xffe2d460`, `0xffe2d710`, `0xffe2d248`, `0xffe2d2b0`, `0xffe2d730` and `0xffe2d764` (initialiser `0xffe2cfdc`, which appears in no Origin 300 counterpart: the matcher reports it and `0xffe2d460` as added). Established from the store sequence at `0xffe2d018`-`0xffe2d06c`.
 
 Package 3's equivalent of the `0x3001` hook is `0xffe3b690` (1,616 bytes, added against package 1), installed at `0x30001114` together with a second hook at `0x30001124` (`0xffe3b368`) by the routine at `0xffe3cb98`, called from `0xffea8b10`. Established: the installation. Its body was read to the brick-type dispatch (selector 0 to 4) and to a writer of a block at record offset `0x80` that stores the bytes 2, 3 and 4 at offsets `0x80`, `0x81`, `0x82`, the value 8 at `0x87`, 1 at `0x90`, `0xc1` at `0x92` and clears `0x93` to `0x96`; the roles of those bytes are not known.
+
+## Further readings from the Origin 300 node-side reading
+
+### Type reply letters of C-brick, I-brick and V-brick
+
+A C-brick answers `0x0003` with `C` (`0x43`; Linux `ksys/l1.h` defines `L1_BRICKTYPE_C` as `0x43`; the Origin 300 image's `ip35` type setting establishes `0x43` too); an I-brick with `I` (`0x49`); a later Linux table uses lower case (`i`, `0x69`) for what are probably Altix-era controllers, so the case on an Origin 3000 I-brick is not known. The L1 guide's valid brick types are `c i p r x n g` and `?`; a V-brick letter is not in any manual read. The IRIX kernel lower-cases the letter, so either case of `I` gives the same module name; a later Linux header gives `v` to the Altix CG-brick. The stock PROM and kernel treat a brick answering `V` as a graphics brick named `CGbrick`, and the kernel's PCI setup warns once per head that `0x56` is an unknown brick type.
+
+Grade: inferred (not captured from a fitted C-brick or I-brick); the V letter is an approximation, unknown on real hardware. Source: Linux v2.6.0 `ksys/l1.h` lines 92 to 93; manuals.

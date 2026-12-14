@@ -53,3 +53,23 @@ On the running board 0 through the gdb stub (addresses package 0, first copy):
 ## What the retained sources cannot settle
 
 Which request the B2B response answers, whether the port came from module record 0 or from the peer scan, and whether the board model connects the two L1s' peer channel. Those need captures 1 to 3.
+
+## Further readings from the Origin 300 node-side reading
+
+### Source address the L1 attaches to a request
+
+When a request arrives the L1 attaches a source address: the local module's rack and bay in bits 27:12, the Bedrock task (5) in bits 4:0, and in bits 11:5 a seven-bit field holding node position times 32 plus the request's subchannel. For chassis `001c01` and subchannel 16 the source is `0x00041205`. The reply goes to that source and its subchannel is bits 9:5 of that destination, so a reply always leaves on the request's subchannel; there is no separate response subchannel.
+
+Grade: established. Source: firmware link reader and writer (1.44.0 package 1); `router-receivers-and-b2b-errors.md` section 2 gives the tag but not the worked value.
+
+### Router outcomes for each destination form on a standalone Origin 300
+
+key = bits 31:12 of destination (controller type, rack, bay); bits 11:5 are never examined for routing. Key equals local identity (type 0, own rack and bay, `0x00041` for `001c01`) or the all-local sentinel `0xffff` (type 0, rack `0x3ff`, bay `0x3f`): local, task = bits 4:0 (bits 29:24 when bit 31 is set); task 0 or above 24 is "bad task ID", a task with no registered receiver is "no receiver", both silent with the log lines `warning: SCC-<n> inbound request error IRouter:bad task ID.` and `...IRouter:no receiver for packet.`. Any other key is looked up in a forwarding table of exact 20-bit keys (never populated in this image) and then handed to the catch-all receiver, which the brick-to-brick link module registers at boot for every brick type (compute-brick receiver for types `4` and `C`) and which the USB module replaces when an L2 attaches (log `USB0: registered as remote`). Mixed forms (rack `0x3ff` with own bay, or own rack with bay `0x3f`) are foreign. Outcomes with no L2 route recorded and no peer: type 0 other rack/bay, types 1, 2, 7 to 13 and bit-31 forms: router error reply (below) and log `B2B: no receiver (REQ)`; types 3 and 6: rewritten to type 0 and tried on the C-to-C port, not connected, router error with no log line; type 5: rewritten to type 4, C-to-C port 1, not connected, router error; type 4: rewritten to type 0 and sent through software peer slot 9 (UART selector 4 on the IP45 branch), where a closed read or write handle gives router error detail 8, both open queues the packet with no immediate reply, and an enqueue failure (including a full queue) gives detail 10. With the module's L2-route field set to "route unknown" a type 1 or 2 request is queued to the USB write queue instead; that field is set by the USB task each time it opens its function and cleared when a read fails, so with no host it is clear except for a short stretch of each one-second cycle. The IO-8 is not an attached I/O brick to the firmware (no L1, no link port) and `cfg` on real Origin 300s lists the attached-I/O positions as `not connected`.
+
+Grade: established for the arithmetic and branches; unknown for the uncabled slot-9 handle state. Source: firmware router, 1.44.0 package 1; posted owner console transcripts; sysco has the router reading for the C-brick on `router-receivers-and-b2b-errors.md` section 1 and `rs422-router.md` but not the form-by-form outcome table or the log texts `IRouter:bad task ID` (no hit).
+
+### Router error reply layout and details
+
+A catch-all failure sends a nine-byte payload: header `0x20 | subchannel`, `ff ff ff ff`, then a four-byte router error number (8 no receiver, 10 queueing error, 23 to 26 chunk faults as `00 00 00 dd`), with no count byte and no fields; a consumer reading a count byte sees 0. The public header names the first word the 'iRouter error'. On the type-4 path a full peer queue is first counted as number 11 inside the enqueue helper and masked to 10 by the caller.
+
+Grade: established. Source: firmware 1.44.0 package 1; Linux SN1 `ksys/l1.h` line 229.

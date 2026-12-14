@@ -29,3 +29,17 @@ The settings accessor writes the switch field into the checksummed primary core 
 - Task-3 status for each malformed `debug` form: see [debug-task.md](debug-task.md); the numeric forms are in [debug-console.md](debug-console.md). Repeat the reads in the 1.48.1 package whose layout matches this one.
 - Persistence: read the settings validation and backup-restore routines (`0xffe5a188`, `0xffe5a6a8`, `0xffe5a758`) in full for the corrupted-primary, valid-backup case.
 - The NVRAM part and its retention are not named by any image; the open-questions note carries the route.
+
+## Further readings from the Origin 300 node-side reading
+
+### `env reset` in task 3
+
+`env reset` returns success with no text even before environmental monitoring initialises. After initialisation it clears cached supply, fan and temperature warning and fault state, reloads thresholds and restores the environmental power-down semaphore count to one. With a countdown running, its next 500-task-unit check can take the restored semaphore count, emit event `0x4102` with diagnostic `0x163` and exit without powering down; a node already off has a separate exit with the same diagnostic. A countdown reaching zero emits diagnostic `0x164` and powers down with environmental reason four. A persistent fault may start another countdown.
+
+Grade: established. Source: firmware reading.
+
+### Environmental event lines, message filter, power-off effect
+
+Events print as `\r\n<brick id> ATTN: <text>\r\n`; a test warning reads `001c01 ATTN: Environmental warning test`. The filter is a RAM value (not a setting) that starts at all events (inferred). With `faultsonly` events below fault severity are not sent: `env test warning`, `tmpadv` and `tmpcrit` raise severity-1 events (dropped); `env test fault` and `pwrdn` raise severity-2 events (still printed). `env power off` sets power monitoring to 1 and the monitor clears the state of every supply row with a voltage channel (rows show `Disabled`, no voltage faults). Setting 2 (`monitor`) keeps monitoring but a power fault prints `Skipping brick powerdown, environmental power control is in MONITOR-ONLY mode.` and raises a fault event. `env test pwrdn` raises `Environmental fault/powerdown test` and then runs the power-down path whose countdown events (`brick auto power down in <n> seconds`) follow as further `ATTN` lines. `env reset` restarts the monitor and prints nothing; it recomputes limits and states and sets every fan to its low level (inferred). Persistence: monitoring on/off, temperature off, altitude and power-monitoring mode are numbered settings kept through the checksummed primary and backup settings record (inferred); the message filter, the `fan auto off` flag and custom temperature limits are RAM only and lost on restart.
+
+Grade: established; inferred as marked. Source: same reading.

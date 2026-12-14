@@ -30,3 +30,17 @@ Package 1 (1.44.0, `Fuel/PE/O300 1MB`) has no record of which DIMM pair the fact
 - The package carries a DIMM listing with the header `<4-char name>EEPROM     JEDEC-SPD Info           Part Number        Rev  Speed  SGI     <text>` and a date and size column (`DATE   DIMM Size`, size printed as `%d%s(%dx%d%s)`). Its help lines read "show dimm part/serial numbers." and "show dimm part/serial numbers with extended data and EEPROM indexes." (body offsets `0x22ead`, `0x22ecc`), next to the brick part and serial lines. The exact command words were not decoded: unknown.
 - The name table for the four records lists them in the order `DIMM 0`, `DIMM 2`, `DIMM 1`, `DIMM 3` (body offsets `0x4616d` to `0x46182` and `0x4a133` to `0x4a148`). Which memory bank each DIMM number is, and so whether DIMM 0 and 1 are the first pair, is unknown here; route: follow the PROM's DIMM read to the multiplexer select (see the chips repository's `platforms/ip35/memory-population.md`).
 - The manual's example prints DIMM 0 and 1 absent and DIMM 2 and 3 present. That is one example from a four-processor system, not a factory census.
+
+## Further readings from the Origin 300 node-side reading
+
+### Component numbering for DIMM EEPROM reads, by board word
+
+Memory-module component numbering differs by board: `0x8` (IP45): for module n below 4, 2 + (n >> 1) + (2 if n is odd), giving components 2, 4, 3, 5 for modules 0 to 3; `0x4`: 4 + (n >> 1) + (2 if odd); plain IP35 (C-brick): 3 + (n >> 1) + (4 if odd), equal to the C-brick formula for DIMM n of `3 + ((n >> 1) & 3) + 4 * (n & 1)` with no range check; letter-`9` boards: 5 + (n >> 1) + (4 if odd). PIMMs are components 1 and 2. DIMM labels are refused by the kernel before any request; only the operator configuration ioctl sends them. No boot-time caller of the SPD path was found.
+
+Grade: software expectation. Source: kernel objects, OpenBSD (C-brick and Origin 350 arms).
+
+### Memory-module component index: public consumers disagree
+
+The SN1 port uses `3 + n`; OpenBSD's Origin 300 arm (default, shared with the Origin 350) uses `5 + (n >> 1)` plus 4 when n is odd; its Fuel arm `4 + n`; its C-brick arm `3 + (n >> 1)` plus 4 when odd (`l1.c` lines 996 to 1015). The printed IP45 dump lists node, IO-8, then modules 0, 2, 1, 3. The firmware's IP45 board module registers the records as 0 node board, 1 IO-8, 2 memory module 0, 3 module 2, 4 module 1, 5 module 3, and indexes 6 and above answer minus 104 (established). OpenBSD's Origin 300 arm therefore addresses indexes this firmware does not serve as memory modules.
+
+Grade: established (firmware), software expectation (consumers). Source: OpenBSD `l1.c`; L1 1.44.0 board module.

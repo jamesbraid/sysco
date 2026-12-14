@@ -11,3 +11,11 @@ The SGI guide calls another path **junkbus**. Its `junkbus` command reports the 
 ## Bounds
 
 The MCF5206E manual's M-Bus chapter shows what the chip's block does; it does not show that an IP45 uses it. That is settled by the image, not by this manual: the firmware drives the M-Bus registers and reads board EEPROMs through it ([mbus.md](mbus.md)). Which board net those pins reach is unknown; the routes are in [mbus-environment-task.md](mbus-environment-task.md).
+
+## Further readings from the Origin 300 node-side reading
+
+### Vocabulary drift
+
+The 2001 Origin 300 NUMAlink appendix and the 2002 controller guide name the Bedrock-side port `bedrock` and `junkbus` and use `ctc` for the peer; the 2006 revision is Altix-era.
+
+Grade: established. Source: manuals.
