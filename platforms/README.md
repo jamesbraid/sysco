@@ -18,7 +18,10 @@
 
 | Page | Title | Summary |
 |---|---|---|
+| [midplane-record.md](ip27/midplane-record.md) | One-wire records of an Origin 2000 module: `MODULEID` and `8P12_MPLN` | Byte layouts of the two module-level one-wire parts the node PROM formats into the manufacturing string, and the... |
 | [module-management.md](ip27/module-management.md) | Origin 2000 module management | How a four-node Origin 2000 module wires its management resources: the module system controller (MSC, also called... |
+| [msc-aux-serial-port.md](ip27/msc-aux-serial-port.md) | Origin 200 module controller: the alternate-console serial port and the operator manual | What the Origin 200 Owner's Guide (SGI 007-3708-002) says about the controller's rear serial port, its operator... |
+| [msc-controller-behaviour.md](ip27/msc-controller-behaviour.md) | Origin 200 and Origin 2000 module controller: behaviour of the firmware | What the module system controller (MSC) does with each request that reaches it over I2C, and its own start-up... |
 
 ## l2
 
