@@ -59,9 +59,11 @@ The console device is chosen by probing, and the probe depends on the role of th
   own controller serial as a console.
 
 So the master module normally uses its IOC3 serial, and the controller serial is the fallback
-available on every node. The console moves to the controller serial only when the IOC3 or
-BASEIO fails the selection walk, because it was not the master, failed, or was disabled by
-diagnostics.
+available on every node. In the normal selection walk the console stays on the IOC3 serial; a
+POD entry whose reason is a failure tries the controller serial before the IOC3 (see "Console
+selection order" below), so it moves to the controller serial whenever the controller answers,
+even with a healthy IOC3, while the non-failure reasons (debug, passed, field analysis) keep the
+IOC3 first.
 
 ## Relay to every module
 
@@ -98,7 +100,7 @@ zero-initialised KLCONFIG serial field then stays empty, unless an earlier hub m
 record supplied the same module identity. That earlier path reads a separate family `0x09`
 module record while it enumerates the node-local hub bus. The family `0x0b` node and PIMM
 record sits on the same bus. The hub-side responder is distinct from the later controller
-route, even though both use the same device family code.
+route, even though both use the same device family code. The skip is read from the IRIX 6.5.7 PROM source. Whether the later IP27 PROM 6.156 skips the controller read the same way was not followed instruction for instruction: unknown; would be settled by reading its module-inventory path.
 
 ## Module id
 
