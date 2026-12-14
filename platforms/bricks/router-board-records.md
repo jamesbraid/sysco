@@ -356,6 +356,104 @@ No retained Origin 3900 or Onyx 3000-with-Cx-brick inventory exists. The invento
 of IP53 and IP59 systems are all Origin 350, Onyx 350 and Tezro machines, which have no
 router.
 
+## Boot firmware and kernel reads of the router record
+
+### Who reads the record, and when
+
+The boot firmware reads a router's record once per router, during the global boot sequence after the KLCONFIG updates for routers and hubs (which follow the `Checking partitioning information` console line). Each node's local master looks at its own hub's NUMAlink neighbour. If the neighbour is a router, it finds the highest-numbered router port that has a hub attached and reads the router's record only when its own hub is the one on that port (inferred: the compared byte of the hub entry is the router port it arrives on). So exactly one node per router performs the read. A second pass, run by a local master when one bit of a boot-firmware global state word is set (the bit depends on a boot flag; what sets either is unknown), reads the record again for every router whose board entry matches the pass's argument.
+
+Grade: software expectation (read from the shipped firmware); `inferred` for the "one node per router" reading. Source: PROM 6.210 (SGI IP35 boot firmware), router-record path.
+
+### How the boot firmware reaches and reads the record
+
+1. Find the vector route from the local hub to the router. If there is none, print `Internal error: could not find route to dest` and give up.
+2. Take the router's lock, the same lock the router-identity step uses: a vector read of the router's scratch register 3 through its set-if-zero alias at offset `0x518`, retried with a 10,000 microsecond pause for up to 3,000,000 microseconds (units inferred from the clock and delay calls). If it cannot take it, print a could-not-lock line that names the route.
+3. Open an L1 context through the router's UART on that route, then a subchannel to address `0x0ffff000` (the local L1).
+4. Send `0x0006` for component 1, area 1, offset 0, length 64; repeat with the offset advanced by 64 and the length the smaller of the remaining count and 64, until the reply's remaining count is 0. Then do the same for area 2. The two area buffers are 512 bytes and the chunk loop has no bound of its own, so an area longer than 512 bytes overruns them (inferred).
+5. Release the lock with a vector write of 0 to offset `0x118`. A failure here prints a could-not-unlock line naming the route and returns without the `Error on EEPROM vector read` line.
+
+The L1 answers a request whose offset equals the area length with minus 105 (the generic out-of-range answer the L1 gives every EEPROM read).
+
+Grade: software expectation; units of the lock timing inferred; minus 105 for an offset equal to the area length inferred from the generic handler. Source: PROM 6.210 router-record path; L1 firmware 1.44.0 range 2 `0x0006` handler for the minus 105 answer (the same codes appear in `software/firmware/l1/sn2-dimm-spd-request.md` for the later generation).
+
+### Failure conditions and messages
+
+A router read fails when any `0x0006` reply carries an error code, when an area's length byte is 0, or when an area's checksum is not zero. The label step then fails with `WARNING: <component>: bad part number format in EEPROM` (or `product name`, `serial number`, `board revision`) when one of those four board-area fields is not typed 8-bit ASCII (type bits `11`), or with `no board info area in EEPROM` when there is no board area (not reachable on this path). On any failure the firmware prints `Error on EEPROM vector read (vec=0x<route>)`, where the value is the route found in R2 step 1, and continues; boot is not stopped and the caller does not test the result. After an area-read failure the label is empty (the buffer is cleared first); after a field-type failure it holds the fields built so far, such as `Part:<part>;Name:`. Which route value appears for the router cabled to the reading hub is not established; no real capture prints the line.
+
+Grade: software expectation for the conditions and messages; unknown for the route value. Source: PROM 6.210 router-record path.
+
+### The label the boot firmware builds
+
+The label is built from the board area only: `Part:` part number, `;Name:` product name, `;Serial:` serial number, `;Revision:` revision, then the fixed text `;Group:ff;Capability:ffffffff;Variety:ff`, then `;Laser:` and a value derived from the serial (R6). The label is stored in KLCONFIG storage and its offset recorded in the router's board record on each node. A line `*** ROUTER MFG NIC <label>` (first pass) or `*** M ROUTER MFG NIC <label>` (second pass) is printed only when a firmware output condition is set (inferred: verbose mode); no retained console shows it. The chassis area is read and its length and checksum are checked, but none of its fields reaches the label. The power board (component 0) is not read on this path.
+
+Grade: software expectation. Source: PROM 6.210 router-record path and label builder.
+
+### What the IRIX 6.5.30 kernel does
+
+The IRIX 6.5.30 IP35 kernel's EEPROM routine, for a router board, opens a subchannel to the local L1 through the router's UART and reads component 1's chassis area, then its board area. For the router power board it reads component 0's board area only. Any failure returns an error and no label is attached to the router vertex. The label has the format in R4. For a router whose read succeeds, `hinv -m` prints under `Location: /hw/module/<rack><r><slot>/router` the line `ROUTER Board: barcode <serial> part <part> rev <revision>`, and with `-mvv` also `Group ff Capability ffffffff Variety ff Laser <16 hex digits>`. When the read fails `hinv -m` prints no router `Board:` line (inferred from the return path).
+
+Grade: software expectation; observed for the printed form; inferred for the failed-read result. Source: IRIX 6.5.30 IP35 kernel EEPROM object, router read routine and label return path; retained `hinv` output from real machines.
+
+### The `Laser` value
+
+The `Laser` value is the board serial's alphanumeric characters read as a base-36 number and printed as 16 hex digits (public Linux computes it this way). An `hinv -mvv` capture of an Onyx 350 prints the router line `Group ff Capability ffffffff Variety ff Laser 00000000542f15ec` for barcode `NCW164`, and base 36 `NCW164` is `0x542f15ec`. Of the 22 `Laser` lines in that capture, 20 match their barcode this way; the two that do not are crosstalk option cards, whose values are also shorter, so their identity probably does not come from an L1 EEPROM record. The formula is confirmed only for the boards the L1 serves. Serial numbers in the posted inventories are three letters and three digits.
+
+Grade: observed (formula checked against 20 hardware printouts); established as the public driver's rule. Source: Public Linux 2.5.40 IA-64 SN1 I/O code (the label routine); Onyx 350 `hinv -mvv` posted 2021-07-22.
+
+### Real consoles and inventories print no router EEPROM error
+
+No retained real capture prints `Error on EEPROM vector read`. Two real PROM 6.210 consoles that contain a router go from `Checking partitioning information` straight to `Local slave entering slave loop` with no error line: an Origin 300 with two base modules and a NUMAlink module (posted 2010-11-11, discovery line `Found 3 objects (2 hubs, 1 routers)`) and an Onyx 4 with eight hubs and one router (posted 2014-08-30). Inventories from three machines print the NUMAlink module's router board, and an Origin 3400 `hinv -vm` (posted 2009-04-06; no PROM console in it) prints both R-brick boards, so the kernel's read succeeded there. So on hardware the router L1 answers component 1's chassis and board areas with valid, checksummed data and the firmware prints nothing (inferred; the R-brick case rests on its inventory and the shared code path, since no real R-brick console is retained). One observation does not fit: the 2010-11-11 Origin 300's `hinv -vm` under IRIX 6.5.22 lists no router lines at all although its firmware printed no error. Whether 6.5.22 inventories routers differently or that kernel's read failed is unknown; the same machine under 6.5.30 would settle it.
+
+Grade: observed for each capture; inferred for the conclusion. Source: Posted PROM consoles and `hinv` captures named above.
+
+## SPD use by the boot firmware, real SPDs and the validation step
+
+### SPD presence check by the boot firmware
+
+During node memory set-up the boot firmware reads each node's eight SPD records with one area-4 `0x0006` read per DIMM, in 64-byte chunks until the remaining count is 0. A DIMM counts as present when the read succeeds, byte 64 is not `0xff`, and byte 63 equals the low byte of the sum of bytes 0 to 62. A minus 107 reply (the L1 found the SPD checksum bad) makes the firmware set byte 64 to `0xff`, so that DIMM counts as absent. The L1 checks bytes 0 to 63 (established for the Origin 300 image, inferred for range 2). Every one of bytes 0 to 62 counts towards the checksum.
+
+Grade: software expectation; inferred for range 2's own check. Source: PROM 6.210 node memory set-up; the Origin 300 image's SPD check as documented in `software/firmware/l1/` (L1 request notes).
+
+### Device width from SPD byte 13
+
+The firmware decides each DIMM pair's device width. A memory self-test, run first, decides it where it can. For a pair the self-test leaves undecided, it uses byte 13 of the present DIMMs: 4 marks the pair x4, 8 or 16 marks it not x4, and two DIMMs of a pair that disagree leave it undecided; other values are ignored. The result is one bit per pair in the memory configuration register.
+
+Grade: software expectation. Source: PROM 6.210 node memory set-up.
+
+### Bank size from SPD byte 31, and the sizing probe
+
+The firmware sizes each bank with an address-pattern probe of the memory itself, which also decides premium or standard directory. Only when the probe finds nothing for a bank, and that bank's DIMM is present by R8, does it take the size from byte 31: `0x10`, `0x20`, `0x40`, `0x80` and `0x01` give size codes 1 to 5 (64 MB to 1 GB) and any other value gives 0. A bank sized that way counts as standard directory. When the two banks of a pair come out nonzero and different, by either route, the firmware prints a memory sizing warning and sets both to the smaller. Promlog variables can override both size and directory type. Memory timing comes from fixed values, the hub clock and a promlog override, not from the SPD. So an SPD that says a DIMM is present while its bank's probe finds nothing makes the firmware configure that bank at the byte 31 size with no memory behind it. No other SPD byte is interpreted on this path: not the memory type (byte 2), the timing bytes or bytes 65 to 127; byte 99 and bytes 95 to 98 are not read by the firmware.
+
+Grade: software expectation. Source: PROM 6.210 node memory set-up (SPD reads, size-code step, bank probe).
+
+### Real SPD observations
+
+The Origin 350 capture posted 2010-10-22, from the L1 `serial all` DIMM table of the IP53 node, shows for all eight DIMMs of both nodes the manufacturer bytes `CE 00 00 00 00 00 00 00` (Samsung), part `M3 46L2820DT2-CA0`, revision `2D` and speed `10.0`, so byte 9 is `0xa0`. An Origin 300 capture posted 2010-11-11 shows the same Samsung family (`-ET3-CA0`, revision `3E`) beside `CM2201B` parts whose manufacturer bytes start `7F 7F FE`, at speed `8.0`. No retained capture prints bytes 2, 5, 13 or 31. That they hold 7 (DDR SDRAM), the rank count, the device width and the rank density of a 512 MB or 1 GB DDR DIMM is inferred from the manual and the JEDEC layout; the exact values are unknown.
+
+Grade: observed for the printed values; inferred for the rest. Source: Posted `serial all` tables above; JEDEC SPD layout.
+
+### L1 DIMM-validation step and `serial all` printer
+
+The L1's DIMM-validation step behind the `SGI` column of `serial all` reads bytes 95 to 98 and a block at bytes 128 to 151, and runs only for personality letters `5`, `@`, `O`, `B`, `F`, `H` and `L`; on letter `6` the column prints `N/A`. The printer needs an SPD record at least 99 bytes long; range 2 sizes the record larger than that. Nothing traced reads byte 99.
+
+Grade: established for the letter list if the routine was read in full (an earlier note says it was read); the RE page already says "only for some type letters". Source: L1 firmware 1.44.0 range 2 `serial all` DIMM printer and validation step.
+
+## Further identity readings
+
+### `0x0003` stored letter and the identity read window
+
+The letter the L1's constructor stores for a Cx-brick (`L`) is not the byte `0x0003` returns; the reply is the stored personality letter `6` (`0x36`), with the two substitutions listed on the request-by-personality page, neither for `6`. The identity routine's read of the board record at `0xa4` uses a 256-byte window, while the registered table entry for the same record has a capacity of 512 bytes; both are inferred to be the same EEPROM (same selector and address).
+
+Grade: inferred for the sameness; established for the letters by an earlier note's reading. Source: L1 firmware 1.44.0 range 2 `0x0003` handler and identity routine (an earlier reading, not re-read for this page).
+
+### Origin 300 and R-brick `hinv` form and per-product serials
+
+Every retained Origin 3000-family inventory prints the router as `ROUTER Board`; Origin 2000 captures print `ROUTER_IR1 Board`, a different board. The name word is taken from the board area's product-name field (public Linux; the IRIX kernel builds the same label). Barcodes in the retained inventories are three letters and three digits; the three machines with the NUMAlink module board are an Origin 300 (`hinv -vm` posted 2013-03-02), an Origin 350 (posted 2009-12-12) and one Onyx 350 (inventories posted 2021-07-22, 2021-07-27 and 2021-07-29; same barcode in each), all `030-1634-003 rev -A`; the Origin 3400 prints `030-1634-002 rev -B` for both its R-bricks.
+
+Grade: observed. Source: Retained captures named in an earlier note.
+
+Unknown (SPD record length): the page's registration table gives each SPD entry a capacity of `0x0100` (256 bytes), while an earlier reading says range 2 sizes each record at 160 bytes and the boot firmware reads all 160; the table capacity is a ceiling and the length the handler reports for an area-4 read could differ. Would be settled by reading the area-4 reply path of the range 2 `0x0006` handler at `0xffe14876`.
+
 ## Unknowns
 
 | Unknown | What settles it |

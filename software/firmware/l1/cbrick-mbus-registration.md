@@ -82,7 +82,7 @@ Records `0xfd` and `0xfc` are read only when the type is already `%` (from `0xfe
 - **Product name is exactly `IP35`.** The only printed C-brick node-board record, the `eeprom` command example in the L1 and L2 Controller Software User's Guide 007-3938-001 (printed p. 47, Example 3-18), decodes as a board information area with manufacturer `CELESTICA`, product name `IP35` (a four-character field, no suffix), a six-character serial, part `030_1604_001` and revision `_F`; the PIMM and DIMM rows of the same example read "no hardware detected" and DIMM SPD. So the four-character prefix test of section 2 compares the whole name, and a suffix is not needed. The part and revision are stored with underscores; IRIX prints them with hyphens.
 - **`hinv` prints the same name.** A retained Onyx 3000 `hinv` (public forum post, three C-bricks) lists `IP35 Board` with parts `030-1604-005` revision `-F` and `030-1604-006` revision `-D`, and the PIMMs as `IP35PIMM Board` (`030-1734-002` revision `-B`, `030-1734-001` revision `-C`); other retained Origin 3200 and 3400 inventories print `IP35` boards `030-1604-006` revision `A` and revision `-B`. The `IP35` label is the product-name field (the same hinv posts print `IBRICK`, `XBRICK` and `ROUTER` for the I-, X- and R-bricks, which match the second table of section 2). Established for these captures; which revisions shipped otherwise is unknown.
 - **The L1's brick-type table is section 2.** No retained source gives a second table (for example the PROM's own brick-type numbers) for comparison. The PIMM EEPROM names, which the L1 does not compare, are `IP35PIMM` by the same hinv evidence (inferred to be the stored product name).
-- **Cannot be answered from retained sources:** a C-brick `nic` or `brick` console capture, the EEPROM bytes of a PIMM, and whether `030-1604-001` was ever the shipped part (the guide's example may be a pre-production board). The L1 does not test the part or revision.
+- **Cannot be answered from retained sources:** a C-brick `nic` or `brick` console capture, the EEPROM bytes of a PIMM, and whether a fitted brick carries `030-1604-001` (a published manual example shows that part actually shipped; see "Published examples" below). The L1 does not test the part or revision.
 
 ## 3. Devices on the bus, in boot order
 
@@ -233,3 +233,17 @@ Expected value: the firmware does not require one revision. `0x10`, `0x11` and `
 - The pin meaning of every input bit; the parts behind the bus select; whether the console prompt depends on any device above.
 - Who sets the RAM word at `0x301019ac`.
 - The callers of the writer in package 2.
+
+## Published examples of node-board names and parts
+
+### A published manual example of `IP35 Board` with part `030-1604-001`
+
+*IRIX Admin: System Configuration and Operation*, document 007-2859-021, printed page 60 (PDF page 100), Example 4-1 (`hinv -vm`), lists `IP35 Board` for C-brick modules such as `001c10` with part `030-1604-001` and revisions `-G` and `-F` (for example barcode `KHD544`, revision `-G`). It shows the same bare product name `IP35`, with no suffix, as the controller guide's `eeprom` example, and shows that `030-1604-001` is a part that actually shipped, not only a guide placeholder. It is an example in a manual, not a statement about any fitted brick, so it is established as an example only.
+
+Grade: established as a published manual example; observed-style for "name is exactly `IP35`" together with the retained captures the RE page already lists. Source: 007-2859-021 printed p. 60, Example 4-1.
+
+### Newer node-board name form
+
+A retained Onyx 4 `hinv` prints the newer node board as `IP59_4CPU` with part `030-1989-003`. So the `IPxx_nCPU` product-name form belongs to the newer boards; the older boards print the bare `IP35`. No public name string was found for the IP53 node board. This is a counter-example for the question whether a suffix after `IP35` is normal.
+
+Grade: observed (printed in a posted inventory). Source: A retained Onyx 4 `hinv` listing (public forum post, `fast`-class system); the same board name with other part revisions is on `software/firmware/l1/serial-number-requests.md`.
