@@ -36,6 +36,8 @@ One pipe: one V12 fills slots 1 and 2 or slots 3 and 4 (which pair is unknown); 
 
 Grade: established for the printed rules; inferred where marked; unknown where marked. Source: As named.
 
+Further printed details. The Onyx 3000 graphics guide (007-4264-002, printed p. 8) describes a direct C-brick connection to a V-brick and says a G-brick connects through an I-, X- or N-brick; its I-brick paragraph also lists a V-brick connection without stating the route. The C-brick's I/O interface is the Hub's port to the Crosstown2 cabling, and its documented peer is an I/O brick (108-0240-002 printed pp. 2-10 and 2-16); that manual describes only a G-brick graphics system and never a V-brick. Whether the G-brick and V-brick exclusion extends across racks or partitions is not stated, and whether the reason is software, firmware or cabling is unknown. The Origin 350 carries a V12 in the compute module's PCI riser (printed p. 120) and in the MPX expansion module (printed p. 138), behind the PIC (007-4566-001). Unknown: whether the V-brick's two bridge halves answer when no PCI bus is fitted; a widget-0 crossbar view through a cabled V-brick XBridge is inferred only from the Origin 300 observation, which is a different topology.
+
 ## Bandwidth
 
 ### Port bandwidth: the sources disagree and it is not settled

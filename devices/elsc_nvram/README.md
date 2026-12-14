@@ -31,6 +31,8 @@ page has not re-read it, so it is inferred here. Runs on an emulated machine are
 - Unknown: which store the second module's Hub reaches in a two-module Origin 200; would be settled by a capture of
   that module's I2C traffic or the module wiring.
 
+The machine's clock component is a different device. It is a battery-backed Timekeeper on the I/O controller's byte bus at chip select 0 (inferred from the PROM's clock accesses), not on the Hub's I2C bus, and the controller never sees its accesses. The configuration store above is reached by raw I2C transactions on the Hub bus.
+
 ## Layout
 
 Block 7, as named by the public Linux 2.5.0 SN driver and the controller's own constants (offsets are within block

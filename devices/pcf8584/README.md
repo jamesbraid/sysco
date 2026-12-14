@@ -303,7 +303,8 @@ Philips product specification, sections 6.4, 6.6 and 6.10 (inferred: no shipped 
 
 Chip side (specification section 6.8.2 and AN96040 sections 6.4 and 7.2; inferred):
 
-- BER is set by a misplaced START or STOP. It forces PIN active and reads BB as free.
+- BER is set by a misplaced START or STOP. It forces PIN active and reads BB as free. A valid repeated START from the active master is not a misplaced START and does not set BER.
+- As an addressed slave, PIN becomes active only after all nine clocks of the byte, including the acknowledge clock. A receiver's data moves into the read buffer during that acknowledge phase. The addressed receiver then holds the next SCL low phase until software reads S0, and an addressed transmitter holds it until software writes S0. Each chip owns its own hold, so servicing one chip does not release another chip's hold (inferred, specification sections 6.5 and 6.8).
 - LAB is set when another master wins arbitration. The chip releases the bus and becomes a slave receiver. PIN is not raised at the loss; it rises when the winning master's byte has finished at its acknowledge clock. If the winner addressed this chip or sent a general call, AAS is set (AD0 for a general call).
 - LRB holds the last received bit while AAS is clear, so a NAK from the target shows as LRB set after the address byte.
 - To end a lost transfer, read S1 then S0, or read S1, write PIN to S1 and set ESO again. In both cases the chip no longer tracks the bus, so software should wait longer than the longest message before it tries again (AN96040 section 7.2).
