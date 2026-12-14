@@ -317,6 +317,7 @@ Hub driver side: every transfer is refused with the "unexpected chip state" code
 - Unknown: what differs between the PCF8584 and the PCD8584; would be settled by the Philips PCD8584 data sheet, which no document held here covers.
 - Unknown: the date code or mask of the chips fitted on any Origin module; would be settled by a board photograph of the chip marking or a parts list.
 - Unknown: whether the Origin 200 and Origin 2000 module controllers use the same chip. Both run the same driver (established), which is evidence of the same register behaviour, not of the same part.
+- Capture provenance rule: boot logs from later SGI machines print the revision of a successor ASIC in a different architecture, not a later revision of the Hub. A phrase in such a log that names where the firmware obtained a quantity is not evidence of how an Origin 200 or Origin 2000 obtains it, because the quantity may be sourced differently as well as printed differently. Use a capture from a machine with this Hub, or none. Grade: Established as a rule of evidence (the part is a different ASIC); what any particular log shows is not graded here.
 
 ## Errata and driver workarounds
 
@@ -378,6 +379,10 @@ Grade: Established. Source: IRIX 6.5.7 PROM I2C driver (`i2c_arb` and the three 
 **Duplicate slot identity makes every node compute the same code.** If every Hub reports the same slot-identity field, every first processor computes the same code and every second processor the same code plus one, so all Hubs pass the hold on the same grant and issue STARTs into an occupied bus; the closing repeated-START then fails with LAB or BER for the later starters. The Hub-local lock serialises two processors on one Hub but nothing serialises four Hubs. Each Hub must report its own slot for the scheme to work.
 
 Grade: Inferred (consequence of established pieces). Source: Derived from IRIX 6.5.7 PROM I2C driver and ELSC driver (lock scope) with the raw slot decode table in [module-management.md](../../platforms/ip27/module-management.md#slot-decode).
+
+No bus-free validation and no firmware fallback exist for duplicate slot identities in the sources read: the PROM and ELSC driver code contains no later check that would repair duplicate identities, and no cross-node lock beyond the per-Hub one. Whether the controller firmware or the silicon catches the collision is unknown.
+
+Grade: Unknown (absence in the sources read, not a proof of absence). Would be settled by a read of the remaining module-controller firmware paths for a duplicate-identity check, or a capture of four Hubs reporting one slot. Source: IRIX 6.5.7 PROM I2C driver and ELSC driver, as above.
 
 **START written while the bus is busy: silicon behaviour unknown.** The Philips specification defines BB=0 as bus busy, says access is then impossible, and shows the master flowcharts waiting for a free bus before requesting the first START. Its control-table row for STA=1, STO=0 in slave-receiver mode says "transmit START and address" but does not say what happens when the host writes it while BB=0; the status descriptions say setting STA sets PIN, but not whether the request is retained, ignored or emitted, nor whether it yields BER or LAB. AN96040 discusses missed START detection, the blind interval, and bus status; its power-up example warns that a late controller may disturb a transfer by starting its own, but that controller reports not-busy, so it does not settle this. AN10148 (later PCA9564) explicitly gives a retained master-in-waiting request; that is not evidence for the PCF8584. The Hub driver's own checks (stock PROM tests BB before its initial START, then writes the START a short time later) make this reachable.
 
