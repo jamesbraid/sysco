@@ -1,7 +1,7 @@
 """generated from devices/elsc_nvram/registers.toml by defs-gen - do not edit, change the source
 SPDX-License-Identifier: BSD-3-Clause
 defs-gen 5
-input sha256 9eea679da2138a14697e010459e66848c8775566a569bec5e3df22ecb457dd2b
+input sha256 47ecef199bfee846cd5722a7ac32214930bd27a1e6a8bc7c7d613aa696f9b0c3
 configuration block of the module controller's non-volatile store"""
 
 UNIT = 'elsc_nvram'
@@ -10,7 +10,7 @@ WORDS = {}
 FIELDS = {}
 ENUMS = {}
 FIELD_ENUM = {}
-CONSTANTS = {'CFG_CELL': {'value': 1805, 'count': 1, 'stride': 1}, 'CFG_CLUSTER': {'value': 1804, 'count': 1, 'stride': 1}, 'CFG_CONTROLLER': {'value': 1799, 'count': 1, 'stride': 1}, 'CFG_DOMAIN': {'value': 1803, 'count': 1, 'stride': 1}, 'CFG_PARTITION': {'value': 1802, 'count': 1, 'stride': 1}, 'CFG_PASSWORD': {'value': 1793, 'count': 1, 'stride': 1}, 'CFG_PASSWORD_LEN': {'value': 4, 'count': 1, 'stride': 1}, 'CFG_RESERVED_FIRST': {'value': 1806, 'count': 1, 'stride': 1}, 'CFG_SELFTEST': {'value': 1801, 'count': 1, 'stride': 1}, 'CFG_SWITCH_PHYSICAL_XOR': {'value': 1798, 'count': 1, 'stride': 1}, 'CFG_SWITCH_VIRTUAL_XOR': {'value': 1797, 'count': 1, 'stride': 1}}
+CONSTANTS = {'CFG_CELL': {'value': 1805, 'count': 1, 'stride': 1}, 'CFG_CLUSTER': {'value': 1804, 'count': 1, 'stride': 1}, 'CFG_CONTROLLER': {'value': 1799, 'count': 1, 'stride': 1}, 'CFG_CONTROLLER_AUTO_POWER': {'value': 2, 'count': 1, 'stride': 1}, 'CFG_CONTROLLER_FANS_HIGH': {'value': 1, 'count': 1, 'stride': 1}, 'CFG_DOMAIN': {'value': 1803, 'count': 1, 'stride': 1}, 'CFG_MARKER_VALUE': {'value': 55, 'count': 1, 'stride': 1}, 'CFG_PARTITION': {'value': 1802, 'count': 1, 'stride': 1}, 'CFG_PASSWORD': {'value': 1793, 'count': 1, 'stride': 1}, 'CFG_PASSWORD_LEN': {'value': 4, 'count': 1, 'stride': 1}, 'CFG_RESERVED_FIRST': {'value': 1806, 'count': 1, 'stride': 1}, 'CFG_SELFTEST': {'value': 1801, 'count': 1, 'stride': 1}, 'CFG_SWITCH_PHYSICAL_XOR': {'value': 1798, 'count': 1, 'stride': 1}, 'CFG_SWITCH_VIRTUAL_XOR': {'value': 1797, 'count': 1, 'stride': 1}}
 TESTS = []
 
 

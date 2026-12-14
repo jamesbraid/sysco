@@ -2,23 +2,28 @@
 <!-- generated from devices/elsc_nvram/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 9eea679da2138a14697e010459e66848c8775566a569bec5e3df22ecb457dd2b -->
+<!-- input sha256 47ecef199bfee846cd5722a7ac32214930bd27a1e6a8bc7c7d613aa696f9b0c3 -->
 <genxml unit="elsc_nvram" prefix="ELSCNV" title="configuration block of the module controller's non-volatile store">
   <doc>Byte addresses inside block 7 (0x700 to 0x7ff) of the module system controller's non-volatile
 store, the controller-reserved part that the host-side request set reaches. The marker byte at
 0x700 and the module number at 0x708 are already read from the host driver (formats/elsc_host/format.toml);
 the offsets here are the other bytes of the block as the public Linux 2.5.0 SN driver names them,
-checked against that source. None of them is confirmed against a shipped image yet.
+checked against that source. The password, the two debug-switch bytes, the configuration byte and the
+initial values are also confirmed in the module controller's own firmware source;
+none is confirmed against a shipped image yet.
 </doc>
   <constant name="CFG_CELL" value="0x70d" grade="inferred"/>
   <constant name="CFG_CLUSTER" value="0x70c" grade="inferred"/>
-  <constant name="CFG_CONTROLLER" value="0x707" grade="inferred"/>
+  <constant name="CFG_CONTROLLER" value="0x707" grade="established"/>
+  <constant name="CFG_CONTROLLER_AUTO_POWER" value="0x2" grade="established"/>
+  <constant name="CFG_CONTROLLER_FANS_HIGH" value="0x1" grade="established"/>
   <constant name="CFG_DOMAIN" value="0x70b" grade="inferred"/>
+  <constant name="CFG_MARKER_VALUE" value="0x37" grade="established"/>
   <constant name="CFG_PARTITION" value="0x70a" grade="inferred"/>
-  <constant name="CFG_PASSWORD" value="0x701" grade="inferred"/>
-  <constant name="CFG_PASSWORD_LEN" value="0x4" grade="inferred"/>
+  <constant name="CFG_PASSWORD" value="0x701" grade="established"/>
+  <constant name="CFG_PASSWORD_LEN" value="0x4" grade="established"/>
   <constant name="CFG_RESERVED_FIRST" value="0x70e" grade="inferred"/>
   <constant name="CFG_SELFTEST" value="0x709" grade="inferred"/>
-  <constant name="CFG_SWITCH_PHYSICAL_XOR" value="0x706" grade="inferred"/>
-  <constant name="CFG_SWITCH_VIRTUAL_XOR" value="0x705" grade="inferred"/>
+  <constant name="CFG_SWITCH_PHYSICAL_XOR" value="0x706" grade="established"/>
+  <constant name="CFG_SWITCH_VIRTUAL_XOR" value="0x705" grade="established"/>
 </genxml>

@@ -6,16 +6,21 @@ Byte addresses inside block 7 (0x700 to 0x7ff) of the module system controller's
 store, the controller-reserved part that the host-side request set reaches. The marker byte at
 0x700 and the module number at 0x708 are already read from the host driver (formats/elsc_host/format.toml);
 the offsets here are the other bytes of the block as the public Linux 2.5.0 SN driver names them,
-checked against that source. None of them is confirmed against a shipped image yet.
+checked against that source. The password, the two debug-switch bytes, the configuration byte and the
+initial values are also confirmed in the module controller's own firmware source;
+none is confirmed against a shipped image yet.
 """
-from = "Linux 2.5.0 arch/ia64/sn/io/l1_command.c, NVRAM_* definitions; IP27 PROM Technical Reference 108-0170-001, printed page 4-22 (NVRAM addresses 1792 to 2047 reserved for the system controller); no image address recorded"
+from = "IRIX 6.5.7 module controller firmware source (nvram init and configuration masks); Linux 2.5.0 arch/ia64/sn/io/l1_command.c, NVRAM_* definitions; IP27 PROM Technical Reference 108-0170-001, printed page 4-22 (NVRAM addresses 1792 to 2047 reserved for the system controller); no image address recorded"
 
 [constants]
-CFG_PASSWORD = { value = 0x701, grade = "inferred", doc = "first of four bytes holding the controller password; default text none" }
-CFG_PASSWORD_LEN = { value = 0x4, grade = "inferred", doc = "password length in bytes" }
-CFG_SWITCH_VIRTUAL_XOR = { value = 0x705, grade = "inferred", doc = "virtual debug-switch XOR override" }
-CFG_SWITCH_PHYSICAL_XOR = { value = 0x706, grade = "inferred", doc = "physical debug-switch XOR override" }
-CFG_CONTROLLER = { value = 0x707, grade = "inferred", doc = "controller configuration byte (the driver names it, 'ELSC Configuration info', and uses no bits); the meaning of its bits is unknown" }
+CFG_PASSWORD = { value = 0x701, grade = "established", from = "IRIX 6.5.7 module controller firmware source, nvram init and command offsets", doc = "first of four bytes holding the controller password; default text none" }
+CFG_PASSWORD_LEN = { value = 0x4, grade = "established", from = "IRIX 6.5.7 module controller firmware source, nvram init and command offsets", doc = "password length in bytes" }
+CFG_SWITCH_VIRTUAL_XOR = { value = 0x705, grade = "established", from = "IRIX 6.5.7 module controller firmware source, nvram init and command offsets", doc = "virtual debug-switch XOR override" }
+CFG_SWITCH_PHYSICAL_XOR = { value = 0x706, grade = "established", from = "IRIX 6.5.7 module controller firmware source, nvram init and command offsets", doc = "physical debug-switch XOR override" }
+CFG_CONTROLLER = { value = 0x707, grade = "established", from = "IRIX 6.5.7 module controller firmware source, configuration masks", doc = "controller configuration byte; bit 0 holds the fans at high speed through power cycles, bit 1 powers up automatically; the other bits are unknown" }
+CFG_CONTROLLER_FANS_HIGH = { value = 0x1, grade = "established", from = "IRIX 6.5.7 module controller firmware source, configuration masks", doc = "bit 0 of the controller configuration byte: fans stay at high speed through power cycles" }
+CFG_CONTROLLER_AUTO_POWER = { value = 0x2, grade = "established", from = "IRIX 6.5.7 module controller firmware source, configuration masks", doc = "bit 1 of the controller configuration byte: power up automatically; the Origin 200 controller initialises the byte to this value, the other builds to zero" }
+CFG_MARKER_VALUE = { value = 0x37, grade = "established", from = "IRIX 6.5.7 module controller firmware source, nvram init", doc = "value the controller finds at 0x700 when the store is initialised; any other value makes it write bytes 0 to 11" }
 CFG_SELFTEST = { value = 0x709, grade = "inferred", doc = "self-test flags, two bits per node board" }
 CFG_PARTITION = { value = 0x70a, grade = "inferred", doc = "partition number" }
 CFG_DOMAIN = { value = 0x70b, grade = "inferred", doc = "domain number" }

@@ -6,6 +6,147 @@ Source: public Linux 2.5.0 SN controller driver (arch/ia64/sn/io/l1_command.c, N
 
 The values are in [registers.toml](registers.toml), each graded and sourced, and the generated reference page is [registers.md](registers.md).
 
+Also looked up as: the module controller's NVRAM, the controller EEPROM, block 7, the configuration store, the
+24C16-style store at I2C `0x50` to `0x57`, the marker byte `0x37`, the "ELSC configuration byte".
+
+Grades on this page. The source for the marker, initialisation, the configuration bits and the slave rule is the
+module controller's own firmware source in IRIX 6.5.7, read for this page (established). Everything marked
+"earlier datasheet" is that datasheet's reading of IRIX 6.5.7 PROM and kernel source and of the 6.5.30 PROM; this
+page has not re-read it, so it is inferred here. Runs on an emulated machine are not used.
+
+## Topology and access
+
+- One 2048-byte store per module controller on the module's management bus, addresses 0 to 2047; the IP27 PROM
+  Technical Reference (108-0170-001, printed page 4-22) reserves 1792 to 2047, block 7, for the controller.
+- Address `A` answers at 7-bit I2C address `0x50 + (A >> 8)` with the one-byte word address `A & 0xff`, the same
+  convention as a 24C16 EEPROM. The controller itself uses 8-bit address `0xa0` or-ed with page value `0x0e`, which
+  is 7-bit `0x57`, page 7 (established, controller source).
+- An Origin 200 module has one store. An Origin 2000 module has one store shared by its four Hubs. In a
+  two-module Origin 200 only the master module's controller is active. The store belongs to the controller, not to
+  the node board, BaseIO or midplane (earlier datasheet).
+- Unknown: the part, the number of packages and the board that carries them. One 24C16-class part fits the
+  addressing. The Origin 2000 Deskside Owner's Guide (007-3453-002) gives the controller's NVRAM as 1024 x 8 bits,
+  which conflicts with the 2048 addresses the firmware uses; would be settled by a module-controller parts list,
+  board photograph or replacement-part document.
+- Unknown: which store the second module's Hub reaches in a two-module Origin 200; would be settled by a capture of
+  that module's I2C traffic or the module wiring.
+
+## Layout
+
+Block 7, as named by the public Linux 2.5.0 SN driver and the controller's own constants (offsets are within block
+7; the full address adds `0x700`):
+
+| Address | Meaning | Source and grade |
+|---|---|---|
+| `0x700` | validity marker, `0x37` | controller source, established |
+| `0x701` to `0x704` | four-character controller password, default `none` | controller source, established |
+| `0x705`, `0x706` | virtual and physical debug-switch XOR values | controller source (debug register, two bytes), established |
+| `0x707` | controller configuration: bit 0 holds the fans at high speed through power cycles, bit 1 powers up automatically | controller source (`FAN_HI_CFG` `0x01`, `AUTO_BOOT_CFG` `0x02`), established |
+| `0x708` | module number, 0 unassigned | controller source, established |
+| `0x709` | self-test flags, two bits per node board | Linux driver; earlier datasheet, inferred |
+| `0x70a` | partition | Linux driver; earlier datasheet, inferred |
+| `0x70b` | domain; the controller's own initialisation stores a midplane clock-select default here | see below, inferred |
+| `0x70c`, `0x70d` | cluster, cell | Linux driver, inferred |
+| `0x70e` to `0x7ff` | reserved for the controller, no known use | manual, established as reserved |
+| `0x000` to `0x6ff` | board inventory log | earlier datasheet, inferred |
+
+The controller names byte `0x0b` of block 7 the second midplane clock-select store and byte `0x0a` the first, while
+the Linux driver calls `0x70b` the domain. The PROM treats `0x70b` as the domain only on an Origin 2000. How the
+two uses coexist is unknown; would be settled by the module controller's parts list and the PROMs' use of the
+byte on an Origin 2000 with a full clock setup.
+
+## Initialisation by the controller
+
+Established, controller source. At power-up a controller that is not the Origin 200 slave reads `0x700`. If it is
+not `0x37` it writes bytes 0 to 11 of block 7 in one transaction: marker `0x37`, `none`, zero for the two switch
+values, the configuration byte, module number 0, self-test 0, partition 0 and the clock-select byte. The
+configuration byte is `0x02` (automatic power-up) in the Origin 200 build and 0 in the others. The clock-select
+byte is `0x78` for the midplane type whose two input bits read `0xc0` and 0 for the others. The Origin 200 build
+fixes that type at `0xc0`, so its fresh store reads `0x78` at `0x70b`; the other builds read the type from the
+midplane. The Origin 200 slave controller never initialises its store. The controller then reads byte 7 for the
+fan and auto-power bits, and at start-up byte `0x0b` for the clock select it applies to the midplane.
+
+Unknown: whether an Origin 2000 module's midplane reads as `0xc0` (inferred from the earlier datasheet's
+reading, not established), and so whether its fresh store holds `0x78` or 0 at `0x70b`; would be settled by a
+POD `scr 0 2048` dump from a surviving Origin 2000 module or the midplane's input-bit wiring.
+
+The IP27 PROM never writes the marker itself (an operator can, with the POD `scw` command) and refuses to read the
+module, partition or switch bytes while the marker is wrong (earlier datasheet).
+
+## Who reads and writes it
+
+Earlier datasheet, from IRIX 6.5.7 source (inferred here):
+
+- The IP27 PROM reads a sixteen-byte cache of block 7 on its early boot path, before console selection; a failed
+  read is tolerated. One start-up site reads offset 12 as the partition.
+- Origin 200: both PROMs take the module number from the node's PROM log, not the store, and no PROM path on this
+  product writes `0x708`. Only operator action does: the controller's `mod` command, the POD `scw` command or the
+  root-only byte interface in IRIX. The domain likewise comes from the node's PROM log.
+- Origin 2000: the PROMs use `0x70b` as the domain, copy it into every node's PROM log, and the domain and cluster
+  setup command writes it. A full-clock module would present domain 120 after first power-up unless something
+  rewrote the byte.
+- Inventory log: after reading board identities, the lowest-NASID Hub with a processor and memory among those whose
+  module number equals byte `0x708` writes one ASCII record per configuration board that is not a duplicate, from
+  address 0, one byte per I2C transaction, ending with a NUL and never reaching `0x700`. Nothing compares it with
+  the previous log, nothing in the PROMs or IRIX reads it back, and the controller's serial configuration-dump
+  command prints it. When the marker is wrong or no Hub's module number matches, nothing is written.
+- Other single-byte writers: the Origin 2000 PROM module vote and IO6 module assignment, POD `scw`, `dbg` and
+  password commands, the POD `module` command outside the Origin 200, IO6 PROM partition setup, the PROM's
+  self-test result update, controller operator commands and IRIX's root-only byte interface used by partitioning.
+
+## Transactions and errors
+
+Earlier datasheet (inferred here):
+
+- A store must accept a one-byte write of the word address followed by a repeated START and a one-byte or
+  sequential read; a write of the word address and one data byte; and a write of the word address and up to twelve
+  data bytes at block 7 offset 0, which the controller issues to initialise the block. Sequential reads advance
+  through a block.
+- A store must not NAK during an assumed write cycle: the Hub firmware's log writer does not retry, so a refused
+  byte leaves that record cut short and unterminated while the next record is still written at its computed
+  address. Nothing recorded shows a busy NAK.
+- Every transaction first passes the controller arbitration wait ([PCF8584 page](../pcf8584/README.md#bus-arbitration)),
+  which sets the pace of the inventory log, not the store.
+- Unknown: behaviour at a block's end, the write-buffer size and the write-cycle time; would be settled by a
+  module-controller parts list or replacement-part document, and the real per-byte timing by a POD `scr 0 2048`
+  dump and timing from a surviving Origin 200.
+
+## Reset values and persistence
+
+The store is non-volatile: its contents survive guest software, resets, controller reset, power-down and power-up
+commands (earlier datasheet, inferred). Nothing resets it. A new store is whatever the controller's first
+power-up leaves (above). Unknown: the factory contents outside block 7 bytes 0 to 11; an erased EEPROM usually
+reads `0xff`, but no document here gives the part's state; would be settled by a POD `scr 0 2048` dump from a
+surviving module controller. A slave controller never initialises its store, so a slave module's store has no
+controller-defined contents, and what it holds is unknown by the same route.
+
+## Revisions
+
+- The configuration default differs by controller build: `0x02` in the Origin 200 build, 0 in the others
+  (established); the clock-select default depends on the midplane type, as above.
+- Whether shipped Origin 200 controllers had a module number set is unknown; would be settled by the same POD dump.
+
+## Behaviour checklist
+
+| Section | Answer |
+|---|---|
+| register map | [Layout](#layout) |
+| reset values | [Reset values and persistence](#reset-values-and-persistence) |
+| bring-up sequence | [Initialisation by the controller](#initialisation-by-the-controller) |
+| interrupts | Not applicable: a passive EEPROM on the I2C bus with no interrupt output |
+| DMA and descriptor formats | Not applicable: a byte-wide serial store, no bus master or descriptors |
+| byte order | Not applicable: every field is one byte; the password is four characters stored in reading order |
+| error behaviour | [Transactions and errors](#transactions-and-errors) |
+| timing and ordering | [Transactions and errors](#transactions-and-errors) |
+| revision differences | [Revisions](#revisions) |
+| software expectations | [Who reads and writes it](#who-reads-and-writes-it) |
+| pixel formats and arithmetic | Not applicable: no pixel data |
+| algorithms | Not applicable: no computation; the store holds bytes |
+| errata and driver workarounds | Unknown: no erratum for the part is known (the one open conflict is the `0x70b` double use in [Layout](#layout)); would be settled by the part's data sheet once the part is identified |
+| board wiring | [Topology and access](#topology-and-access) |
+
+Checklist: complete
+
 ## Used by
 
 - [Origin 2000 module management](../../platforms/ip27/module-management.md)
