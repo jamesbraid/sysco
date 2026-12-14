@@ -25,7 +25,7 @@ Read from L1 1.44.0, package 1 (`Fuel/PE/O300 1MB image`, body sha256 `9db44f3bb
 | 5 | pointer to `1.44.0` | version string | established |
 | 6 | `0xffe7fd4c` | pointer to a 16-byte table that the status routine calls the relocation table (zero word sum; see below) | established |
 | 7 | `0x58487f20` | balancing word (the 12-word sum is zero); no code reads it as data (below) | established |
-| 8 | `0xa83e0909` | 32-bit big-endian word sum of the first `word 3` bytes of the copy (computed here: equal); compared by the status routine (below) | established |
+| 8 | `0xa83e0909` (second copy `0x75528b38`, recomputed: the two copies are linked for different addresses; a byte sum matches neither) | 32-bit big-endian word sum of the first `word 3` bytes of the copy (computed here: equal); compared by the status routine (below) | established |
 | 9 | pointer to the string `%4A?` | accepted brick letters | established |
 | 10 | `1` | (not decoded) | established |
 | 11 | pointer to `Fuel/PE/O300 1MB image` | image label | established |
