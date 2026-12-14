@@ -16,20 +16,27 @@ Grades follow [l1-board-contract.md](../../devices/l1_board/README.md) section 1
   See [l1/ip53-eeprom-record-tables-1.44.0.md](../../software/firmware/l1/ip53-eeprom-record-tables-1.44.0.md).
 - Established, from the firmware. The character `Q` has the display name
   `Rackmount WS`. See [l1/personalities.md](../../software/firmware/l1/personalities.md).
-- Unknown. A public Linux IP35 machine-identification patch (series patch 35,
-  Message-ID `d4ea8cf57059fa4544c7be577c6a8033d65ced9a.1790857966.git.kaloz@kernel.org`)
-  is reported to name `9` as a Tezro deskside system, `Q` as a Tezro rackmount
-  system, and `7` as Origin 350 or Onyx 350 by graphics inventory. The patch
-  text could not be retrieved (the list archive refused the request), so none of
-  these names is taken from it. The firmware does not use the word Tezro.
-  What would settle it: the patch text from the list archive or a kernel tree
-  that carries the series.
+- Software expectation, second-hand. A public Linux IP35 machine-identification patch
+  (series patch 35, Message-ID `d4ea8cf57059fa4544c7be577c6a8033d65ced9a.1790857966.git.kaloz@kernel.org`)
+  reads the local L1 brick type and, per a retained copy of the message that another
+  source cites and this page has not re-read, names `9` as a Tezro deskside system (the
+  patch's wording; the firmware and the product have no such name), `Q` as a Tezro
+  rackmount system, and `7` as Origin 350 or Onyx 350 depending on the graphics inventory.
+  The list archive refused this page's own fetch, so the wording is not re-read here. It is a published driver's expectation, not a reset
+  specification and not a revision-matched L1 measurement. Unknown: whether a physical Tezro L1 returns `9`
+  or `Q`; would be settled by a retained reply to general request `0x0003` from a Tezro
+  with its board revision recorded.
+- Software expectation. The shipped host diagnostic executable `olenet` (from patch
+  SG0007114, SHA-256 `b247134e2acf3bbd95a4d1480c9a7601be3890af080cf811c467edfcefb3f23d`),
+  read statically, recognises a deskside and a rack workstation category separately and
+  distinguishes both from a server category. That corroborates category separation in
+  software; it supplies no L1 reply and no runtime diagnostic result.
 
 The character decides the board code. The firmware chooses it from the board's
 identification records and a stored setting, as
 [l1/personalities.md](../../software/firmware/l1/personalities.md) describes, and that reading does not
-include a graphics inventory. A graphics-dependent name for `7`, if the patch
-has one, therefore has no firmware reading behind it here.
+include a graphics inventory. A graphics-dependent name for `7`, which the patch is
+reported to have, therefore has no firmware reading behind it here.
 
 ## Rack Tezro boards
 
@@ -61,5 +68,5 @@ says nothing about which node boards a rack Tezro carries.
   No reply from a Tezro L1 with a recorded board revision is in the sources this
   repository cites. What would settle it: a retained reply from a Tezro whose
   board revision is recorded, showing the character returned.
-- Whether any Linux names match a Tezro's firmware character. Settling this needs
-  the same retained reply and the patch text.
+- Whether the Linux names match a Tezro's firmware character. Settling this needs
+  the same retained reply; the patch text is carried above second-hand.
