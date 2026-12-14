@@ -80,6 +80,10 @@ Grade: established (handler), inferred (value 0 on an Origin 300 and survival ac
 
 Grade: established for shape. Source: firmware 1.44.0 package 1 handlers `0xffe13060`, `0xffe131b2`, `0xffe131bc`, `0xffe132ca`.
 
+### `0x1004` and `0x1005`: display text effects
+
+Both codes take one text argument and write the same line, display line 2, the software line; line 1 keeps the brick identity. Non-printable bytes become `?`, short text is space-padded to the line width and up to 72 characters are kept for the scrolling display path. A non-text argument answers minus 102 and a missing argument minus 100; the reply is 0 with no fields (established, 1.44.0 package 1 handlers). The PROM's display helper writes the first 12 characters of a message, so `0x1005` is its second display line; IRIX issues the same pair only on boards whose type probe returned code 3 (letter `9`), where it refuses strings over 12 characters before sending.
+
 ### `0x1007` persistence rule
 
 `0x1007` with one integer stores position times 32 plus the argument as the event-subchannel field and persists the subchannel (five bits; the position bits are not stored); reply 0 with no fields; fewer than one argument answers minus 100. At L1 start the field is 'none' (minus 1); a stored value is restored only if it is 4 or more, under a start-time condition not identified, so subchannels 0 to 3 do not survive a restart. While the field is none no event is sent. The `syscom` (`junkbus`) command prints `system event subchannel <n>` (n includes the position bits) or `system events are disabled`.

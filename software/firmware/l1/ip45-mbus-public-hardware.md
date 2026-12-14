@@ -8,6 +8,10 @@ SGI's *Origin 300 User's Guide*, revision `007-4365-002`, calls out a serial ID 
 
 The earlier guide, revision `007-4365-001`, says the L1 reads and writes module identification EEPROMs and reads DIMM serial ID PROMs. Its published `eeprom` command example prints separate `NODE`, `IO8`, and `DIMM` records. The node record contains the example board string `IP45_4CPU` and part `030_1728_001`. The I/O-8 record contains `IO8` and `030_1673_003`. DIMM 0 and 1 report no hardware. DIMM 2 and 3 print `JEDEC` data. These are values in one manual example, not a census of fitted devices or proof that each record occupies a separate serial chip.
 
+Two owners' inventories print the node board of a shipped Origin 300 (observed, first-hand, not a manual). The two-processor board is `IP45_2CPU`, part `030-1780-001` revision C, with physical processors A and C ([first-hand inventory](https://nekonomicon.irixnet.org/forum/14/16726611/1.html)). The four-processor board is `IP45_4CPU`, part `030-1779-001` revision C ([first-hand inventory](https://nekonomicon.irixnet.org/forum/14/17314/1.html)). Neither inventory gives a complete raw record, its checksum coverage or any value the L1 compares. The manual examples above (`007-4365-001` printed page 75; `007-4498-002` Appendix C, Example C-11, heading on printed page 181 and node-board bytes on printed page 182) show `IP45_4CPU` with a different part string, so no manual example describes the two-processor board.
+
+The Origin 300 User's Guide `007-4365-002` (printed pages 10 and 12) describes the I/O-8 assembly with a rear L1 console connector and a separate management USB port (established by the manual); the controller guide `007-3938-001` calls the USB connection a slave port toward an upstream controller (printed page 3).
+
 The same appendix prints `I2C_HIGH` and `I2C_LOW` task names in an `istat tasks` example. It also assigns four CPU LED groups to I/O expander addresses written as `A_0100001x` through `A_0100100x`, and describes an expander `B_0100001x` used for NMI. This is published controller behavior and address notation.
 
 ## Chip contracts and transfer limits

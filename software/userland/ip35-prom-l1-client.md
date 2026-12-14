@@ -10,7 +10,7 @@ Grade: software expectation. Source: stock IP35 PROM 6.210 payload; check bytes 
 
 ### Stock PROM L1 link bring-up and request order
 
-Link initialisation: wait up to 1,000,000 units for transmitter-empty, then 57,600 baud from the 12 MHz clock with divisor 13, eight data bits, no parity, one stop bit. Then `0x0003`, `0x000e`, `0x0001`: the PROM keeps `0x0001`'s integer to sixteen bits and raises an internal link-record flag when bits 1:0 are both set or bit 9 is set. Transmit uses up to 50 attempts 500 units apart when the UART accepts fewer bytes than the frame. The reply must come back on the request's subchannel. The subchannel is 16 plus the sending processor's number read from the Bedrock processor-interface CPU-number register. The identity query is also issued from later boot steps, always `0x0003` then `0x000e`.
+Link initialisation: wait up to 1,000,000 units for transmitter-empty (a second reading of the same routine puts that wait at 100 ms for line-status bit 6; the unit of the count is not stated, so the two may agree), then 57,600 baud when the console device is the L1 protocol UART, 9,600 otherwise, from the 12 MHz clock with divisor 13 at 57,600, eight data bits, no parity, one stop bit. Then `0x0003`, `0x000e`, `0x0001`: the PROM keeps `0x0001`'s integer to sixteen bits and raises an internal link-record flag when bits 1:0 are both set or bit 9 is set. Transmit uses up to 50 attempts 500 units apart when the UART accepts fewer bytes than the frame. The reply must come back on the request's subchannel. The subchannel is 16 plus the sending processor's number read from the Bedrock processor-interface CPU-number register. The identity query is also issued from later boot steps, always `0x0003` then `0x000e`.
 
 Grade: software expectation. Source: stock PROM 6.210.
 
@@ -45,6 +45,8 @@ Grade: software expectation. Source: IP35 PROM 6.210 disassembly; one run proved
 Grade: software expectation (code read), observed (transcript text); entries marked inferred in the source: 2, 13 (second `0x0003`), 14 (`0x0004`), 24, 25, 26, 28 request placement. Source: IP35 PROM 6.210 payload; IRIXnet 2737 transcript (L1 1.18.5, switches `0x10d`).
 
 ### IP35 PROM unknowns
+
+Crossbar arbitration and `0x000c` (software expectation, PROM 6.210 reading): the reply is four pairs, `&` is read as `N` and `6` as `C`, and only the class of the first two module ids decides whether crossbar port `0xa` or `0xb` becomes master; a failed request prints a line ending `failed. rv= %d` and abandons the arbitration step. A PCI-expansion board (board word `0xc`) prints its own master line and then continues to the request. IRIX never sends `0x000c`. The sender conditions are in the [request catalogue](../firmware/l1/origin300-request-catalogue.md).
 
 Open: whether the early `0x1009` (1,1),(2,2) pair is sent on an Origin 300; the meaning of `0x1009`, `0x100a`, `0x100c`, `0x000c`, `0x000a` values (settled by a capture with `l1dbg promreq on`); which `0x0006` reads memory configuration issues; which input subchannel a real L1 uses for keystrokes toward the PROM (the combination of console-output retargeting and the PROM's output on subchannel 0 puts keystrokes on subchannel 0, inferred); the raw/protocol banner; display texts beyond the four resolved ones.
 

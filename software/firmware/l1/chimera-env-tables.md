@@ -57,6 +57,8 @@ A zone record is 44 bytes: a flag byte, the sensor count and list, the fan list,
 | `9`, IP53 (`0xffe625e4`) | `Node` (5 6), `PCI` (0 1 2 3), `ODY` (4), `HD` (5) | 62, 45, 50, 40 | 118, 146, 162, 98 |
 | `9`, IP59 (`0xffe62768`) | `NODE`, `BOOST`, `HD`, `PCI`, `ODY` (`BOOST` and `HD` have no sensor and print `N/A`) | 53, none, none, 45, 50 | 118, 7, 98, 146, 162 |
 
+The current-drive percentage (`Curr`) reads the drive byte of the zone's first fan and prints `100 x value / full`, or `100 x (full - value) / full` when the zone's inversion flag is set; the minimum uses the same rule on the zone's minimum byte. `full` comes from the zone record: 255 in every zone except the 5-bit `BOOST` zones, where it is 31 on letter `0` and 14 on letter `9` (so the IP59 minimum byte 7 prints 50 percent). Fan indexes on letter `9`: IP53 `Node` fan 0, `PCI` fans 3 and 4, `ODY` fan 6, `HD` fan 5; IP59 `NODE` fan 0, `BOOST` fans 8, 9 and 10 (the `N0` fans), `HD` fan 5, `PCI` and `ODY` as on IP53. Established from the 1.44.0 tables; the meaning of the bytes is inferred.
+
 Only these letters register a zone table (`7`, `E` and `V` register none). The zone printer and the zone state column with `fan auto off` were not re-read here (unknown).
 
 ## Drive bytes at idle
@@ -70,6 +72,7 @@ The per-sensor limit loop `0xffe2d7b8` to `0xffe2d928` gives a monitor kind 4 or
 - **Type `7`:** the profile builder stores 31, 48, 55, 60 and 28 at `0xffe5f8f2` to `0xffe5f91a`, so `BEDROCK` on a `7` runs 31, 48, 55 with maximum 60 and okay 28. The letter's set-up routine then replaces the advisory with 34 (the store is at `0xffe5e7e6`, its `moveq` at `0xffe5e7e4`) when the byte at `0x300023c8` (read through `0xffe64584(0)`) is zero; what that byte records is unknown, so the 31 holds only where it is non-zero.
 - **Types `8` and `Q`:** 70, 71, 72, 75, 70 (the per-brick set-up in [env-fan-power-margin.md](env-fan-power-margin.md)).
 - **Type `9`:** the builder at `0xffe61c10` to `0xffe61c28` stores 70, 72, 74, 76 and 68.
+- **Fahrenheit is truncated, not rounded (observed):** a capture printed `41C/105F` for 105.8 F.
 - **High altitude (E):** setting 12 lowers advisory, critical, fault, maximum and okay by 3, 4, 5, 5 and 2 (`0xffe2d8bc` to `0xffe2d8e0`), so `BEDROCK` on `7` runs 28, 44, 50 (maximum 55, okay 26) and on `Q` 67, 67, 67 (maximum 70, okay 68). A sensor whose kind is 3, or 4 or 5 on any other letter, is not adjusted.
 - **`env test`:** a hidden console command `env test` with five numbers sets the five limits in that order (advisory, critical, fault, maximum, okay) and replies `temperature limits set.` (E: the entry is 68 bytes at `0xffe22cec`. Words 0 and 1 are `env` and `test`, words 2 to 6 are five number tokens, word 10 at `0xffe22d14` is the handler `0xffe1ad00`, word 11 is selector 9, word 15 at `0xffe22d28` is the help text and word 16 is 1 (hidden). The handler's switch table at `0xffe1ad28` sends selector 9 to `0xffe1ae30`, which calls `0xffe315f8`; that stores the five values at `0x30001058` to `0x30001068` and sets the override flag at `0x30001050`). The reply text is at `0xffe29df9`.
 

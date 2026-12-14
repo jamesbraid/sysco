@@ -36,7 +36,7 @@ The questions behind this note were what a C-brick L1 does with a request addres
 
 ## 1. A task-3 request addressed to an L2 (`0x1ffff003`) with no L2 attached
 
-Answer: an error reply, router code minus 1 with detail 8, sent back to the request's source. Nothing is forwarded, nothing is run locally, no request falls back to this L1's own task 3, and the request is not dropped silently. E for package 0 and for the compared ranges of packages 1 and 2. One exception on a C-brick, which has a USB function that opens without a host: for a short stretch of each one-second cycle of the USB task the route word is -1, a request in that stretch goes to the USB write queue, and it gets a detail 9 error (or, once five USB writes have failed, no reply); see "When the word is not 0" below.
+Answer: an error reply, router code minus 1 with detail 8, sent back to the request's source. Nothing is forwarded, nothing is run locally, no request falls back to this L1's own task 3, and the request is not dropped silently. E for package 0 and for the compared ranges of packages 1 and 2. One exception on a C-brick, which has a USB function that opens without a host: for a short stretch of each one-second cycle of the USB task the route word is -1, a request in that stretch goes to the USB write queue, and it gets a detail 9 error (code -1609; or, once five USB writes have failed, no reply; a full write queue answers detail 10); the log line for a request that finds no receiver is `B2B: no receiver (REQ)`; see "When the word is not 0" below.
 
 The path, step by step:
 
