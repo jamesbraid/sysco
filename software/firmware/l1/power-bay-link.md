@@ -14,6 +14,7 @@ Reads the Origin 300 L1 1.44.0 body (`Fuel/PE/O300 1MB` package, listing in [dis
 - Bytes `0x00-0x1f` are a header, not code: bytes 0-1 `17 00` (the file length is `0x1700`, so a 16-bit length field), bytes 2-3 `d5 da` (E: equals the 16-bit sum of bytes `0x04` to the end, big-endian), then an ASCII author banner and, in the last three bytes, `56 00 12` (`V`, then the version bytes `00 12` in file order; the `0xc0` reply sends the same version as `12 00`). The version matches the `00.18` in the RPM label (I).
 - **Load address `0x4000` (I).** 306 of 306 absolute call and jump targets that land in `0x4000-0x56ff` hit a non-`0xff` byte with that base, and the `0xc0` reply (below) reports the same version and a chunk size that fits whole-file flashing. Under this base the file is the flash content from controller code address `0x4000`; code below it (a boot loader holding the serial driver, a transmit entry at `0x1500` that the frame trailer jumps to) is **not in the image** (E that the app ends its frames with `LJMP 0x1500`).
 - `0x4700` holds `LJMP 0x55a3` and `LJMP 0x557f` (E); they look like a relocated reset and INT0 pair. The app dispatcher is at `0x4706`; handlers and tables follow to `0x5690`. Timer-0-shaped routines at `0x4300` and `0x4500` have no caller in the image (I: called by the loader).
+- **Second reading of the load address (I, 2026-11-02).** A linear decode of `0x4000-0x56ff` puts all 306 absolute call and jump targets on an instruction boundary at base `0x4000`, against 91, 238 and 272 of 306 at bases `0x3ff0`, `0x4010` and `0x4100`. The earlier test (a target landing on a non-`0xff` byte) is weaker, since it also passes at `0x3ff0`. The grade stays inferred. The image is identical in every IRIX 6.5.14 to 6.5.30 set and in the patch sets.
 - Build time reported by command `0xc0`: epoch `0x39d4a060` = 2000-09-29 14:00:00 UTC (E for the bytes, I that the field is a Unix time).
 
 ## Transport (E, both ends read)
@@ -91,6 +92,14 @@ An earlier version of this note put the first data byte at offset 8 and called t
 The `P1`/`P3.5` pairs write a command byte to a latch outside the MCU: `P1` carries the byte and `P3.5` pulses low then high (E for the pattern, 45 uses). What the latch is (U); the previous reading of the vector files points at CPLDs on the bay boards but names no register.
 
 ## Exchanges, records, sensors and errors
+
+### Worked link-level frames
+
+Two frames computed from the checksum rule (L1 address `0x0102`, tag 5, before byte stuffing, without the loader's
+start byte). The reply to link command `0xc0` is `02 01 00 44 00 84 c0 00 12 00 60 a0 d4 39 80 c5 fb`: the 15 body
+bytes sum to `0x042a`, and `0xffff - (0x042a + 15 + 1) = 0xfbc5`, sent low byte first. On the wire the `a0` in its data
+becomes `aa b0`, the checksum stays as computed over the unstuffed bytes, and `a5` ends the frame. The reply to link
+command `0x02` is `02 01 00 44 00 85 02 00 00 44 e2 fe` (body sum `0x0112` over 10 bytes). I for the reply byte layout.
 
 ### Worked tunnelled frames
 
@@ -373,6 +382,7 @@ The power-bay start routine itself begins by comparing the letter with `2` (`ffe
 | `N`, `&` | N-brick, power-board name | started | open | allowed (`&` folds to `N`) |
 | `R` | router | started | open | allowed |
 | `%` `#` `=` | PE, PX, IX | started | open | allowed |
+| `3` `5` `!` | no product name recorded | started | open | allowed (the three are in the command's supported-brick string; `3` and `5` are also in arm B) |
 | `6` | Twister | started | open | allowed |
 | `V` | CG Voyager (CG-brick; not shown to be the Onyx 3000 V-brick) | not started | closed | refused |
 | `G` | G-brick | not started (started in packages 3 and 5) | console, not the bay link | refused |
