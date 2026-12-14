@@ -113,6 +113,11 @@ Chapter 8 routes the M-Bus request to the SIM (manual pp. 8-5, 8-7, 8-10 to 8-12
 - Inferred from that level-sensitive condition: a request that continues after acknowledge may
   become pending again. The timing of that re-pend needs a test rather than an assumption.
 
+Worked values from the same manual pages (inferred): after reset, writing `0x0c` to ICR11 reads back `0x8c`
+because the autovector bit is forced to one (level 3, priority 0). With that level, IMR bit 11 clear and
+`MIF && MIEN`, the M-Bus request wins over a separately programmed lower-level input, and a core acknowledge
+returns autovector 27 (24 plus level 3). IPR bit 11 resets to zero and IMR bit 11 to one.
+
 This is the generic routing. The level, priority and vector a given board programs are firmware
 facts; the L1's programmed value is in [l1-board-contract.md](../l1_board/README.md).
 
@@ -138,6 +143,32 @@ The rate in hertz follows from the controller clock, which the manual does not g
 board, so the rate is unknown. For `0x13` (divider 480) the L1 firmware's clock inference is in
 [l1-board-contract.md](../l1_board/README.md).
 
+## Expected observations
+
+Results that follow from manual rev. 1 chapter 13 and chapter 8, and errata rev. 3 p. 18 (inferred; migrated from the
+earlier register-contract list). The ACK, NACK, arbitration and receive cases need a scripted peer on the bus,
+because a response invented by an emulator would prove nothing.
+
+- After reset MADR, MFDR, MBCR and MBDR read `0x00`, MBSR reads `0x81`, and no interrupt is requested.
+- Writing `0x58` to MADR, `0x13` to MFDR and `0x80` to MBCR reads back MADR bits 7 to 1 as `0x58`, MFDR bits 5 to
+  0 as `0x13` and `MEN` set, with no START until `MSTA` rises.
+- From idle, MBCR `0xf0` (`MEN`, `MIEN`, `MSTA`, `MTX`) then address byte `0x58` to MBDR gives a START, `MSTA=1`,
+  `MBB=1`, most-significant-bit-first transmit, and `MCF=0` during the transfer.
+- A peer ACK at the ninth clock gives `MCF=1`, `MIF=1`, `RXAK=0` and, with `MIEN=1`, an interrupt request. A peer
+  NACK gives `RXAK=1` and `MIF=1`, distinct from `MAL`.
+- Writing MBSR with bit 1 zero and bit 4 one after completion clears `MIF`, keeps `MAL` clear, and drops the
+  request if nothing else is pending.
+- `RSTA` written while `MSTA` stays set gives a repeated START with no STOP and reads back zero. Clearing `MSTA`
+  gives a STOP, slave mode, and `MBB=0` when the STOP is detected.
+- Arbitration loss gives `MAL=1`, `MIF=1`, `MSTA=0` and no STOP of its own.
+- A slave that matches its own address sets `MAAS` and `MIF`; an MBCR write clears `MAAS`; a STOP alone raises no
+  interrupt; an address-zero general call gets no own-address response (errata).
+
+An independent reviewer visually checked `RSTA` at bit 2 in the manual's MBCR diagram (printed page 13-8) and its
+read-low behaviour (page 13-9). The public QEMU `hw/m68k/mcf5206.c` at
+`279e392cd0602bce8c86df3398a0067aecc911a0` has no M-Bus case at these MBAR offsets (implementation context only,
+not evidence).
+
 ## No DMA request
 
 Chapter 13's programmer model and block diagram have no M-Bus DMA register or request. Software
@@ -155,3 +186,7 @@ The generic contract does not give:
   writes `0x99` to ICR11 (level 6, priority 1); see [l1-board-contract.md](../l1_board/README.md).
   Whether that is what the board sees is not captured anywhere.
 
+A board inventory of component markings and wiring, or a time-bound SCL and SDA capture from a matching Origin 300
+board and controller revision, would settle the bus rate, fitted targets, pull-ups, branches and peer clock
+stretching. An independent controller-clock specification or measurement would turn the divider into a rate. A
+setup record from a matching board would settle the programmed level, priority and resulting vector.
