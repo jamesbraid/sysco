@@ -89,7 +89,7 @@ or the deadline passes; returns 1 on a change, 0 on timeout):
   found in the payload and none is claimed.
 
 The probe's address is built from the Hub's explicit-node window, with the NASID the executing processor
-currently reports (established, 6.5.30 PROM disassembly). Before node numbering every Hub reports NASID zero, so
+currently reports (software expectation, 6.5.30 PROM disassembly). Before node numbering every Hub reports NASID zero, so
 a processor in a second module computes the same numeric address as one in the first. Which Hub the fabric
 serves for a duplicate initial NASID is not known; would be settled by a capture of the real fabric during
 start-up. Once a Hub reports its real NASID the address changes, so a retained NASID-zero address would name the
@@ -178,7 +178,7 @@ not code 0 specifically. It is not tied to one slot.
 source and IRIX 6.5.7 host driver.)** Only two kinds of data can be pending for a processor code, and both are
 read with `get`. Every other request (`ver`, `tas`, `pwr`, `nic`, `acp` and the rest) has no pending state: the
 reply is read in the same combined transfer that sent the request, so a request is either answered in that exchange or
-has failed (checksum, timeout or error code in the [host request set](../../formats/elsc_host/README.md#reply-packet)).
+has failed (checksum, timeout or error code in the [host request set](../../formats/elsc_host/README.md#reply-grammar)).
 For code 2 (slot 2, processor A) the two kinds are:
 
 - *Interrupt text.* Pending while the controller's interrupt flag is set (it lasts one second after a warning or

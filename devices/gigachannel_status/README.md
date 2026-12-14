@@ -207,7 +207,7 @@ would be settled by the cabinet controller's firmware or the Bridge and Crossbow
 | revision differences | [Revision differences](#revision-differences) |
 | software expectations | [Bits as the software reads them](#bits-as-the-software-reads-them) |
 | pixel formats and arithmetic | Not applicable: the word carries no pixel data |
-| algorithms | Not applicable: no computation; software tests bits |
+| algorithms | [Start-up and per-bit rules](#start-up-and-per-bit-rules) |
 | errata and driver workarounds | Unknown: no cabinet erratum or service bulletin is held (the kernel's once-only handling of bits 4 and 5 is a software quirk, in [Bits as the software reads them](#bits-as-the-software-reads-them)); would be settled by SGI service documentation for the GIGAchannel cabinet |
 | board wiring | [Board wiring](#board-wiring) |
 
