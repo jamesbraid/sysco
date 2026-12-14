@@ -4,7 +4,19 @@ Companion to [capacity-limits.md](capacity-limits.md), which holds the 10-record
 
 Images: L2 1.44.0 (`l2.bin` of IRIX 6.5.30, sha256 `6bcfda07a24cb4d56850922dab17a98223abcd14221d307e3a8c3778434e8761`; carved and listed as in [image-layout.md](image-layout.md); executables load at `0x10000000`, libraries at 0). L1 limits marked "from the notes" were not read again here; they are taken from [../l1/usb-bulk.md](../l1/usb-bulk.md), [../l1/chunked-request-frames.md](../l1/chunked-request-frames.md) and [../l1/rs422-router.md](../l1/rs422-router.md) with those notes' own grades. The boot firmware is the IP35 PROM image of IRIX 6.5.30 (SGI Version 6.210, built 26 August 2004); only strings and the message set were read in it. Grades as in [../../AGENTS.md](../../../AGENTS.md).
 
-The largest published configuration is the Origin 3800 at 512 processors: 128 four-processor C-bricks, at most 8 C-bricks per compute rack, at most 16 compute racks, at most 8 I/O bricks per I/O rack and no cap on I/O racks in the manual, one L2 per compute rack (publication 108-0266-001, appendix D and sections 3.18.2 to 3.18.4). Each compute rack has 1 to 3 R-bricks: appendix D gives three as the maximum, section 7.2.2 shows one or two, and the 512-processor drawing has 44 R-bricks in total, not the 48 that three per rack would give. Every "512p" verdict below is judged against that.
+The largest published configuration is the Origin 3800 at 512 processors: 128 four-processor C-bricks, at most 8 C-bricks per compute rack, at most 16 compute racks, at most 8 I/O bricks per I/O rack and no cap on I/O racks in the manual, one L2 per compute rack (publication 108-0266-001, appendix D and sections 3.18.2 to 3.18.4). Each compute rack has 1 to 3 R-bricks: section 7.2.2 (printed p. 100 of 108-0266-001) lists "one or two R-bricks; the first R-brick is located at U19 and the second R-brick is located at U27"; Appendix D (printed p. 153) lists "a maximum of three R-bricks per rack". The manual therefore disagrees with itself and the larger figure is used as the bound. The Appendix D list also says L2 mandatory in all compute racks, an optional L3, and "one Ethernet hub up to 128 processors, two above 128 and up to 256, three above 256" (section 3.18.4, printed p. 52). The 512-processor drawing has 44 R-bricks in total, not the 48 that three per rack would give. Every "512p" verdict below is judged against that.
+
+## What a 512-processor system asks of one L2
+
+| Quantity | Largest published value | Basis |
+|---|---|---|
+| L1s directly under one compute-rack L2 | at most 11 (8 C-bricks and 3 R-bricks), or 10 by the placement guidance; each L1 is one port of the L2's node | publication 108-0266-001, Appendix D and section 7.2.2 |
+| L2 USB host ports | 4 on the L2's own host controller (one USB host controller with four ports); more only through USB hubs, such as the hub on a rack's utility shelf. The L2 software registers up to 40 ports per node ([capacity-limits.md](capacity-limits.md)) | 108-0266-001 section 3.18.2 (printed p. 48) |
+| L2s on the control network | 16 compute racks, one L2 each. The manual does not describe an L2 in an I/O rack, so no count above 16 is used | 108-0266-001 Appendix D and section 3.18.4 |
+| Rack numbering | compute racks numbered within 001 to 018 (the 512-processor drawing uses 001 to 008 and 011 to 018, sixteen racks); I/O racks written 1QN: hundreds digit 1, quadrant, rack | the cabling guide, section 1.3 and figure 1-2 |
+| Partition identifier | the manual's partitioning chapter calls a partition ID "a 16-bit quantity" and says its definitions "are not final"; the L2's partition byte and database stop at 8 and 6 bits (rows 6 and the capacity note) | 108-0266-001 section 6.2 (printed p. 86) |
+
+None of these reaches a limit in [capacity-limits.md](capacity-limits.md) or below. The claim that the L2's partition library prints 32 compute and 32 I/O rack values was not re-read and is not relied on; the 6-bit rack field itself is in the capacity note.
 
 ## L2 limits
 
