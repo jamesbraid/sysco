@@ -101,3 +101,25 @@ Supply enables in `POWER CONTROL`: `0x01` (type 8, 48 V) and `0x04` (type `0x0f`
 - [../l2/userspace.md](../l2/userspace.md) and [../coverage.md](../../../COVERAGE.md) place the R-brick personality in package 3 or 5. Packages 3 and 5 do not list `R`; it is in packages 0 and 2.
 - Not read: which XBridge input each of the three `XBRIDGE CONTROL` reset bits reaches (the image gives only the group and its release order); the module-record handshake that fills the records `*` uses; the meaning in time of a tick; which of an I-brick's two slots faces which C slot; the pin-level meaning of the reset bits; the I-brick and R-brick in L1 versions other than 1.44.0.
 - Published manuals were not used as corroboration in this pass (the Library PDF text extractor was not available).
+
+## Further readings of the I-brick controller
+
+### The first `power up` enable waits 50 ticks after the pre-check
+
+When every supply is still off, `power up` first runs the sanity check and then waits 50 ticks before it clears the first enable bit; after that each enable bit is cleared in table order with 25 ticks after each.
+
+Grade: software expectation (an earlier reading of the firmware, not re-read for this page). The length of a tick is unknown. Source: the 25-tick delays are already described above; the 50-tick wait was not.
+
+### Which route reaches the I-brick: `iib` has no peer link
+
+The C-brick has router slots 1 and 9 only; `cti`/`iia` is slot 9 and `ctc`/`nia` slot 1. So the second I/O command, `iib`, has no link on a C-brick, and an I-brick attached through its second host port cannot be commanded from the C-brick over the peer link. Which C slot meets which I slot (9 or 10) is cabling, and the neighbour handshake that records the neighbour is not read.
+
+Grade: inferred. Source: an earlier reading of the same firmware; the slot tables are above.
+
+### Front On/Off switch rule
+
+On the I-brick, a change of the display-control expander's input bit 0 (wire address `0x40`, 7-bit `0x20`) runs the change hook, which calls the power-up routine when no supply is on and the power-down routine when some supply is on, unless persistent setting `0x77` (119) disables the button. That bit 0 is the front On/Off switch is inferred. The owner's guide agrees: pressing the front On/Off switch turns on the I-brick's internal components (007-4240-002, printed pp. 127 and 132).
+
+Grade: established for the code path as an earlier note reads it; inferred for "bit 0 is the switch"; the guide sentence is established. Source: the l1_board page says only "power button (inferred) ... may be refused by setting 119"; the on/off choice is new here.
+
+The I-brick as a system is in [ibrick-io-topology.md](../../../platforms/bricks/ibrick-io-topology.md).
