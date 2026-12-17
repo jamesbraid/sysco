@@ -1,6 +1,6 @@
 # mcf5206e
 
-On-chip registers of the ColdFire MCF5206e that the L1 firmware uses. Offsets are from the module base register and are given as constants; the registers are not modelled as a register block. Only registers the L1 firmware touches are listed. Widths marked inferred follow the chip manual's layout because the firmware access size was not separately read. The reset values are not stated by any image, so they are unknown. Established means the firmware writes or tests the register as stated; inferred means the layout is the public manual's and was not re-read in an image.
+On-chip registers of the ColdFire MCF5206e that the L1 firmware uses. Offsets are from the module base register and are given as constants; the registers are not modelled as a register block. Only registers the L1 firmware touches are listed. Widths marked inferred follow the chip manual's layout because the firmware access size was not separately read. No image states a reset value; the reset values below are the manual's and are inferred. Established means the firmware writes or tests the register as stated; inferred means the layout is the public manual's and was not re-read in an image.
 
 Source: IRIX 6.5.30 l1.bin (L1 1.44.0) start-up code; MCF5206e manual layouts where graded inferred.
 
@@ -11,8 +11,8 @@ the chip's M-Bus (I2C) module, the on-chip UARTs, timers and parallel port, the 
 
 Grades on this page follow the rule in the generic [M-Bus page](mbus.md): a fact read only from the MCF5206e
 User's Manual (MCF5206EUM rev. 1, 1998) or its errata (MCF5206EUMAD rev. 3, 2001) is inferred, because no shipped
-image states it; a value the L1 image writes is a software expectation (the image writes it), as the constants in [registers.md](registers.md)
-say. Page numbers below are the manual's printed ones. The M-Bus module has its own page; this page covers the
+image states it; a value the L1 image writes is established as what the image does (the constants in [registers.md](registers.md) are graded
+established), and a software expectation as to what the hardware must do with it. Page numbers below are the manual's printed ones. The M-Bus module has its own page; this page covers the
 rest of the chip as far as the L1 image touches it.
 
 ## Reset values
@@ -39,7 +39,7 @@ reset value but a cleared valid bit; every other register below is reached throu
 | CSAR0, CSMR0 | `0x0000`, `0x00000000` |
 | CSCR0 `+0x6e` | `0x3c1f` with bit 8 (AA) from the IRQ7 pin and bits 7 and 6 (PS1, PS0) from the IRQ4 and IRQ1 pins, sampled on the last clock edge of reset (manual section 9.4.2.3): wait states 15, burst and external-master acknowledge off, address set-up and both address holds on, reads and writes allowed. IRQ7 high means automatic acknowledge, low means none. IRQ4 and IRQ1 low-low, low-high, high-low and high-high give a 32-bit, 8-bit, 16-bit and 16-bit port |
 | CSAR1 to CSAR7, CSMR1 to CSMR7, CSCR1 to CSCR7 | uninitialised, except the CSCR burst, address-set-up, hold and read/write-only bits are zero |
-| PPDDR `+0x1c5`, PPDAT `+0x1c9` | `0x00` |
+| PPDDR `+0x1c5`, PPDAT `+0x1c9` (`PADDR`, `PADAT` in [registers.toml](registers.toml)) | `0x00` |
 | DCRR, DCTR (DRAM) | `0x0000` after a master reset, uninitialised after a normal reset; DCCR0 and DCCR1 `0x00` |
 | TMR (timer mode, both timers) | `0x0000`, cleared by reset |
 | UART mode registers | UMR1 `0x00`; the mode pointer returns to UMR1 on reset |
@@ -180,8 +180,10 @@ The L1 image never accesses these registers, and no source of a DMA request exis
 - Order dependences in the image: interrupt control registers before IMR; MBAR before any other on-chip access; a
   chip select's mask and address before its control register is relied on (see the loader's use of CS0). The
   M-Bus has its own ordering rules in [mbus.md](mbus.md#enable-start-and-stop).
-- Unknown: the fitted oscillator (the image never reads a clock; the divisor, tick and baud values agree on 48 MHz);
-  would be settled by the board's oscillator marking or a measured tick.
+- The fitted oscillator: the image never reads a clock, and its divisor, tick and baud values agree on 48 MHz. A 48.0000 MHz
+  oscillator is marked beside the processor on a photographed C-brick L1 board ([L1 board behaviour](../l1_board/behaviour.md#fitted-parts-on-a-photographed-c-brick);
+  established as a marking, inferred as the processor clock). Unknown: the clock of the Origin 300 L1 board; would be settled by
+  a photograph of its oscillator or a measured tick.
 
 ## Revision differences
 
@@ -224,8 +226,8 @@ What the L1 image shows of the board, all software expectation as register value
 [mcf5206e-peripherals.md](../../software/firmware/l1/mcf5206e-peripherals.md)):
 
 - Chip selects: CS0 the boot flash at `0xffe00000` (16-bit, 1 or 2 MB), CS1 `0x20000000` (8-bit), CS2 the RAM at
-  `0x30000000` (16-bit, 128 or 512 KB), CS3 and CS5 USB controllers, CS4 and CS5 four-channel UARTs, CS6 and CS7
-  given to the write enables. The SRAM is at `0x30100000` and the peripheral block at `0x10000000`.
+  `0x30000000` (16-bit, 128 or 512 KB), CS3 a USB controller, CS4 a four-channel UART, CS5 a second USB controller or, for brick letter `6`, a second
+  four-channel UART; CS6 and CS7 are cleared and PAR gives their pins to the write enables. The SRAM is at `0x30100000` and the peripheral block at `0x10000000`.
 - External interrupt levels: the quad UART at level 4 (second one level 3), USB slots at levels 2 and 3. Which
   physical pin each device uses is inferred from the software level.
 - Parallel port: the scan-chain interface, with TDI on bit 7, TCK 6, TMS 5, TRST 4, PSI 3 and TDO on bit 0
@@ -233,8 +235,8 @@ What the L1 image shows of the board, all software expectation as register value
 - The shared RTS2 and reset-out pin is pulsed once by the timer routine; what the board connects to it is not in
   any image.
 - The M-Bus bus, its devices and pull-ups: [l1/mbus.md](../../software/firmware/l1/mbus.md) and
-  [IP45 fitment](../../software/firmware/l1/ip45-mbus-public-fitment.md). Unknown: the clock oscillator and the
-  reset circuit; would be settled by a board photograph or schematic of an L1 board.
+  [IP45 fitment](../../software/firmware/l1/ip45-mbus-public-fitment.md). Unknown: the reset circuit, and the oscillator of the Origin 300 L1 board (a C-brick board's is marked 48 MHz, above); would be
+  settled by a board photograph or schematic.
 
 ## Behaviour checklist
 

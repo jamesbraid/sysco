@@ -1,7 +1,7 @@
 // @generated from devices/mcf5206e/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 321cbadc9140be0bf917d201b71d223ced86f8e5cb1ca1972b4c6558235f96f7
+// input sha256 1b74e3e3fc55ae415a6029aaeeaf5a95adb6d478e4241869aa4ae3d72a02dbfd
 // on-chip registers of the ColdFire MCF5206e as the L1 firmware uses them
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -177,7 +177,7 @@ pub mod mbdr {
 }
 /// M-Bus module. The offsets are the manual's, as the firmware adds them to the module base. Reset value 0x81 (MCF and RXAK set). Software writes clear o (established)
 pub mod mbsr {
-    pub const WIDTH: u32 = 32;
+    pub const WIDTH: u32 = 8;
     pub mod mcf { // bits 7:7, inferred
         pub const SHIFT: u32 = 7;
         pub const MASK: u32 = 0x1;
@@ -301,7 +301,7 @@ pub mod mfdr {
 }
 /// Parallel port: direction and data, used as the scan-chain interface. (established)
 pub mod padat {
-    pub const WIDTH: u32 = 32;
+    pub const WIDTH: u32 = 8;
     pub mod tdi { // bits 7:7, established
         pub const SHIFT: u32 = 7;
         pub const MASK: u32 = 0x1;
@@ -365,7 +365,7 @@ pub mod padat {
 }
 /// Pin assignment: bit 7 is pulsed by the timer set-up, bits 5:4 are cleared by the scan set-up. (established)
 pub mod par {
-    pub const WIDTH: u32 = 32;
+    pub const WIDTH: u32 = 16;
     pub mod timer_pulse { // bits 7:7, established
         pub const SHIFT: u32 = 7;
         pub const MASK: u32 = 0x1;
@@ -389,7 +389,7 @@ pub mod par {
 }
 /// Reset status: one bit is tested at start-up to record the reset cause. (established)
 pub mod rsr {
-    pub const WIDTH: u32 = 32;
+    pub const WIDTH: u32 = 8;
     pub mod cause5 { // bits 5:5, established
         pub const SHIFT: u32 = 5;
         pub const MASK: u32 = 0x1;
@@ -403,7 +403,7 @@ pub mod rsr {
 }
 /// Software watchdog control: write-once, armed once by the firmware. (established)
 pub mod sypcr {
-    pub const WIDTH: u32 = 32;
+    pub const WIDTH: u32 = 8;
     pub mod swe { // bits 7:7, established
         pub const SHIFT: u32 = 7;
         pub const MASK: u32 = 0x1;

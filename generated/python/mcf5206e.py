@@ -1,12 +1,12 @@
 """generated from devices/mcf5206e/registers.toml by defs-gen - do not edit, change the source
 SPDX-License-Identifier: BSD-3-Clause
 defs-gen 5
-input sha256 321cbadc9140be0bf917d201b71d223ced86f8e5cb1ca1972b4c6558235f96f7
+input sha256 1b74e3e3fc55ae415a6029aaeeaf5a95adb6d478e4241869aa4ae3d72a02dbfd
 on-chip registers of the ColdFire MCF5206e as the L1 firmware uses them"""
 
 UNIT = 'mcf5206e'
 REGISTERS = {}
-WORDS = {'CSMR0': {'width': 32, 'grade': 'established'}, 'CSMR2': {'width': 32, 'grade': 'established'}, 'MADR': {'width': 8, 'grade': 'inferred'}, 'MBCR': {'width': 8, 'grade': 'inferred'}, 'MBDR': {'width': 8, 'grade': 'inferred'}, 'MBSR': {'width': 32, 'grade': 'established'}, 'MFDR': {'width': 8, 'grade': 'inferred'}, 'PADAT': {'width': 32, 'grade': 'established'}, 'PAR': {'width': 32, 'grade': 'established'}, 'RSR': {'width': 32, 'grade': 'established'}, 'SYPCR': {'width': 32, 'grade': 'established'}}
+WORDS = {'CSMR0': {'width': 32, 'grade': 'established'}, 'CSMR2': {'width': 32, 'grade': 'established'}, 'MADR': {'width': 8, 'grade': 'inferred'}, 'MBCR': {'width': 8, 'grade': 'inferred'}, 'MBDR': {'width': 8, 'grade': 'inferred'}, 'MBSR': {'width': 8, 'grade': 'established'}, 'MFDR': {'width': 8, 'grade': 'inferred'}, 'PADAT': {'width': 8, 'grade': 'established'}, 'PAR': {'width': 16, 'grade': 'established'}, 'RSR': {'width': 8, 'grade': 'established'}, 'SYPCR': {'width': 8, 'grade': 'established'}}
 FIELDS = {'CSMR0': {'bam': (31, 16)}, 'CSMR2': {'bam': (31, 16)}, 'MADR': {'adr': (7, 1)}, 'MBCR': {'men': (7, 7), 'mien': (6, 6), 'msta': (5, 5), 'mtx': (4, 4), 'txak': (3, 3), 'rsta': (2, 2)}, 'MBDR': {'data': (7, 0)}, 'MBSR': {'mcf': (7, 7), 'maas': (6, 6), 'bus_busy': (5, 5), 'mal': (4, 4), 'srw': (2, 2), 'mif': (1, 1), 'rxak': (0, 0)}, 'MFDR': {'mbc': (5, 0)}, 'PADAT': {'tdi': (7, 7), 'tck': (6, 6), 'tms': (5, 5), 'trst': (4, 4), 'psi': (3, 3), 'tdo': (0, 0)}, 'PAR': {'timer_pulse': (7, 7), 'scan_sel': (5, 4)}, 'RSR': {'cause5': (5, 5)}, 'SYPCR': {'swe': (7, 7)}}
 ENUMS = {'CSMR0.bam': {15: 'size_1mb', 31: 'size_2mb'}, 'CSMR2.bam': {1: 'size_128kb', 7: 'size_512kb'}, 'MFDR.mbc': {0: 'divide_28', 7: 'divide_68', 19: 'divide_480', 32: 'divide_20', 63: 'divide_2048'}}
 FIELD_ENUM = {'CSMR0.bam': 'CSMR0.bam', 'CSMR2.bam': 'CSMR2.bam', 'MFDR.mbc': 'MFDR.mbc'}

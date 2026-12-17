@@ -2,7 +2,7 @@
  * change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 321cbadc9140be0bf917d201b71d223ced86f8e5cb1ca1972b4c6558235f96f7 */
+/* input sha256 1b74e3e3fc55ae415a6029aaeeaf5a95adb6d478e4241869aa4ae3d72a02dbfd */
 /* on-chip registers of the ColdFire MCF5206e as the L1 firmware uses them */
 #ifndef SIM_GEN_H
 #define SIM_GEN_H
@@ -101,8 +101,8 @@
  * by writing zero;
  * the other bits report hardware state.
  */
-/* word MBSR: 32 bits */
-#define SIM_MBSR_WIDTH                               32 /* established */
+/* word MBSR: 8 bits */
+#define SIM_MBSR_WIDTH                               8 /* established */
 #define SIM_MBSR_MCF_SHIFT                           7 /* inferred */
 #define SIM_MBSR_MCF_MASK                            0x1u
 #define SIM_MBSR_MCF_INPLACE (SIM_MBSR_MCF_MASK << SIM_MBSR_MCF_SHIFT)
@@ -150,8 +150,8 @@
 /*
  * Parallel port: direction and data, used as the scan-chain interface.
  */
-/* word PADAT: 32 bits */
-#define SIM_PADAT_WIDTH                              32 /* established */
+/* word PADAT: 8 bits */
+#define SIM_PADAT_WIDTH                              8 /* established */
 #define SIM_PADAT_TDI_SHIFT                          7 /* established */
 #define SIM_PADAT_TDI_MASK                           0x1u
 #define SIM_PADAT_TDI_INPLACE (SIM_PADAT_TDI_MASK << SIM_PADAT_TDI_SHIFT)
@@ -175,8 +175,8 @@
  * Pin assignment: bit 7 is pulsed by the timer set-up, bits 5:4 are cleared by
  * the scan set-up.
  */
-/* word PAR: 32 bits */
-#define SIM_PAR_WIDTH                                32 /* established */
+/* word PAR: 16 bits */
+#define SIM_PAR_WIDTH                                16 /* established */
 #define SIM_PAR_TIMER_PULSE_SHIFT                    7 /* established */
 #define SIM_PAR_TIMER_PULSE_MASK                     0x1u
 #define SIM_PAR_TIMER_PULSE_INPLACE (SIM_PAR_TIMER_PULSE_MASK << SIM_PAR_TIMER_PULSE_SHIFT)
@@ -187,8 +187,8 @@
 /*
  * Reset status: one bit is tested at start-up to record the reset cause.
  */
-/* word RSR: 32 bits */
-#define SIM_RSR_WIDTH                                32 /* established */
+/* word RSR: 8 bits */
+#define SIM_RSR_WIDTH                                8 /* established */
 #define SIM_RSR_CAUSE5_SHIFT                         5 /* established */
 #define SIM_RSR_CAUSE5_MASK                          0x1u
 #define SIM_RSR_CAUSE5_INPLACE (SIM_RSR_CAUSE5_MASK << SIM_RSR_CAUSE5_SHIFT)
@@ -196,8 +196,8 @@
 /*
  * Software watchdog control: write-once, armed once by the firmware.
  */
-/* word SYPCR: 32 bits */
-#define SIM_SYPCR_WIDTH                              32 /* established */
+/* word SYPCR: 8 bits */
+#define SIM_SYPCR_WIDTH                              8 /* established */
 #define SIM_SYPCR_SWE_SHIFT                          7 /* established */
 #define SIM_SYPCR_SWE_MASK                           0x1u
 #define SIM_SYPCR_SWE_INPLACE (SIM_SYPCR_SWE_MASK << SIM_SYPCR_SWE_SHIFT)

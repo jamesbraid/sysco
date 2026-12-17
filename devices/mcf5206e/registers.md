@@ -1,15 +1,15 @@
 <!-- generated from devices/mcf5206e/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 321cbadc9140be0bf917d201b71d223ced86f8e5cb1ca1972b4c6558235f96f7 -->
+<!-- input sha256 1b74e3e3fc55ae415a6029aaeeaf5a95adb6d478e4241869aa4ae3d72a02dbfd -->
 
 # on-chip registers of the ColdFire MCF5206e as the L1 firmware uses them
 
 On-chip registers of the ColdFire MCF5206e that the L1 firmware uses. Offsets are from the
 module base register and are given as constants; the registers are not modelled as a register
 block. Only registers the L1 firmware touches are listed. Widths marked inferred follow the chip
-manual's layout because the firmware access size was not separately read. The reset values are
-not stated by any image, so they are unknown. Established means the firmware writes or tests the
+manual's layout because the firmware access size was not separately read. No image states a reset
+value; the reset values are the manual's, inferred. Established means the firmware writes or tests the
 register as stated; inferred means the layout is the public manual's and was not re-read in an
 image.
 
@@ -26,12 +26,12 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 | `MADR` | 8 | inferred |  |
 | `MBCR` | 8 | inferred |  |
 | `MBDR` | 8 | inferred |  |
-| `MBSR` | 32 | established |  |
+| `MBSR` | 8 | established |  |
 | `MFDR` | 8 | inferred |  |
-| `PADAT` | 32 | established |  |
-| `PAR` | 32 | established |  |
-| `RSR` | 32 | established |  |
-| `SYPCR` | 32 | established |  |
+| `PADAT` | 8 | established |  |
+| `PAR` | 16 | established |  |
+| `RSR` | 8 | established |  |
+| `SYPCR` | 8 | established |  |
 
 ### Word `CSMR0`
 

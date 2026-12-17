@@ -2,13 +2,13 @@
 <!-- generated from devices/mcf5206e/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 321cbadc9140be0bf917d201b71d223ced86f8e5cb1ca1972b4c6558235f96f7 -->
+<!-- input sha256 1b74e3e3fc55ae415a6029aaeeaf5a95adb6d478e4241869aa4ae3d72a02dbfd -->
 <genxml unit="mcf5206e" prefix="SIM" title="on-chip registers of the ColdFire MCF5206e as the L1 firmware uses them">
   <doc>On-chip registers of the ColdFire MCF5206e that the L1 firmware uses. Offsets are from the
 module base register and are given as constants; the registers are not modelled as a register
 block. Only registers the L1 firmware touches are listed. Widths marked inferred follow the chip
-manual's layout because the firmware access size was not separately read. The reset values are
-not stated by any image, so they are unknown. Established means the firmware writes or tests the
+manual's layout because the firmware access size was not separately read. No image states a reset
+value; the reset values are the manual's, inferred. Established means the firmware writes or tests the
 register as stated; inferred means the layout is the public manual's and was not re-read in an
 image.
 </doc>
@@ -85,7 +85,7 @@ significant bit first. A read in receive mode returns the received byte and star
 next one.</doc>
     <field name="data" start="0" size="8" type="uint" grade="inferred"/>
   </struct>
-  <struct name="MBSR" size="4" grade="established">
+  <struct name="MBSR" size="1" grade="established">
     <doc>M-Bus module. The offsets are the manual's, as the firmware adds them to the module base.
 Reset value 0x81 (MCF and RXAK set). Software writes clear only MAL and MIF, by writing zero;
 the other bits report hardware state.</doc>
@@ -112,7 +112,7 @@ Bits 7 and 6 are reserved; their readback is unknown.</doc>
       <expect field="mbc" value="19"/>
     </test>
   </struct>
-  <struct name="PADAT" size="4" grade="established">
+  <struct name="PADAT" size="1" grade="established">
     <doc>Parallel port: direction and data, used as the scan-chain interface.</doc>
     <field name="tdi" start="7" size="1" type="uint" grade="established"/>
     <field name="tck" start="6" size="1" type="uint" grade="established"/>
@@ -121,16 +121,16 @@ Bits 7 and 6 are reserved; their readback is unknown.</doc>
     <field name="psi" start="3" size="1" type="uint" grade="established"/>
     <field name="tdo" start="0" size="1" type="uint" grade="established"/>
   </struct>
-  <struct name="PAR" size="4" grade="established">
+  <struct name="PAR" size="2" grade="established">
     <doc>Pin assignment: bit 7 is pulsed by the timer set-up, bits 5:4 are cleared by the scan set-up.</doc>
     <field name="timer_pulse" start="7" size="1" type="uint" grade="established"/>
     <field name="scan_sel" start="4" size="2" type="uint" grade="established"/>
   </struct>
-  <struct name="RSR" size="4" grade="established">
+  <struct name="RSR" size="1" grade="established">
     <doc>Reset status: one bit is tested at start-up to record the reset cause.</doc>
     <field name="cause5" start="5" size="1" type="uint" grade="established"/>
   </struct>
-  <struct name="SYPCR" size="4" grade="established">
+  <struct name="SYPCR" size="1" grade="established">
     <doc>Software watchdog control: write-once, armed once by the firmware.</doc>
     <field name="swe" start="7" size="1" type="uint" grade="established"/>
     <test value="0xfe" kind="vector">

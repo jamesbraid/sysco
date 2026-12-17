@@ -15,9 +15,10 @@ Sources:
 - MCF5206e User's Manual errata, MCF5206EUMAD rev. 3 (2001), printed pages 17 and 18, cited as
   "errata". [PDF](https://www.nxp.com/docs/en/reference-manual/MCF5206EUMAD.pdf)
 
-Grades here follow the rule in [AGENTS.md](../../AGENTS.md): nothing in this page has been
-confirmed in a shipped image, so manual-derived facts are inferred. Unknown means no source
-settles the point.
+Grades here follow the rule in [AGENTS.md](../../AGENTS.md): what the manual says is inferred,
+because no shipped image states it. What the L1 image writes to these registers (MFDR `0x13`, MBCR `0xf0`,
+`0xf4`, `0xe0`, `0xe8`, `0x80`) is established in [l1/mbus.md](../../software/firmware/l1/mbus.md) and not repeated here.
+Unknown means no source settles the point.
 
 ## Registers
 
@@ -30,7 +31,12 @@ Reset values, from the manual's register diagrams (manual pp. 13-6 to 13-11):
 | Register | Reset | Note |
 | --- | --- | --- |
 | MADR, MFDR, MBCR, MBDR | `0x00` | |
-| MBSR | `0x81` | `MCF` and `RXAK` set |
+| MBSR | `0x81` | `MCF` and `RXAK` set; the manual's appendix A summary lists `$00` |
+
+The manual contradicts itself on MBSR: the chapter 13 register diagram and text (section 13.5.4, p. 13-9) give `0x81`, and
+the appendix A register summary gives `$00` for every M-Bus register. This page and the registers file use the chapter 13 value.
+Unknown which the silicon reads; would be settled by a read of MBSR on a chip straight out of reset, which no image here
+supplies (the L1 image reads it only after enabling the module).
 
 Unknown:
 
@@ -119,7 +125,7 @@ because the autovector bit is forced to one (level 3, priority 0). With that lev
 returns autovector 27 (24 plus level 3). IPR bit 11 resets to zero and IMR bit 11 to one.
 
 This is the generic routing. The level, priority and vector a given board programs are firmware
-facts; the L1's programmed value is in [l1-board-contract.md](../l1_board/README.md).
+facts; the L1's programmed value is in [L1 board contract](../l1_board/README.md#3-mcf5206e-sim-memory-map-and-chip-selects).
 
 ## Clock selector
 
@@ -141,7 +147,7 @@ CPU frequency divided by the selected divider. The selection must keep the M-Bus
 
 The rate in hertz follows from the controller clock, which the manual does not give for a
 board, so the rate is unknown. For `0x13` (divider 480) the L1 firmware's clock inference is in
-[l1-board-contract.md](../l1_board/README.md).
+[L1 board contract](../l1_board/README.md#3-mcf5206e-sim-memory-map-and-chip-selects).
 
 ## Expected observations
 
@@ -183,7 +189,7 @@ The generic contract does not give:
 - which slaves are fitted, their pull-up values, or the bus branches;
 - how a fitted peer stretches the clock;
 - the interrupt level, priority and vector the IP45 firmware delivers in practice. The firmware
-  writes `0x99` to ICR11 (level 6, priority 1); see [l1-board-contract.md](../l1_board/README.md).
+  writes `0x99` to ICR11 (level 6, priority 1); see [L1 board contract](../l1_board/README.md#3-mcf5206e-sim-memory-map-and-chip-selects).
   Whether that is what the board sees is not captured anywhere.
 
 A board inventory of component markings and wiring, or a time-bound SCL and SDA capture from a matching Origin 300
