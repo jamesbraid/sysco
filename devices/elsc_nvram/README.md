@@ -47,17 +47,24 @@ Block 7, as named by the public Linux 2.5.0 SN driver and the controller's own c
 | `0x705`, `0x706` | virtual and physical debug-switch XOR values | controller source (debug register, two bytes), established |
 | `0x707` | controller configuration: bit 0 holds the fans at high speed through power cycles, bit 1 powers up automatically | controller source (`FAN_HI_CFG` `0x01`, `AUTO_BOOT_CFG` `0x02`), established |
 | `0x708` | module number, 0 unassigned | controller source, established |
-| `0x709` | self-test flags, two bits per node board | Linux driver; earlier datasheet, inferred |
-| `0x70a` | partition | Linux driver; earlier datasheet, inferred |
-| `0x70b` | domain; the controller's own initialisation stores a midplane clock-select default here | see below, inferred |
-| `0x70c`, `0x70d` | cluster, cell | Linux driver, inferred |
+| `0x709` | self-test flags, two bits per node board | IRIX 6.5.7 PROM-side library offset definitions, established |
+| `0x70a` | partition | same definitions, established |
+| `0x70b` | domain as the Origin 2000 PROM reads it; also the controller's midplane clock-select byte (initialised to `0x78` on the full-clock midplane) | both established for 6.5.7, see below |
+| `0x70c`, `0x70d` | cluster, cell | same definitions, established |
 | `0x70e` to `0x7ff` | reserved for the controller, no known use | manual, established as reserved |
 | `0x000` to `0x6ff` | board inventory log | earlier datasheet, inferred |
 
-The controller names byte `0x0b` of block 7 the second midplane clock-select store and byte `0x0a` the first, while
-the Linux driver calls `0x70b` the domain. The PROM treats `0x70b` as the domain only on an Origin 2000. How the
-two uses coexist is unknown; would be settled by the module controller's parts list and the PROMs' use of the
-byte on an Origin 2000 with a full clock setup.
+The controller source names byte `0x0b` of block 7 the second midplane clock-select store and byte `0x0a` the
+first, while the PROM-side library and the Linux driver call `0x70b` the domain (established for IRIX 6.5.7: both
+sources read). The two uses are one byte with two readers, and they do not exclude each other. At start-up the
+controller reads `0x70b` and writes it, unchanged, to the midplane's clock-select expander for every midplane type
+except one (test-clock select bits 6:3 and core-clock select bit 7 by its constants; only `0x0b` is read, `0x0a` is
+defined and never read). On an Origin 2000 the PROM's start-up synchronisation reads the same byte as the module's
+domain through the library's domain accessor and copies it into each node's PROM log; on an Origin 200 it does not
+read it as the domain, and takes the domain from the node's own log. A controller command (`fre`, not on the Origin
+200 build) reads and writes the byte as the clock selects. So a domain written with any of bits 7:3 set changes the
+clock selects at the controller's next start (inferred from the two code paths; no source says the domain setters
+avoid it). The first-power-up value `0x78` is also the domain value 120.
 
 ## Fresh-store values
 
@@ -103,8 +110,10 @@ Earlier datasheet, from IRIX 6.5.7 source (inferred here):
   product writes `0x708`. Only operator action does: the controller's `mod` command, the POD `scw` command or the
   root-only byte interface in IRIX. The domain likewise comes from the node's PROM log.
 - Origin 2000: the PROMs use `0x70b` as the domain, copy it into every node's PROM log, and the domain and cluster
-  setup command writes it. A full-clock module would present domain 120 after first power-up unless something
-  rewrote the byte.
+  setup command writes it. A module whose midplane type bits read `0xc0` has `0x78` written there by the controller
+  on first power-up, so it presents domain 120 until something rewrites the byte (established for IRIX 6.5.7 from
+  the controller's initialisation and the PROM's synchronisation code, both read; that a given Origin 2000
+  midplane reads `0xc0` is the open point under Initialisation).
 - Inventory log: after reading board identities, the lowest-NASID Hub with a processor and memory among those whose
   module number equals byte `0x708` writes one ASCII record per configuration board that is not a duplicate, from
   address 0, one byte per I2C transaction, ending with a NUL and never reaching `0x700`. Nothing compares it with
