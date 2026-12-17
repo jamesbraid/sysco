@@ -24,6 +24,7 @@ reset value but a cleared valid bit; every other register below is reached throu
 | Register | Reset |
 |---|---|
 | MBAR (via `movec` `0xc0f`, write-only) | valid bit clear, the rest uninitialised; no internal register answers until it is written |
+| RAMBAR (via `movec` `0xc04`, write-only) | valid bit clear, bits 7 and 6 zero, the rest uninitialised; the 8 KB SRAM does not answer until it is written, and an access to a matching address is an external cycle. Only background debug mode can read it back (manual section 5.3.2.1) |
 | SIMR `+0x03` | `0xc0` |
 | ICR1 to ICR7 `+0x14` to `+0x1a` | `0x04`, `0x08`, `0x0c`, `0x10`, `0x14`, `0x18`, `0x1c` (levels 1 to 7) |
 | ICR8 (watchdog) | `0x1c` |
@@ -35,12 +36,16 @@ reset value but a cleared valid bit; every other register below is reached throu
 | SYPCR `+0x41` | `0x00`: watchdog and bus monitor disabled; written once only |
 | SWIVR `+0x42` | `0x0f` |
 | PAR `+0xca` | `0x0000` (all bits cleared, 16-bit per the errata) |
-| CSAR0, CSMR0 | `0x0000`, `0x00000000`; CSCR0 reset from the IRQ7, IRQ4 and IRQ1 pins (acknowledge mode and port size) |
+| CSAR0, CSMR0 | `0x0000`, `0x00000000` |
+| CSCR0 `+0x6e` | `0x3c1f` with bit 8 (AA) from the IRQ7 pin and bits 7 and 6 (PS1, PS0) from the IRQ4 and IRQ1 pins, sampled on the last clock edge of reset (manual section 9.4.2.3): wait states 15, burst and external-master acknowledge off, address set-up and both address holds on, reads and writes allowed. IRQ7 high means automatic acknowledge, low means none. IRQ4 and IRQ1 low-low, low-high, high-low and high-high give a 32-bit, 8-bit, 16-bit and 16-bit port |
 | CSAR1 to CSAR7, CSMR1 to CSMR7, CSCR1 to CSCR7 | uninitialised, except the CSCR burst, address-set-up, hold and read/write-only bits are zero |
 | PPDDR `+0x1c5`, PPDAT `+0x1c9` | `0x00` |
 | DCRR, DCTR (DRAM) | `0x0000` after a master reset, uninitialised after a normal reset; DCCR0 and DCCR1 `0x00` |
 | TMR (timer mode, both timers) | `0x0000`, cleared by reset |
 | UART mode registers | UMR1 `0x00`; the mode pointer returns to UMR1 on reset |
+| UIVR `+0x170`, `+0x1b0` | `0x0f`, the uninitialised-interrupt vector |
+| UIP `+0x174`, `+0x1b4` | `0xff`; read-only, only bit 0 (the CTS pin state) is defined |
+| UOP1, UOP0 `+0x178`, `+0x17c` and `+0x1b8`, `+0x1bc` | write-only address-triggered commands that set and clear the RTS output; no readable state |
 | M-Bus | MADR, MFDR, MBCR, MBDR `0x00`; MBSR `0x81` ([M-Bus page](mbus.md#registers)) |
 
 Software that reads before writing: the L1 loader reads the reset status byte at `0x10000040` before MBAR is
@@ -48,7 +53,9 @@ written (software expectation); the manual says no internal register answers the
 cycle ([board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md#watchdog-reset-cause-and-restart)).
 A read after firmware start-up is not a reset value. Unknown: the other registers' values after a normal reset
 that the manual marks uninitialised; would be settled by a capture straight from reset on real hardware, which no
-image or document here supplies.
+image or document here supplies. Unknown: the levels of the IRQ7, IRQ4 and IRQ1 pins at reset on the L1 board, hence
+CSCR0's reset value there. The flash is 16 bits wide (the image's own CSCR0 write selects a 16-bit port), so IRQ4 was
+high (inferred); a board schematic or a read of CSCR0 before its first write would settle the rest.
 
 ## Bring-up sequence
 
@@ -71,6 +78,26 @@ Chapter 8, inferred unless the image writes it:
   priority pair; non-unique pairs give unpredictable results. The ICRs have no valid pair out of reset, so all must
   be programmed first. For the timers and M-Bus the AVEC bit is reserved and always one, so the SIM supplies
   vector 24 plus the level; for the watchdog it is zero and `SWIVR` supplies the vector.
+- External sources 1 to 7: AVEC clear is the reset state (the ICRs reset to `0x04` to `0x1c`). The SIM then runs an
+  external interrupt-acknowledge cycle and the interrupting device puts the vector number on the top data byte
+  (manual section 8.2.5); with AVEC set it supplies vector 24 plus the level and runs no external cycle. The L1 image
+  writes all seven external ICRs with AVEC set (`0x84`, `0x88`, `0x80`, `0x90`, `0x80`, `0x98`, `0x9c`, and
+  `0x8c` for ICR3 later), so every external source is autovectored there and no external acknowledge cycle runs
+  (software expectation,
+  [board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md#interrupts-established-for-the-writes-inferred-where-noted)).
+  What a board device would answer to such a cycle is exercised by no image.
+- The on-chip UARTs: with AVEC clear in ICR12 or ICR13 the UART supplies the vector from its own UIVR (reset `0x0f`,
+  an uninitialised interrupt that takes a spurious-interrupt exception); with AVEC set the SIM supplies vector 24
+  plus the level (manual section 12.3.5.3). The L1 image writes ICR12 `0x1a` (AVEC clear, level 6, priority 2) and
+  passes `0x42` as UART 1's vector (software expectation); UART 2 is never opened. Each UART has these byte
+  registers, from its base `+0x140` or `+0x180`: UMR1 and UMR2 `+0`, USR and UCSR `+4`, UCR `+8`, URB and UTB `+0xc`,
+  UIPCR and UACR `+0x10`, UISR and UIMR `+0x14`, UBG1 `+0x18`, UBG2 `+0x1c`, UIVR `+0x30`, UIP `+0x34`, UOP1 `+0x38`,
+  UOP0 `+0x3c` (manual table 12-1, inferred).
+- PAR bit 6 chooses how the three external interrupt pins feed the controller. Clear (the reset state): IRQ1, IRQ4 and
+  IRQ7 are separate inputs at levels 1, 4 and 7, and the level fields of ICR1, ICR4 and ICR7 cannot be changed. Set: the
+  pins carry an encoded level (IPL2 to IPL0, active low, `000` is level 7 and `111` no request, manual table 8-1) and
+  ICR1 to ICR7 each serve one level, so something outside the chip must drive the three pins. The L1 image sets it
+  (`PAR` `0x0071`), so the encoder is board wiring, in no image (inferred).
 - The pending bit in IPR sets one clock after an internal request and clears when the request clears or the
   acknowledge ends. IPR shows requests whether or not they are masked. The mask is IMR (one masks).
 - The core samples level 7 on an edge. Per the errata (section 8.2.5.1), a `move to SR` or `rte` that loads mask
@@ -114,7 +141,13 @@ The L1 image never accesses these registers, and no source of a DMA request exis
   [board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md#watchdog-reset-cause-and-restart)).
 - Every access that misses MBAR's range, or finds its valid bit clear, goes to the external bus; with CSMR0 still
   zero, CS0 answers every such access until CSMR0 is written (manual sections 8.2.1 and 9.3.2; the image's early
-  reset-status read depends on this being read as the boot flash, inferred, see the loader note above).
+  reset-status read depends on this being read as the boot flash, inferred, see the loader note above). "Every"
+  excludes CPU-space cycles (`movec` transfers and interrupt acknowledge cycles) and what the on-chip peripherals
+  answer, so the boot ROM can sit at any external address. The first write to CSMR0 ends this and only a reset brings
+  it back; writes to CSCR0 do not end it. The cycle uses CSCR0's reset port size and wait states. Which addresses the
+  real flash chip decodes depends on its address lines, unknown, would be settled by the board schematic. The core fetches its
+  reset vectors from address 0 and the image's first instruction is at `0xffe00400`, so both reads go through this
+  select (inferred).
 - An exception taken before the vector table is installed reaches a `halt` in the image (software expectation,
   [board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md#reset-entry-and-early-initialisation-order)).
 - The software watchdog, when enabled with reset-on-timeout, resets the chip and sets RSR bit 5; RSTO is asserted
@@ -135,8 +168,15 @@ The L1 image never accesses these registers, and no source of a DMA request exis
 - Timer period: clock, divided by 1 or 16, times the prescaler plus one, times the reference count (errata section
   14.5 gives a worked example that uses the reference value itself); the image's timer 1 (reference `0x752f`,
   divide by 16) gives a 100 Hz tick at the inferred 48 MHz if the count is the reference plus one, as the L1 note
-  assumes. Unknown: whether the period is the reference or the reference plus one; would be settled by the chip
-  manual's timer chapter read with a measured tick.
+  assumes. The period is the reference plus one counts (software expectation): the counter runs from 0 up to the
+  reference and restarts, so a reference of N gives N + 1 counts. The manual's formula and its errata example
+  (reference `0x9E66` for 1 ms at 40.5504 MHz) omit the extra count and cannot tell the two apart, since one count is
+  25 ns in 1 ms. The Linux ColdFire timer driver programs the reference as the wanted cycle count minus one on this
+  timer block, and the image's `0x752f` is 29,999. A measured tick on a board would settle it.
+- Clock select: the image's timer 1 uses the system clock divided by 16 (mode `0x001d`) and timer 2 the system clock
+  (mode `0x002b`). Select 3, the TIN pin (falling edge), is never used (established from the routine at `0xffe7f344`,
+  the only code that touches the timer registers, see
+  [mcf5206e-peripherals.md](../../software/firmware/l1/mcf5206e-peripherals.md)).
 - Order dependences in the image: interrupt control registers before IMR; MBAR before any other on-chip access; a
   chip select's mask and address before its control register is relied on (see the loader's use of CS0). The
   M-Bus has its own ordering rules in [mbus.md](mbus.md#enable-start-and-stop).
