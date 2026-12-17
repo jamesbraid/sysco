@@ -2,7 +2,7 @@
  * change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 7accdd286d87789aeba54550c84a2a37c3daf898f0e79e87f069161a3bfe1c69 */
+/* input sha256 3b950a7a31c559e35244f804495f821c5383fc950c4e87a4a6e8f9e6e9041157 */
 /* control bits and clock-control fields of the PCF8584 I2C-bus controller */
 #ifndef PCF8584_GEN_H
 #define PCF8584_GEN_H

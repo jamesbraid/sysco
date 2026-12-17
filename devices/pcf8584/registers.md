@@ -1,7 +1,7 @@
 <!-- generated from devices/pcf8584/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 7accdd286d87789aeba54550c84a2a37c3daf898f0e79e87f069161a3bfe1c69 -->
+<!-- input sha256 3b950a7a31c559e35244f804495f821c5383fc950c4e87a4a6e8f9e6e9041157 -->
 
 # control bits and clock-control fields of the PCF8584 I2C-bus controller
 
@@ -10,7 +10,7 @@ uses to reach the module system controller on the management bus. The register s
 control bits, not by offsets, so the table of selections is in devices/pcf8584/README.md. Each value is the
 chip's public register layout as summarised in the source notes; the values were checked against the Philips product
 specification of 21 Oct 1997 (tables 2 to 5); the chip meanings stay inferred. The values the Hub driver uses (the control-bit and status-bit
-values, and 12 MHz with 90 kHz) are the driver's own constants, established from the IRIX 6.5.7 source; no
+values, and 12 MHz with 90 kHz) are the driver's own constants, established from the IRIX source; no
 shipped binary was read for them.
 
 Unit `pcf8584`, macro prefix `PCF8584`.
