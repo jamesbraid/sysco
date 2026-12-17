@@ -79,8 +79,8 @@ Per-package ordered access lists for a board with no devices behind the chip sel
 
 | Item | Why open |
 |---|---|
-| Whether `MBAR+7`, cleared at `0xffe549d8`'s end, names a defined register | the manual's register map does not list a register there; the write is harmless if the chip accepts it |
+| Whether `MBAR+7`, cleared at `0xffe549d8`'s end, names a defined register | **Settled (inferred):** the manual defines it as the bus-master arbitration control register (MARB, renamed MPARK in the rev. 3 errata; section 8.9.1, reset `0x00`), so the write sets its reset value and changes nothing |
 | What drives levels 1 and 7 | no handler install found; the board may leave them unused |
-| The fitted processor clock | no image states it |
+| The fitted processor clock | no image states it. A 48.0000 MHz oscillator is marked beside the processor on a photographed C-brick board ([fitted parts](../../../devices/l1_board/behaviour.md#fitted-parts-on-a-photographed-c-brick)); the Origin 300 board is not photographed |
 
 The routes tried for the open items are in [../open-questions.md](../../../questions/README.md).

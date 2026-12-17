@@ -1,7 +1,7 @@
 <!-- generated from devices/l1_board/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 5dbe67c379cb9002dba72a6291188c80e88f666c974b685b1902752e920a6468 -->
+<!-- input sha256 58f67b00cfeb0911e7376193cf61729f9d01c250567f75b6a3fa83e2a6cc1bc4 -->
 
 # board-level bit layouts and constants of the ColdFire L1 firmware
 
@@ -21,16 +21,16 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 | Word | Width | Grade | Source |
 |---|---|---|---|
 | `CACR` | 32 | inferred |  |
-| `CLOCK` | 32 | established |  |
-| `CNTL1` | 32 | established |  |
-| `CNTL2` | 32 | unknown |  |
-| `DISPLAY` | 32 | established |  |
-| `FLASH_STATUS` | 32 | established |  |
-| `PIMM_VCC` | 32 | established |  |
-| `ROUTER` | 32 | established |  |
+| `CLOCK` | 8 | established |  |
+| `CNTL1` | 8 | established |  |
+| `CNTL2` | 8 | unknown |  |
+| `DISPLAY` | 8 | established |  |
+| `FLASH_STATUS` | 16 | established |  |
+| `PIMM_VCC` | 8 | established |  |
+| `ROUTER` | 8 | established |  |
 | `ROUTER_DEST` | 32 | established |  |
-| `RPOWER` | 32 | established |  |
-| `XBRIDGE` | 32 | established |  |
+| `RPOWER` | 8 | established |  |
+| `XBRIDGE` | 8 | established |  |
 
 ### Word `CACR`
 

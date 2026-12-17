@@ -2,7 +2,7 @@
 <!-- generated from devices/l1_board/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 5dbe67c379cb9002dba72a6291188c80e88f666c974b685b1902752e920a6468 -->
+<!-- input sha256 58f67b00cfeb0911e7376193cf61729f9d01c250567f75b6a3fa83e2a6cc1bc4 -->
 <genxml unit="l1_board" prefix="L1B" title="board-level bit layouts and constants of the ColdFire L1 firmware">
   <doc>Board-level bit layouts and constants of the ColdFire L1 firmware: bit positions of the I/O
 expander bytes the L1 drives, the flash command stream, the quad UART, the battery-backed clock
@@ -18,42 +18,42 @@ twice: invalidate, then enable.</doc>
     <field name="cenb" start="31" size="1" type="uint" grade="inferred"/>
     <field name="cinv" start="24" size="1" type="uint" grade="inferred"/>
   </struct>
-  <struct name="CLOCK" size="4" grade="established">
+  <struct name="CLOCK" size="1" grade="established">
     <doc>Battery-backed clock: control byte at the top of the window; BCD time bytes follow it.</doc>
     <field name="write_enable" start="7" size="1" type="uint" grade="established"/>
     <field name="read_latch" start="6" size="1" type="uint" grade="established"/>
     <field name="century_tens" start="4" size="2" type="uint" grade="established"/>
     <field name="century_hundreds" start="0" size="4" type="uint" grade="established"/>
   </struct>
-  <struct name="CNTL1" size="4" grade="established">
+  <struct name="CNTL1" size="1" grade="established">
     <doc>Processor-module control expanders, wire addresses 0x42 and 0x44 (7-bit 0x21 and 0x22).</doc>
     <field name="soft_reset" start="7" size="1" type="uint" grade="established"/>
     <field name="nmi" start="6" size="1" type="uint" grade="established"/>
     <field name="reset_b" start="1" size="1" type="uint" grade="established"/>
     <field name="reset_a" start="0" size="1" type="uint" grade="established"/>
   </struct>
-  <struct name="CNTL2" size="4" grade="unknown">
+  <struct name="CNTL2" size="1" grade="unknown">
     <field name="strap" start="3" size="5" type="uint" grade="unknown"/>
     <field name="reset_c" start="0" size="1" type="uint" grade="established"/>
   </struct>
-  <struct name="DISPLAY" size="4" grade="established">
+  <struct name="DISPLAY" size="1" grade="established">
     <doc>Front-panel expander: 7-bit address 0x20, low nibble input.</doc>
     <field name="led_6" start="6" size="1" type="uint" grade="established"/>
     <field name="led_5" start="5" size="1" type="uint" grade="established"/>
     <field name="led_4" start="4" size="1" type="uint" grade="established"/>
   </struct>
-  <struct name="FLASH_STATUS" size="4" grade="established">
+  <struct name="FLASH_STATUS" size="2" grade="established">
     <field name="toggle" start="6" size="1" type="uint" grade="established"/>
     <field name="timeout" start="5" size="1" type="uint" grade="established"/>
   </struct>
-  <struct name="PIMM_VCC" size="4" grade="established">
+  <struct name="PIMM_VCC" size="1" grade="established">
     <doc>Processor-module supply-good expanders: one per module, at the wire address of the first
 control expander but on its own bus segment (segment 4 for module 0, segment 5 for module 1).
 Reset hold sets both bits of the field; release clears both. The mask is not applied to
 the written byte as an input mask.</doc>
     <field name="ok" start="6" size="2" type="uint" grade="established"/>
   </struct>
-  <struct name="ROUTER" size="4" grade="established">
+  <struct name="ROUTER" size="1" grade="established">
     <doc>R-brick router expanders.</doc>
     <field name="router_type" start="4" size="4" type="uint" grade="established"/>
   </struct>
@@ -64,10 +64,10 @@ node form): the rack takes 10 bits and the slot 6.</doc>
     <field name="rack" start="18" size="10" type="uint" grade="established"/>
     <field name="slot" start="12" size="6" type="uint" grade="established"/>
   </struct>
-  <struct name="RPOWER" size="4" grade="established">
+  <struct name="RPOWER" size="1" grade="established">
     <field name="router_power" start="3" size="1" type="uint" grade="established"/>
   </struct>
-  <struct name="XBRIDGE" size="4" grade="established">
+  <struct name="XBRIDGE" size="1" grade="established">
     <doc>I-brick bridge control expander: expander index 5, 7-bit address 0x24.</doc>
     <field name="clock_select" start="5" size="1" type="uint" grade="established"/>
     <field name="host_enable_b" start="4" size="1" type="uint" grade="established"/>

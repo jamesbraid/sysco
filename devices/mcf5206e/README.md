@@ -150,9 +150,11 @@ The L1 image never accesses these registers, and no source of a DMA request exis
   select (inferred).
 - An exception taken before the vector table is installed reaches a `halt` in the image (software expectation,
   [board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md#reset-entry-and-early-initialisation-order)).
-- The software watchdog, when enabled with reset-on-timeout, resets the chip and sets RSR bit 5; RSTO is asserted
-  at the pin only if PAR bit 7 is set. The image never sets that bit except for the RTS2 pulse, so a watchdog reset
-  does not assert RSTO there (software expectation, same note).
+- The software watchdog, when enabled with reset-on-timeout, resets the chip and sets RSR bit 5. The shared
+  RTS2/RSTO pin is the reset output while PAR bit 7 is clear and UART 2's RTS2 while it is set (manual section 8.3.2.10,
+  PAR7). The image's PAR value `0x0071` leaves bit 7 clear and the timer routine sets it only for the RTS2 pulse, so
+  a watchdog reset drives RSTO outside that pulse (software expectation, same note). What the board connects to the pin
+  is not in any image.
 - M-Bus errors: arbitration loss and NAK are reported in MBSR ([M-Bus page](mbus.md#status-and-interrupt-request)).
 
 ## Timing and ordering
@@ -216,8 +218,8 @@ Errata that bear on the L1 image (MCF5206EUMAD rev. 3; none confirmed on hardwar
 Driver workarounds in the image (software expectation, [board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md)):
 chip-select 0 sized by a mirror test between the two halves of the flash window and chip-select 2 by an alias
 probe; a restart through the watchdog with a retained boot record; the register `MBAR+7`, cleared at the end of the
-chip-select set-up, names no register in the manual (unknown whether the chip accepts it, see that note's
-"Not settled" table).
+chip-select set-up, is the bus-master arbitration control register (MARB, MPARK in the errata; manual section 8.9.1,
+reset `0x00`; inferred), so the write sets its reset value and changes nothing.
 
 ## Board wiring
 

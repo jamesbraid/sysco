@@ -1,7 +1,7 @@
 // @generated from devices/l1_board/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 5dbe67c379cb9002dba72a6291188c80e88f666c974b685b1902752e920a6468
+// input sha256 58f67b00cfeb0911e7376193cf61729f9d01c250567f75b6a3fa83e2a6cc1bc4
 // board-level bit layouts and constants of the ColdFire L1 firmware
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -33,7 +33,7 @@ pub mod cacr {
 }
 /// Battery-backed clock: control byte at the top of the window; BCD time bytes follow it. (established)
 pub mod clock {
-    pub const WIDTH: u32 = 32;
+    pub const WIDTH: u32 = 8;
     pub mod write_enable { // bits 7:7, established
         pub const SHIFT: u32 = 7;
         pub const MASK: u32 = 0x1;
@@ -77,7 +77,7 @@ pub mod clock {
 }
 /// Processor-module control expanders, wire addresses 0x42 and 0x44 (7-bit 0x21 and 0x22). (established)
 pub mod cntl1 {
-    pub const WIDTH: u32 = 32;
+    pub const WIDTH: u32 = 8;
     pub mod soft_reset { // bits 7:7, established
         pub const SHIFT: u32 = 7;
         pub const MASK: u32 = 0x1;
@@ -121,7 +121,7 @@ pub mod cntl1 {
 }
 /// (unknown)
 pub mod cntl2 {
-    pub const WIDTH: u32 = 32;
+    pub const WIDTH: u32 = 8;
     pub mod strap { // bits 7:3, unknown
         pub const SHIFT: u32 = 3;
         pub const MASK: u32 = 0x1f;
@@ -145,7 +145,7 @@ pub mod cntl2 {
 }
 /// Front-panel expander: 7-bit address 0x20, low nibble input. (established)
 pub mod display {
-    pub const WIDTH: u32 = 32;
+    pub const WIDTH: u32 = 8;
     pub mod led_6 { // bits 6:6, established
         pub const SHIFT: u32 = 6;
         pub const MASK: u32 = 0x1;
@@ -179,7 +179,7 @@ pub mod display {
 }
 /// (established)
 pub mod flash_status {
-    pub const WIDTH: u32 = 32;
+    pub const WIDTH: u32 = 16;
     pub mod toggle { // bits 6:6, established
         pub const SHIFT: u32 = 6;
         pub const MASK: u32 = 0x1;
@@ -203,7 +203,7 @@ pub mod flash_status {
 }
 /// Processor-module supply-good expanders: one per module, at the wire address of the first control expander but on its own bus segment (segment 4 for mo (established)
 pub mod pimm_vcc {
-    pub const WIDTH: u32 = 32;
+    pub const WIDTH: u32 = 8;
     pub mod ok { // bits 7:6, established
         pub const SHIFT: u32 = 6;
         pub const MASK: u32 = 0x3;
@@ -217,7 +217,7 @@ pub mod pimm_vcc {
 }
 /// R-brick router expanders. (established)
 pub mod router {
-    pub const WIDTH: u32 = 32;
+    pub const WIDTH: u32 = 8;
     pub mod router_type { // bits 7:4, established
         pub const SHIFT: u32 = 4;
         pub const MASK: u32 = 0xf;
@@ -255,7 +255,7 @@ pub mod router_dest {
 }
 /// (established)
 pub mod rpower {
-    pub const WIDTH: u32 = 32;
+    pub const WIDTH: u32 = 8;
     pub mod router_power { // bits 3:3, established
         pub const SHIFT: u32 = 3;
         pub const MASK: u32 = 0x1;
@@ -269,7 +269,7 @@ pub mod rpower {
 }
 /// I-brick bridge control expander: expander index 5, 7-bit address 0x24. (established)
 pub mod xbridge {
-    pub const WIDTH: u32 = 32;
+    pub const WIDTH: u32 = 8;
     pub mod clock_select { // bits 5:5, established
         pub const SHIFT: u32 = 5;
         pub const MASK: u32 = 0x1;

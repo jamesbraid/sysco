@@ -2,7 +2,7 @@
  * change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 5dbe67c379cb9002dba72a6291188c80e88f666c974b685b1902752e920a6468 */
+/* input sha256 58f67b00cfeb0911e7376193cf61729f9d01c250567f75b6a3fa83e2a6cc1bc4 */
 /* board-level bit layouts and constants of the ColdFire L1 firmware */
 #ifndef L1B_GEN_H
 #define L1B_GEN_H
@@ -30,8 +30,8 @@
  * Battery-backed clock: control byte at the top of the window; BCD time bytes
  * follow it.
  */
-/* word CLOCK: 32 bits */
-#define L1B_CLOCK_WIDTH                              32 /* established */
+/* word CLOCK: 8 bits */
+#define L1B_CLOCK_WIDTH                              8 /* established */
 #define L1B_CLOCK_WRITE_ENABLE_SHIFT                 7 /* established */
 #define L1B_CLOCK_WRITE_ENABLE_MASK                  0x1u
 #define L1B_CLOCK_WRITE_ENABLE_INPLACE (L1B_CLOCK_WRITE_ENABLE_MASK << L1B_CLOCK_WRITE_ENABLE_SHIFT)
@@ -49,8 +49,8 @@
  * Processor-module control expanders, wire addresses 0x42 and 0x44 (7-bit 0x21
  * and 0x22).
  */
-/* word CNTL1: 32 bits */
-#define L1B_CNTL1_WIDTH                              32 /* established */
+/* word CNTL1: 8 bits */
+#define L1B_CNTL1_WIDTH                              8 /* established */
 #define L1B_CNTL1_SOFT_RESET_SHIFT                   7 /* established */
 #define L1B_CNTL1_SOFT_RESET_MASK                    0x1u
 #define L1B_CNTL1_SOFT_RESET_INPLACE (L1B_CNTL1_SOFT_RESET_MASK << L1B_CNTL1_SOFT_RESET_SHIFT)
@@ -64,8 +64,8 @@
 #define L1B_CNTL1_RESET_A_MASK                       0x1u
 #define L1B_CNTL1_RESET_A_INPLACE (L1B_CNTL1_RESET_A_MASK << L1B_CNTL1_RESET_A_SHIFT)
 
-/* word CNTL2: 32 bits */
-#define L1B_CNTL2_WIDTH                              32 /* unknown */
+/* word CNTL2: 8 bits */
+#define L1B_CNTL2_WIDTH                              8 /* unknown */
 #define L1B_CNTL2_STRAP_SHIFT                        3 /* unknown */
 #define L1B_CNTL2_STRAP_MASK                         0x1fu
 #define L1B_CNTL2_STRAP_INPLACE (L1B_CNTL2_STRAP_MASK << L1B_CNTL2_STRAP_SHIFT)
@@ -76,8 +76,8 @@
 /*
  * Front-panel expander: 7-bit address 0x20, low nibble input.
  */
-/* word DISPLAY: 32 bits */
-#define L1B_DISPLAY_WIDTH                            32 /* established */
+/* word DISPLAY: 8 bits */
+#define L1B_DISPLAY_WIDTH                            8 /* established */
 #define L1B_DISPLAY_LED_6_SHIFT                      6 /* established */
 #define L1B_DISPLAY_LED_6_MASK                       0x1u
 #define L1B_DISPLAY_LED_6_INPLACE (L1B_DISPLAY_LED_6_MASK << L1B_DISPLAY_LED_6_SHIFT)
@@ -88,8 +88,8 @@
 #define L1B_DISPLAY_LED_4_MASK                       0x1u
 #define L1B_DISPLAY_LED_4_INPLACE (L1B_DISPLAY_LED_4_MASK << L1B_DISPLAY_LED_4_SHIFT)
 
-/* word FLASH_STATUS: 32 bits */
-#define L1B_FLASH_STATUS_WIDTH                       32 /* established */
+/* word FLASH_STATUS: 16 bits */
+#define L1B_FLASH_STATUS_WIDTH                       16 /* established */
 #define L1B_FLASH_STATUS_TOGGLE_SHIFT                6 /* established */
 #define L1B_FLASH_STATUS_TOGGLE_MASK                 0x1u
 #define L1B_FLASH_STATUS_TOGGLE_INPLACE (L1B_FLASH_STATUS_TOGGLE_MASK << L1B_FLASH_STATUS_TOGGLE_SHIFT)
@@ -106,8 +106,8 @@
  * applied to
  * the written byte as an input mask.
  */
-/* word PIMM_VCC: 32 bits */
-#define L1B_PIMM_VCC_WIDTH                           32 /* established */
+/* word PIMM_VCC: 8 bits */
+#define L1B_PIMM_VCC_WIDTH                           8 /* established */
 #define L1B_PIMM_VCC_OK_SHIFT                        6 /* established */
 #define L1B_PIMM_VCC_OK_MASK                         0x3u
 #define L1B_PIMM_VCC_OK_INPLACE (L1B_PIMM_VCC_OK_MASK << L1B_PIMM_VCC_OK_SHIFT)
@@ -115,8 +115,8 @@
 /*
  * R-brick router expanders.
  */
-/* word ROUTER: 32 bits */
-#define L1B_ROUTER_WIDTH                             32 /* established */
+/* word ROUTER: 8 bits */
+#define L1B_ROUTER_WIDTH                             8 /* established */
 #define L1B_ROUTER_ROUTER_TYPE_SHIFT                 4 /* established */
 #define L1B_ROUTER_ROUTER_TYPE_MASK                  0xfu
 #define L1B_ROUTER_ROUTER_TYPE_INPLACE (L1B_ROUTER_ROUTER_TYPE_MASK << L1B_ROUTER_ROUTER_TYPE_SHIFT)
@@ -137,8 +137,8 @@
 #define L1B_ROUTER_DEST_SLOT_MASK                    0x3fu
 #define L1B_ROUTER_DEST_SLOT_INPLACE (L1B_ROUTER_DEST_SLOT_MASK << L1B_ROUTER_DEST_SLOT_SHIFT)
 
-/* word RPOWER: 32 bits */
-#define L1B_RPOWER_WIDTH                             32 /* established */
+/* word RPOWER: 8 bits */
+#define L1B_RPOWER_WIDTH                             8 /* established */
 #define L1B_RPOWER_ROUTER_POWER_SHIFT                3 /* established */
 #define L1B_RPOWER_ROUTER_POWER_MASK                 0x1u
 #define L1B_RPOWER_ROUTER_POWER_INPLACE (L1B_RPOWER_ROUTER_POWER_MASK << L1B_RPOWER_ROUTER_POWER_SHIFT)
@@ -146,8 +146,8 @@
 /*
  * I-brick bridge control expander: expander index 5, 7-bit address 0x24.
  */
-/* word XBRIDGE: 32 bits */
-#define L1B_XBRIDGE_WIDTH                            32 /* established */
+/* word XBRIDGE: 8 bits */
+#define L1B_XBRIDGE_WIDTH                            8 /* established */
 #define L1B_XBRIDGE_CLOCK_SELECT_SHIFT               5 /* established */
 #define L1B_XBRIDGE_CLOCK_SELECT_MASK                0x1u
 #define L1B_XBRIDGE_CLOCK_SELECT_INPLACE (L1B_XBRIDGE_CLOCK_SELECT_MASK << L1B_XBRIDGE_CLOCK_SELECT_SHIFT)

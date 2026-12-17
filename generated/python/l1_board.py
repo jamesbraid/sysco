@@ -1,12 +1,12 @@
 """generated from devices/l1_board/registers.toml by defs-gen - do not edit, change the source
 SPDX-License-Identifier: BSD-3-Clause
 defs-gen 5
-input sha256 5dbe67c379cb9002dba72a6291188c80e88f666c974b685b1902752e920a6468
+input sha256 58f67b00cfeb0911e7376193cf61729f9d01c250567f75b6a3fa83e2a6cc1bc4
 board-level bit layouts and constants of the ColdFire L1 firmware"""
 
 UNIT = 'l1_board'
 REGISTERS = {}
-WORDS = {'CACR': {'width': 32, 'grade': 'inferred'}, 'CLOCK': {'width': 32, 'grade': 'established'}, 'CNTL1': {'width': 32, 'grade': 'established'}, 'CNTL2': {'width': 32, 'grade': 'unknown'}, 'DISPLAY': {'width': 32, 'grade': 'established'}, 'FLASH_STATUS': {'width': 32, 'grade': 'established'}, 'PIMM_VCC': {'width': 32, 'grade': 'established'}, 'ROUTER': {'width': 32, 'grade': 'established'}, 'ROUTER_DEST': {'width': 32, 'grade': 'established'}, 'RPOWER': {'width': 32, 'grade': 'established'}, 'XBRIDGE': {'width': 32, 'grade': 'established'}}
+WORDS = {'CACR': {'width': 32, 'grade': 'inferred'}, 'CLOCK': {'width': 8, 'grade': 'established'}, 'CNTL1': {'width': 8, 'grade': 'established'}, 'CNTL2': {'width': 8, 'grade': 'unknown'}, 'DISPLAY': {'width': 8, 'grade': 'established'}, 'FLASH_STATUS': {'width': 16, 'grade': 'established'}, 'PIMM_VCC': {'width': 8, 'grade': 'established'}, 'ROUTER': {'width': 8, 'grade': 'established'}, 'ROUTER_DEST': {'width': 32, 'grade': 'established'}, 'RPOWER': {'width': 8, 'grade': 'established'}, 'XBRIDGE': {'width': 8, 'grade': 'established'}}
 FIELDS = {'CACR': {'cenb': (31, 31), 'cinv': (24, 24)}, 'CLOCK': {'write_enable': (7, 7), 'read_latch': (6, 6), 'century_tens': (5, 4), 'century_hundreds': (3, 0)}, 'CNTL1': {'soft_reset': (7, 7), 'nmi': (6, 6), 'reset_b': (1, 1), 'reset_a': (0, 0)}, 'CNTL2': {'strap': (7, 3), 'reset_c': (0, 0)}, 'DISPLAY': {'led_6': (6, 6), 'led_5': (5, 5), 'led_4': (4, 4)}, 'FLASH_STATUS': {'toggle': (6, 6), 'timeout': (5, 5)}, 'PIMM_VCC': {'ok': (7, 6)}, 'ROUTER': {'router_type': (7, 4)}, 'ROUTER_DEST': {'rack': (27, 18), 'slot': (17, 12)}, 'RPOWER': {'router_power': (3, 3)}, 'XBRIDGE': {'clock_select': (5, 5), 'host_enable_b': (4, 4), 'reset_3': (3, 3), 'host_enable_a': (2, 2), 'reset_1': (1, 1), 'reset_0': (0, 0)}}
 ENUMS = {}
 FIELD_ENUM = {}

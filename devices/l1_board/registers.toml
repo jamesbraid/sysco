@@ -24,7 +24,7 @@ cenb = { bits = [31, 31], grade = "inferred" }
 cinv = { bits = [24, 24], grade = "inferred" }
 
 [words.CLOCK]
-width = 32
+width = 8
 doc = """
 Battery-backed clock: control byte at the top of the window; BCD time bytes follow it."""
 grade = "established"
@@ -36,7 +36,7 @@ century_tens = { bits = [5, 4], grade = "established" }
 century_hundreds = { bits = [3, 0], grade = "established" }
 
 [words.CNTL1]
-width = 32
+width = 8
 doc = """
 Processor-module control expanders, wire addresses 0x42 and 0x44 (7-bit 0x21 and 0x22)."""
 grade = "established"
@@ -48,7 +48,7 @@ reset_b = { bits = [1, 1], grade = "established" }
 reset_a = { bits = [0, 0], grade = "established" }
 
 [words.CNTL2]
-width = 32
+width = 8
 grade = "unknown"
 
 [words.CNTL2.fields]
@@ -56,7 +56,7 @@ strap = { bits = [7, 3], grade = "unknown", doc = "Strap or configuration bits w
 reset_c = { bits = [0, 0], grade = "established" }
 
 [words.DISPLAY]
-width = 32
+width = 8
 doc = """
 Front-panel expander: 7-bit address 0x20, low nibble input."""
 grade = "established"
@@ -67,7 +67,7 @@ led_5 = { bits = [5, 5], grade = "established" }
 led_4 = { bits = [4, 4], grade = "established" }
 
 [words.FLASH_STATUS]
-width = 32
+width = 16
 grade = "established"
 
 [words.FLASH_STATUS.fields]
@@ -75,7 +75,7 @@ toggle = { bits = [6, 6], grade = "established" }
 timeout = { bits = [5, 5], grade = "established", doc = "Completion is read by comparing two successive halfword reads." }
 
 [words.PIMM_VCC]
-width = 32
+width = 8
 doc = """
 Processor-module supply-good expanders: one per module, at the wire address of the first
 control expander but on its own bus segment (segment 4 for module 0, segment 5 for module 1).
@@ -87,7 +87,7 @@ grade = "established"
 ok = { bits = [7, 6], grade = "established" }
 
 [words.ROUTER]
-width = 32
+width = 8
 doc = """
 R-brick router expanders."""
 grade = "established"
@@ -108,14 +108,14 @@ rack = { bits = [27, 18], grade = "established" }
 slot = { bits = [17, 12], grade = "established" }
 
 [words.RPOWER]
-width = 32
+width = 8
 grade = "established"
 
 [words.RPOWER.fields]
 router_power = { bits = [3, 3], grade = "established" }
 
 [words.XBRIDGE]
-width = 32
+width = 8
 doc = """
 I-brick bridge control expander: expander index 5, 7-bit address 0x24."""
 grade = "established"
