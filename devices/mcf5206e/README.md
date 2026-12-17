@@ -81,8 +81,8 @@ Chapter 8, inferred unless the image writes it:
 - External sources 1 to 7: AVEC clear is the reset state (the ICRs reset to `0x04` to `0x1c`). The SIM then runs an
   external interrupt-acknowledge cycle and the interrupting device puts the vector number on the top data byte
   (manual section 8.2.5); with AVEC set it supplies vector 24 plus the level and runs no external cycle. The L1 image
-  writes all seven external ICRs with AVEC set (`0x84`, `0x88`, `0x80`, `0x90`, `0x80`, `0x98`, `0x9c`, and
-  `0x8c` for ICR3 later), so every external source is autovectored there and no external acknowledge cycle runs
+  writes all seven external ICRs with AVEC set (ICR1 to ICR7: `0x84`, `0x88`, `0x80`, `0x90`, `0x80`, `0x98`,
+  `0x9c`; ICR3 is first written `0x80`, as `ICR3_START_VALUE` says, and the USB driver rewrites it to `0x8c` later), so every external source is autovectored there and no external acknowledge cycle runs
   (software expectation,
   [board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md#interrupts-established-for-the-writes-inferred-where-noted)).
   What a board device would answer to such a cycle is exercised by no image.

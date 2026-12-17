@@ -1,6 +1,6 @@
 # mpc8xx
 
-Start-up values of the PowerPC communications controller on the L2 board: the values the L2 reset code and its second stage write to the machine state register, the clock and reset registers, the serial-management channel parameter page and the PCI bridge. Register offsets are from the internal memory map base. The register and field names are the public Linux headers'; the firmware's own reading of each field was not decoded, so the layouts of the clock registers and the bridge are not given. A value is established when the image writes it as stated.
+Start-up values of the PowerPC communications controller on the L2 board: the values the L2 reset code and its second stage write to the machine state register, the clock and reset registers, the serial-management channel parameter page and the PCI bridge. Register offsets are from the internal memory map base. The register and field names are the public Linux headers'; the firmware's own reading of each field was not decoded. The clock-register and memory-controller layouts are decoded from the manual in [Decoded start-up values](#decoded-start-up-values); the PCI bridge's layout is not given. A value is established when the image writes it as stated.
 
 Source: IRIX 6.5.30 l2.bin (L2 1.44.0) reset code; register names from the public Linux 8xx_immap.h.
 
@@ -8,7 +8,7 @@ The values are in [registers.toml](registers.toml), each graded and sourced, and
 
 Also looked up as: MPC860, MPC860T, PowerQUICC, MPC8xx, SIU, CPM, IMMR, SIUMCR, SYPCR, SWSR, PLPRCR, SCCR, TBSCR, BRGC, UPM, MAMR, MCR, MPTPR.
 
-Grades: a value the firmware writes is a software expectation (the repository grades it established in registers.toml). A field decode comes from the Freescale MPC860 PowerQUICC Family User's Manual (MPC860UM, Rev. 3, 07/2004), which covers the whole MPC860 family, so the decode is inferred for this board until the part is identified. Reset defaults are the manual's, also inferred. The manual is held in the document library (`nxp-mpc860um-rev3`), and section numbers below are the manual's.
+Grades: a value the firmware writes is established in registers.toml, because the image is read in full and the write follows; as a statement about the hardware it is a software expectation, since it shows what the firmware expects the part to do and not what the part does. A field decode comes from the Freescale MPC860 PowerQUICC Family User's Manual (MPC860UM, Rev. 3, 07/2004), which covers the whole MPC860 family, so the decode is inferred for this board until the part is identified. Reset defaults are the manual's, also inferred. The manual is held in the document library (`nxp-mpc860um-rev3`), and section numbers below are the manual's.
 
 ## Reset values
 
