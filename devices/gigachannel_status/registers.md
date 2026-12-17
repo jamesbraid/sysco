@@ -1,14 +1,14 @@
 <!-- generated from devices/gigachannel_status/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 b777127155cca30b052993c1201e2a7c9e156b771da0fb11b601fec148f08c0e -->
+<!-- input sha256 f40c8069cf206dd202be1efbfe00850726961a4bbeee0813af4e5c37f1ebe72c -->
 
 # GIGAchannel cabinet system-controller status word, as IRIX and the BASEIO PROM read it
 
 The 16-bit status word that the GIGAchannel expansion cabinet presents to the node it hangs off, read
 by the IRIX kernel and by the BASEIO PROM. The word sits in the cabinet Bridge's external-flash port
 (second chip select), which is widget 8 behind the cabinet's Crossbow. Nothing in the held images writes it, so the bit meanings below are
-the software's reading only. Every item is inferred. The reset value is unknown; a model with no redundant
+the software's reading only. Every item is graded inferred here because this scheme has no software-expectation grade; the README rates each bit as a software expectation. The reset value is unknown; a model with no redundant
 supply fitted should answer 0, an approximation.
 
 Unit `gigachannel_status`, macro prefix `GCSTATUS`.
@@ -43,7 +43,7 @@ Identification word of the Crossbow, read through each node's Hub at the widget-
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
-| 27:12 | `part` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Part field. The kernel accepts only zero; the BASEIO PROM also accepts the value in the constant below. How the PROM extracts the value from the word was not traced. |
+| 27:12 | `part` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Part field. The kernel accepts only zero; the BASEIO PROM also accepts the value in the constant below. The PROM shifts the word right by 12, keeps the low 16 bits and compares the result with zero and with the constant below (BASEIO PROM 6.156); the kernel masks the same field and compares it with zero. |
 
 ## Constants
 

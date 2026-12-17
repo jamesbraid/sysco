@@ -35,11 +35,25 @@ software assumes the hardware does. *Inferred*: a reasoned reading from partial 
   report nothing, so `0` is the one value that leaves the console quiet and the inventory empty. A
   model that wants to show a fitted redundant supply sets bit 6 (`0x40`), which is a software
   expectation.
+- **The rest of the chip select.** Only the halfword at `0xe0_0000` is read by any software. What the
+  other offsets of that chip select return, and what any write does, is unknown: no shipped software
+  touches them, and the Bridge's external-flash port is a generic window that gives no reason to expect
+  the word to repeat. A model may answer the word at the one offset and treat the rest as unmapped; an
+  answer repeated at every 16-bit position is the model's choice, not a page fact. Would be settled by
+  the cabinet controller's firmware or a read of the other offsets on a real cabinet.
 - **Crossbow identity.** Each node reads the 32-bit Crossbow identification word through its Hub. The
   BASEIO PROM forms the address as `(nasid << 32) + (widget << 24) + 0x9200_0000_0000_0004` with
   widget 0; the kernel loads from `(nasid << 32) + 0x9200_0000_e000_0004` (the defs constant). The
-  kernel's address has `0xe0` in address bits 31 to 24 where the PROM's has none; what those bits select
-  was not traced. The part field is bits 27 to 12. The kernel accepts part zero only. The BASEIO PROM 6.156 reads the word through a routine that
+  kernel's address has `0xe0` in address bits 31 to 24 where the PROM's has none. Those bits are a window
+  choice, not a different register: the kernel reaches widget 0 through the Hub's top big I/O window
+  (window 6) because a fault in the Hub's processor interface makes the software use the top big window
+  as a stand-in for small window 0. Each big window is 512 MB and the first starts 512 MB above the
+  node's I/O base, so window 6 starts at 7 * `0x2000_0000` = `0xe000_0000`. The PROM uses small window
+  0, whose offset is `0`. Both forms read the same Crossbow word, so a model that answers the word at the
+  small-window address and forwards the big-window address to it serves both. Established for the
+  arithmetic and the window choice (IRIX 6.5 kernel source headers read for their values, and the
+  literal `0x9200_0000_e000_0004` in the image);
+  that the Hub treats the two forms alike is a software expectation. The part field is bits 27 to 12. The kernel accepts part zero only. The BASEIO PROM 6.156 reads the word through a routine that
   catches a bus error and returns -1 for it, shifts the word right by 12, keeps the low 16 bits and
   accepts the result when it is `0` or `0xd000` (compare at `0xc000000011c4a85c` to
   `0xc000000011c4a874`). So `0xd000` is a value of the part field, not of the whole word: the word
@@ -58,6 +72,11 @@ software assumes the hardware does. *Inferred*: a reasoned reading from partial 
   looked for the strings and the instruction forms, and cannot rule out an address built some other way.
 
 ## Bits as the software reads them
+
+The Rating column uses the six ratings. [registers.toml](registers.toml) has only three derivation
+grades (established, inferred, unknown) and no software-expectation grade, so it records the same bit
+meanings as inferred. The two are one claim in two vocabularies: software reads the bit this way
+(software expectation), and nothing shows what sets it (inferred as a hardware statement).
 
 | Bit | Mask | Software's reading | Read by | Rating |
 |---|---|---|---|---|
@@ -85,7 +104,10 @@ returns is not reported a second time.
 
 The kernel starts one poll thread per cabinet node at start-up. Each thread waits one period, reads
 the word and handles the bits above. The period and the shutdown delay are kernel tunables, not
-hardware. The poll period reads as one minute at a 100 Hz clock tick. That clock rate is inferred.
+hardware. The poll period reads as one minute at a 100 Hz clock tick. The 6.5 kernel's parameter header defines
+the tick as 100 per second and the poll thread multiplies its period tunable (in seconds) by that
+constant, so one minute is 6000 ticks. Software expectation: the 6.5.30 image's own multiplier was not
+re-read, and the tunable's default is a kernel configuration value, not hardware.
 When bit 0 or bit 3 first sets, the kernel asks init for an orderly shutdown, and if the system is
 still up two minutes later it sends the module-controller reset text command and, if that fails,
 writes a warm reset to the Hub port-reset register. The sequence is what the kernel does
@@ -183,7 +205,7 @@ The cabinet itself and how the IP27 PROM finds it are in [../../platforms/ip27/g
 | What sets bits 1 and 2 | The kernel gives both the same text, so software cannot tell them apart | The cabinet controller's firmware, or SGI service documentation for the cabinet |
 | Meaning of bits 7 to 15 | Whether the word carries more than the software reads | A capture from a cabinet in a state that sets them |
 | Reset value and writes | Whether the word survives a reset and whether software writes it | A capture straight after cabinet power-up, and the write path if one exists |
-| What address bits 31 to 24 equal to `0xe0` select in the kernel's read of the Crossbow identification word, where the BASEIO PROM's has none | Whether a model must answer the identification word at both addresses | A public Hub address-space description, or a read through each form on a real node |
+| What the rest of the chip select returns, and what a write does | Whether a model may leave the other offsets unmapped | The cabinet controller's firmware, or a read of the other offsets on a real cabinet |
 | What part `0xd000` is | Which Crossbow-class chip the BASEIO PROM also accepts | A public header or specification naming the part |
 
 ## Sources
