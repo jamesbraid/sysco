@@ -1,13 +1,13 @@
 // @generated from devices/gigachannel_status/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 ee566930c4b86a09f275cf0138498a1a07abc638aef6494157e6b78cbc9f3bbc
+// input sha256 b777127155cca30b052993c1201e2a7c9e156b771da0fb11b601fec148f08c0e
 // GIGAchannel cabinet system-controller status word, as IRIX and the BASEIO PROM read it
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
 #![cfg_attr(rustfmt, rustfmt_skip)]
 
-/// Cabinet status word, read at STATUS_OFFSET within the widget-8 window of the node's Hub. Software only reads it. No software writes it in the images r (inferred)
+/// Cabinet status word, read at STATUS_OFFSET within the widget-8 window of the node's Hub I/O space (the cabinet Bridge). Software only reads it. No sof (inferred)
 pub mod status {
     pub const WIDTH: u32 = 16;
     pub mod redundant_supply { // bits 6:6, inferred

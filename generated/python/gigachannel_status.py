@@ -1,7 +1,7 @@
 """generated from devices/gigachannel_status/registers.toml by defs-gen - do not edit, change the source
 SPDX-License-Identifier: BSD-3-Clause
 defs-gen 5
-input sha256 ee566930c4b86a09f275cf0138498a1a07abc638aef6494157e6b78cbc9f3bbc
+input sha256 b777127155cca30b052993c1201e2a7c9e156b771da0fb11b601fec148f08c0e
 GIGAchannel cabinet system-controller status word, as IRIX and the BASEIO PROM read it"""
 
 UNIT = 'gigachannel_status'
