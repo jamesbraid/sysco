@@ -1,7 +1,7 @@
 """generated from devices/mpc8xx/registers.toml by defs-gen - do not edit, change the source
 SPDX-License-Identifier: BSD-3-Clause
 defs-gen 5
-input sha256 ae308f69e1ebe58401efce7d831bc1c6bc5196adc46fd7082f7a71575f008914
+input sha256 75246539513fe0bdc7f4ef6755cf395ef88dcda7dc4711aa2ceda43cbf98a0bb
 start-up values of the PowerPC communications controller on the L2 board"""
 
 UNIT = 'mpc8xx'

@@ -2,7 +2,7 @@
  * change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 ae308f69e1ebe58401efce7d831bc1c6bc5196adc46fd7082f7a71575f008914 */
+/* input sha256 75246539513fe0bdc7f4ef6755cf395ef88dcda7dc4711aa2ceda43cbf98a0bb */
 /* start-up values of the PowerPC communications controller on the L2 board */
 #ifndef M8X_GEN_H
 #define M8X_GEN_H
@@ -48,9 +48,9 @@
 #define M8X_BRGC1_OFFSET                             0x9f0u /* inferred */
 
 /*
- * Clock and reset registers written by the reset code; the multiplication
- * factor and
- * division fields were not decoded.
+ * Clock and reset registers written by the reset code; the fields are decoded
+ * from the manual
+ * in README.md (Decoded start-up values).
  */
 /* sccr: rw32, space mpc8xx_clk, reset unknown */
 #define M8X_SCCR_OFFSET                              0x280u /* established */
@@ -63,8 +63,8 @@
  * banks, written
  * from a 14-word table (banks 1 to 7) and, for bank 0, built and stored by the
  * reset code. The
- * width, base, mask and timing fields of the two registers were not decoded
- * here.
+ * width, base, mask and timing fields are decoded from the manual's layouts in
+ * README.md (the memory banks table).
  */
 /* br0: rw32, space mpc8xx_cs, reset unknown */
 #define M8X_BR0_OFFSET                               0x100u /* established */
@@ -167,10 +167,11 @@
  * with its low two
  * bits cleared, and bit 0 is set only when the bus number is not 0. The widths
  * of the bus and
- * device-and-function arguments were not read, so those two field extents are
- * inferred from
- * the usual layout; the register number mask and the type bit follow from the
- * code.
+ * device-and-function arguments were not read in the image, so those two field
+ * extents are inferred;
+ * the public Linux QSpan driver builds the word the same way (bus in bits 23 to
+ * 16, device and function in bits 15 to 8); the register number mask and the
+ * type bit follow from the code.
  */
 /* cfg_addr: rw32, space mpc8xx_pcib, reset unknown */
 #define M8X_CFG_ADDR_OFFSET                          0x500u /* established */
@@ -229,8 +230,8 @@
  * register), then issues
  * run commands: one at array address 0x2d, eight at 0x30, then the address
  * register is set
- * and one run at 0x13 is issued. The meaning of the machine mode fields was not
- * decoded.
+ * and one run at 0x13 is issued. The machine mode fields are decoded from the
+ * manual in README.md (Decoded start-up values).
  */
 /* mar: rw32, space mpc8xx_upm, reset unknown */
 #define M8X_MAR_OFFSET                               0x164u /* established */

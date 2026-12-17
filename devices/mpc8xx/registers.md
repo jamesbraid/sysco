@@ -1,7 +1,7 @@
 <!-- generated from devices/mpc8xx/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 ae308f69e1ebe58401efce7d831bc1c6bc5196adc46fd7082f7a71575f008914 -->
+<!-- input sha256 75246539513fe0bdc7f4ef6755cf395ef88dcda7dc4711aa2ceda43cbf98a0bb -->
 
 # start-up values of the PowerPC communications controller on the L2 board
 
@@ -9,8 +9,9 @@ Start-up values of the PowerPC communications controller on the L2 board: the va
 reset code and its second stage write to the machine state register, the clock and reset
 registers, the serial-management channel parameter page and the PCI bridge. Register offsets are
 from the internal memory map base. The register and field names are the public Linux headers';
-the firmware's own reading of each field was not decoded, so the layouts of the clock registers
-and the bridge are not given. A value is established when the image writes it as stated.
+the firmware's own reading of each field was not decoded. The clock-register, system-interface and
+memory-controller layouts are decoded from the manual in README.md; the bridge's layout is not
+given. A value is established when the image writes it as stated.
 
 Unit `mpc8xx`, macro prefix `M8X`.
 
@@ -110,8 +111,8 @@ wrapper's clock word is 50,000,000, which gives the quotient 81 and the value 0x
 
 ### Register `sccr`
 
-Clock and reset registers written by the reset code; the multiplication factor and
-division fields were not decoded.
+Clock and reset registers written by the reset code; the fields are decoded from the manual
+in README.md (Decoded start-up values).
 
 ### Register `plprcr`
 
@@ -119,7 +120,7 @@ division fields were not decoded.
 
 Memory controller banks: the base and option register of each of the eight banks, written
 from a 14-word table (banks 1 to 7) and, for bank 0, built and stored by the reset code. The
-width, base, mask and timing fields of the two registers were not decoded here.
+width, base, mask and timing fields are decoded from the manual's layouts in README.md (the memory banks table).
 
 ### Register `or0`
 
@@ -186,8 +187,8 @@ it. The address register is loaded first, then the data register is read or writ
 data offset plus the byte lane (byte, halfword and word accesses). The address word is built
 from the bus number, the device and function byte and the register number with its low two
 bits cleared, and bit 0 is set only when the bus number is not 0. The widths of the bus and
-device-and-function arguments were not read, so those two field extents are inferred from
-the usual layout; the register number mask and the type bit follow from the code.
+device-and-function arguments were not read in the image, so those two field extents are inferred;
+the public Linux QSpan driver builds the word the same way (bus in bits 23 to 16, device and function in bits 15 to 8); the register number mask and the type bit follow from the code.
 
 ### Register `cfg_data`
 
@@ -224,7 +225,7 @@ Memory controller timing and the user-programmable machine A. The second stage w
 periodic timer prescaler and the machine mode register, loads 64 array words through the
 data register (each followed by a store of its index to the command register), then issues
 run commands: one at array address 0x2d, eight at 0x30, then the address register is set
-and one run at 0x13 is issued. The meaning of the machine mode fields was not decoded.
+and one run at 0x13 is issued. The machine mode fields are decoded from the manual in README.md (Decoded start-up values).
 
 ### Register `mcr`
 
@@ -302,7 +303,7 @@ the PowerPC architecture's.
 | `MCR_RUN_LAST` | 0x80002013 | established |  | one store, after the address register |
 | `MCR_RUN_SECOND` | 0x80002030 | established |  | eight stores |
 | `MPTPR_START_VALUE` | 0x200 | established |  |  |
-| `MSR_RESET_VALUE` | 0x1002 | established |  |  |
+| `MSR_RESET_VALUE` | 0x1002 | established |  | the value the reset code writes; not the part's own reset state, which README.md gives |
 | `OR0_START_VALUE` | 0xff800940 | established |  |  |
 | `OR1_START_VALUE` | 0xff000400 | established |  |  |
 | `OR2_START_VALUE` | 0xfffe0938 | established |  |  |

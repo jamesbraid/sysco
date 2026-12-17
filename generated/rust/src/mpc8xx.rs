@@ -1,7 +1,7 @@
 // @generated from devices/mpc8xx/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 ae308f69e1ebe58401efce7d831bc1c6bc5196adc46fd7082f7a71575f008914
+// input sha256 75246539513fe0bdc7f4ef6755cf395ef88dcda7dc4711aa2ceda43cbf98a0bb
 // start-up values of the PowerPC communications controller on the L2 board
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -27,7 +27,7 @@ pub mod brgc1 {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x9f0;
 }
-/// Clock and reset registers written by the reset code; the multiplication factor and division fields were not decoded. (established)
+/// Clock and reset registers written by the reset code; the fields are decoded from the manual in README.md (Decoded start-up values). (established)
 pub mod sccr {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x280;
