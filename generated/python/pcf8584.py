@@ -1,7 +1,7 @@
 """generated from devices/pcf8584/registers.toml by defs-gen - do not edit, change the source
 SPDX-License-Identifier: BSD-3-Clause
 defs-gen 5
-input sha256 26d3da7fa19f4c7dc8f9862789b781ef6985e363caad44774a9252704a5c1eaa
+input sha256 7accdd286d87789aeba54550c84a2a37c3daf898f0e79e87f069161a3bfe1c69
 control bits and clock-control fields of the PCF8584 I2C-bus controller"""
 
 UNIT = 'pcf8584'
@@ -10,7 +10,7 @@ WORDS = {}
 FIELDS = {}
 ENUMS = {}
 FIELD_ENUM = {}
-CONSTANTS = {'CLOCK_OSC_12MHZ': {'value': 28, 'count': 1, 'stride': 1}, 'CLOCK_OSC_3MHZ': {'value': 0, 'count': 1, 'stride': 1}, 'CLOCK_OSC_4_43MHZ': {'value': 16, 'count': 1, 'stride': 1}, 'CLOCK_OSC_6MHZ': {'value': 20, 'count': 1, 'stride': 1}, 'CLOCK_OSC_8MHZ': {'value': 24, 'count': 1, 'stride': 1}, 'CLOCK_SCL_11KHZ': {'value': 2, 'count': 1, 'stride': 1}, 'CLOCK_SCL_1_5KHZ': {'value': 3, 'count': 1, 'stride': 1}, 'CLOCK_SCL_45KHZ': {'value': 1, 'count': 1, 'stride': 1}, 'CLOCK_SCL_90KHZ': {'value': 0, 'count': 1, 'stride': 1}, 'CTRL_ES1': {'value': 32, 'count': 1, 'stride': 1}, 'CTRL_ESO': {'value': 64, 'count': 1, 'stride': 1}, 'CTRL_PIN': {'value': 128, 'count': 1, 'stride': 1}, 'OWN_ADDRESS_MASK': {'value': 127, 'count': 1, 'stride': 1}}
+CONSTANTS = {'CLOCK_OSC_12MHZ': {'value': 28, 'count': 1, 'stride': 1}, 'CLOCK_OSC_3MHZ': {'value': 0, 'count': 1, 'stride': 1}, 'CLOCK_OSC_4_43MHZ': {'value': 16, 'count': 1, 'stride': 1}, 'CLOCK_OSC_6MHZ': {'value': 20, 'count': 1, 'stride': 1}, 'CLOCK_OSC_8MHZ': {'value': 24, 'count': 1, 'stride': 1}, 'CLOCK_SCL_11KHZ': {'value': 2, 'count': 1, 'stride': 1}, 'CLOCK_SCL_1_5KHZ': {'value': 3, 'count': 1, 'stride': 1}, 'CLOCK_SCL_45KHZ': {'value': 1, 'count': 1, 'stride': 1}, 'CLOCK_SCL_90KHZ': {'value': 0, 'count': 1, 'stride': 1}, 'CTRL_ACK': {'value': 1, 'count': 1, 'stride': 1}, 'CTRL_ENI': {'value': 8, 'count': 1, 'stride': 1}, 'CTRL_ES1': {'value': 32, 'count': 1, 'stride': 1}, 'CTRL_ES2': {'value': 16, 'count': 1, 'stride': 1}, 'CTRL_ESO': {'value': 64, 'count': 1, 'stride': 1}, 'CTRL_PIN': {'value': 128, 'count': 1, 'stride': 1}, 'CTRL_STA': {'value': 4, 'count': 1, 'stride': 1}, 'CTRL_STO': {'value': 2, 'count': 1, 'stride': 1}, 'OWN_ADDRESS_MASK': {'value': 127, 'count': 1, 'stride': 1}, 'STAT_AAS': {'value': 4, 'count': 1, 'stride': 1}, 'STAT_BER': {'value': 16, 'count': 1, 'stride': 1}, 'STAT_BNB': {'value': 1, 'count': 1, 'stride': 1}, 'STAT_LAB': {'value': 2, 'count': 1, 'stride': 1}, 'STAT_LRB': {'value': 8, 'count': 1, 'stride': 1}, 'STAT_STS': {'value': 32, 'count': 1, 'stride': 1}}
 TESTS = []
 
 

@@ -48,8 +48,9 @@ The Hub driver selects only own address, clock control and data; it never writes
 register (established, IRIX 6.5.7 Hub driver). The clock register is always programmed to `0x1c`: 12 MHz main
 clock, 90 kHz SCL.
 
-The control bits used with this table are PIN at `0x80`, ESO at `0x40` and ES1 at `0x20`
-(inferred). ES2 is the next bit down, `0x10` (table 4 bit order: PIN, ESO, ES1, ES2, ENI, STA, STO, ACK).
+The control bits used with this table are PIN at `0x80`, ESO at `0x40` and ES1 at `0x20`: the values are the Hub driver's
+constants (established, IRIX 6.5.7), and what the chip does with each is the specification's (inferred). ES2 is the next bit
+down, `0x10` (table 4 bit order: PIN, ESO, ES1, ES2, ENI, STA, STO, ACK).
 
 ## Own address and transaction addresses
 
@@ -70,9 +71,11 @@ The clock-control register packs two fields.
   `0x1c` for 12 MHz.
 - SCL bus speed: `0x00` for 90 kHz, `0x01` for 45 kHz, `0x02` for 11 kHz and `0x03` for 1.5 kHz.
 
-The Origin 2000 owner's guide is said to describe the management link as 100 kbit/s, with 90 kHz the
-nearest setting the chip offers. The guide's text could not be reached in this pass, so the 100 kbit/s
-figure is unverified for that book; the Origin 2000 owner's guides (007-3453-002, 007-3456-003) also list an I2C link at 100 kbit/s to Hub I/O space on each node board, which is consistent with the 90 kHz setting being the nearest the chip offers (software expectation, manual statement; these are Origin 2000 manuals, so it is a family-level statement, not a check against the Origin 200).
+The Origin 2000 deskside and rackmount owner's guides (007-3453-002 and 007-3456-003, the module system
+controller's feature list) describe a 100-Kbps bidirectional path between the controller, the midplane and the Hub I/O
+space of each node board, which they call the I2C interface. That is consistent with the 90 kHz setting being the nearest
+the chip offers (software expectation, manual statement; these are Origin 2000 manuals, so it is a family-level
+statement, not a check against the Origin 200).
 
 ## Bus liveness probe
 

@@ -1,7 +1,7 @@
 // @generated from devices/ and formats/ by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 9ea1196f42100bafd49673b24a008994f954e3d2b1b84c8c8d74f38811cca4b9
+// input sha256 9c09576bc2224c463e4af8f5e1ff9246e8a8b8f8fd98449df380cc63b64a3d72
 #![no_std]
 #![cfg_attr(rustfmt, rustfmt_skip)]
 pub mod elsc_host;

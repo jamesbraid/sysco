@@ -1,7 +1,7 @@
 <!-- generated from devices/pcf8584/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 26d3da7fa19f4c7dc8f9862789b781ef6985e363caad44774a9252704a5c1eaa -->
+<!-- input sha256 7accdd286d87789aeba54550c84a2a37c3daf898f0e79e87f069161a3bfe1c69 -->
 
 # control bits and clock-control fields of the PCF8584 I2C-bus controller
 
@@ -9,7 +9,9 @@ Bit values and field codes of the Philips PCD8584 / PCF8584 I2C-bus controller, 
 uses to reach the module system controller on the management bus. The register selection is set by
 control bits, not by offsets, so the table of selections is in devices/pcf8584/README.md. Each value is the
 chip's public register layout as summarised in the source notes; the values were checked against the Philips product
-specification of 21 Oct 1997 (tables 2 to 5); they stay inferred because no shipped image programs them here.
+specification of 21 Oct 1997 (tables 2 to 5); the chip meanings stay inferred. The values the Hub driver uses (the control-bit and status-bit
+values, and 12 MHz with 90 kHz) are the driver's own constants, established from the IRIX 6.5.7 source; no
+shipped binary was read for them.
 
 Unit `pcf8584`, macro prefix `PCF8584`.
 
@@ -19,7 +21,7 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 
 | Constant | Value | Grade | Source | Description |
 |---|---|---|---|---|
-| `CLOCK_OSC_12MHZ` | 0x1c | inferred |  | clock-control field: main oscillator 12 MHz |
+| `CLOCK_OSC_12MHZ` | 0x1c | established |  | clock-control field: main oscillator 12 MHz |
 | `CLOCK_OSC_3MHZ` | 0x0 | inferred |  | clock-control field: main oscillator 3 MHz |
 | `CLOCK_OSC_4_43MHZ` | 0x10 | inferred |  | clock-control field: main oscillator 4.43 MHz |
 | `CLOCK_OSC_6MHZ` | 0x14 | inferred |  | clock-control field: main oscillator 6 MHz |
@@ -27,8 +29,19 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 | `CLOCK_SCL_11KHZ` | 0x2 | inferred |  | clock-control SCL select 2: bus speed 11 kHz |
 | `CLOCK_SCL_1_5KHZ` | 0x3 | inferred |  | clock-control SCL select 3: bus speed 1.5 kHz |
 | `CLOCK_SCL_45KHZ` | 0x1 | inferred |  | clock-control SCL select 1: bus speed 45 kHz |
-| `CLOCK_SCL_90KHZ` | 0x0 | inferred |  | clock-control SCL select 0: bus speed 90 kHz |
-| `CTRL_ES1` | 0x20 | inferred |  | control register bit 5, register select 1; with ESO set, ES1 set selects the long-distance (4-wire) mode, in which only S0 and S1 are addressable |
-| `CTRL_ESO` | 0x40 | inferred |  | control register bit 6; serial interface enable; with it clear, ES1 and ES2 choose the own-address, clock-control or interrupt-vector register |
-| `CTRL_PIN` | 0x80 | inferred |  | control register bit 7, PIN (pending interrupt not, active low); writing one resets the status bits |
+| `CLOCK_SCL_90KHZ` | 0x0 | established |  | clock-control SCL select 0: bus speed 90 kHz |
+| `CTRL_ACK` | 0x1 | established |  | control register bit 0, send acknowledge as a master receiver |
+| `CTRL_ENI` | 0x8 | established |  | control register bit 3, interrupt output enable; the driver defines it and never sets it |
+| `CTRL_ES1` | 0x20 | established |  | control register bit 5, register select 1; with ESO set, ES1 set selects the long-distance (4-wire) mode, in which only S0 and S1 are addressable |
+| `CTRL_ES2` | 0x10 | established |  | control register bit 4, register select 2; the driver never sets it |
+| `CTRL_ESO` | 0x40 | established |  | control register bit 6; serial interface enable; with it clear, ES1 and ES2 choose the own-address, clock-control or interrupt-vector register |
+| `CTRL_PIN` | 0x80 | established |  | control register bit 7, PIN (pending interrupt not, active low); writing one resets the status bits |
+| `CTRL_STA` | 0x4 | established |  | control register bit 2, generate START |
+| `CTRL_STO` | 0x2 | established |  | control register bit 1, generate STOP |
 | `OWN_ADDRESS_MASK` | 0x7f | inferred |  | own-address register: seven-bit address in the low bits; the chip shifts it left one bit on the wire, as transaction addresses are shifted |
+| `STAT_AAS` | 0x4 | established |  | status register bit 2, addressed as a slave; a transfer is refused if it is set |
+| `STAT_BER` | 0x10 | established |  | status register bit 4, bus error; a transfer is refused if it is set |
+| `STAT_BNB` | 0x1 | established |  | status register bit 0, bus not busy (one is idle) |
+| `STAT_LAB` | 0x2 | established |  | status register bit 1, arbitration lost; a transfer is refused if it is set |
+| `STAT_LRB` | 0x8 | established |  | status register bit 3, last received bit (a NAK reads one) while AAS is clear; also AD0, the general-call flag, while AAS is set |
+| `STAT_STS` | 0x20 | established |  | status register bit 5, stop detected in slave receiver mode; the Hub driver does not test it |
