@@ -118,11 +118,19 @@ I/O board get.
   chunks.
 - An interrupt on 0xe9 raised when a subchannel has received data or can accept more.
 - On the console node, one event subchannel that can deliver the record above.
-- The bytes behind the pipe, the IRouter packet format, are the controller's own protocol: user-space tools build it
-  (the `sgil1` USB driver and `l2cmd` of the Altix support disc, whose source is held as a file set in
-  `references/irix-files.md`), and its grammar is **unknown** in this repository. Route: read the IRouter framing in
-  the `l2cmd` and `libsnxsc` binaries of that disc and compare it with the firmware's chunked request frames
-  ([chunked-request-frames.md](chunked-request-frames.md)).
+- The bytes behind the pipe, the IRouter packet format, are the controller's own protocol. Part of the firmware side
+  is read. In the L1 1.44.0 image, the reliable-write routine converts each frame to wire order before writing it,
+  and the read routine converts each incoming frame from the order in its byte-order variable, which the L2's
+  `IRouterInit` sets to 1. These conversions are established; that order 1 is network order is a hint from the
+  routines used. The 1.44.0 image does not export the write routine, so its send route is unread. See
+  [the L1 router-frame notes](arm-l1-serial-and-flash.md#router-frames-the-controller-firmware-source-unit-54)
+  and [the L2 router packet](../l2/router-packet.md).
+- The host side is **unknown**. No page here reads the ICE 3.23 host tools (`usr/sbin/l1cmd` and `usr/sbin/l2cmd` of
+  `snxsc_firmware` 1.60.4, x86_64; see [references/irix-files.md](../../../references/irix-files.md)). Settled by: in
+  those two binaries and any library they link, the IRouter read and write routines. For each, record
+  whether the frame passes a byte-order conversion, to which order, and at which call. Compare the result with the
+  order-1 conversion above. The firmware's chunked request frames, for comparison, are in
+  [chunked-request-frames.md](chunked-request-frames.md).
 
 ## Unknown
 
