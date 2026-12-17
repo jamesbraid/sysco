@@ -2,7 +2,7 @@
  * edit, change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 f40c8069cf206dd202be1efbfe00850726961a4bbeee0813af4e5c37f1ebe72c */
+/* input sha256 ebe8ed28960a242a86e00b2683ac35dd3b87c02cc6b7e722f62cea50058f1dee */
 /* GIGAchannel cabinet system-controller status word, as IRIX and the BASEIO
  * PROM read it */
 #ifndef GCSTATUS_GEN_H
@@ -51,13 +51,22 @@
 /* word XBOW_ID: 32 bits; shipped IRIX kernel and BASEIO PROM images, read by
  * disassembly: software expectation */
 #define GCSTATUS_XBOW_ID_WIDTH                       32 /* inferred */
-#define GCSTATUS_XBOW_ID_PART_SHIFT                  12 /* inferred */
+#define GCSTATUS_XBOW_ID_REVISION_SHIFT              28 /* established */
+#define GCSTATUS_XBOW_ID_REVISION_MASK               0xfu
+#define GCSTATUS_XBOW_ID_REVISION_INPLACE (GCSTATUS_XBOW_ID_REVISION_MASK << GCSTATUS_XBOW_ID_REVISION_SHIFT)
+#define GCSTATUS_XBOW_ID_PART_SHIFT                  12 /* established */
 #define GCSTATUS_XBOW_ID_PART_MASK                   0xffffu
 #define GCSTATUS_XBOW_ID_PART_INPLACE (GCSTATUS_XBOW_ID_PART_MASK << GCSTATUS_XBOW_ID_PART_SHIFT)
+#define GCSTATUS_XBOW_ID_MANUFACTURER_SHIFT          1 /* established */
+#define GCSTATUS_XBOW_ID_MANUFACTURER_MASK           0x7ffu
+#define GCSTATUS_XBOW_ID_MANUFACTURER_INPLACE (GCSTATUS_XBOW_ID_MANUFACTURER_MASK << GCSTATUS_XBOW_ID_MANUFACTURER_SHIFT)
+#define GCSTATUS_XBOW_ID_ALWAYS_ONE_SHIFT            0 /* established */
+#define GCSTATUS_XBOW_ID_ALWAYS_ONE_MASK             0x1u
+#define GCSTATUS_XBOW_ID_ALWAYS_ONE_INPLACE (GCSTATUS_XBOW_ID_ALWAYS_ONE_MASK << GCSTATUS_XBOW_ID_ALWAYS_ONE_SHIFT)
 
 #define GCSTATUS_STATUS_OFFSET                       0xe00000u /* inferred */
 #define GCSTATUS_WIDGET0_ID_OFFSET                   0xe0000004u /* inferred */
 #define GCSTATUS_XBOW_PART_KERNEL                    0x0u /* inferred */
-#define GCSTATUS_XBOW_PART_PROM                      0xd000u /* inferred */
+#define GCSTATUS_XBOW_PART_PROM                      0xd000u /* established */
 
 #endif /* GCSTATUS_GEN_H */

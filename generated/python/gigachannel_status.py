@@ -1,13 +1,13 @@
 """generated from devices/gigachannel_status/registers.toml by defs-gen - do not edit, change the source
 SPDX-License-Identifier: BSD-3-Clause
 defs-gen 5
-input sha256 f40c8069cf206dd202be1efbfe00850726961a4bbeee0813af4e5c37f1ebe72c
+input sha256 ebe8ed28960a242a86e00b2683ac35dd3b87c02cc6b7e722f62cea50058f1dee
 GIGAchannel cabinet system-controller status word, as IRIX and the BASEIO PROM read it"""
 
 UNIT = 'gigachannel_status'
 REGISTERS = {}
 WORDS = {'STATUS': {'width': 16, 'grade': 'inferred'}, 'XBOW_ID': {'width': 32, 'grade': 'inferred'}}
-FIELDS = {'STATUS': {'redundant_supply': (6, 6), 'manufacturing_mode': (5, 5), 'redundancy_lost': (4, 4), 'event_3': (3, 3), 'event_2': (2, 2), 'event_1': (1, 1), 'blower_failure': (0, 0)}, 'XBOW_ID': {'part': (27, 12)}}
+FIELDS = {'STATUS': {'redundant_supply': (6, 6), 'manufacturing_mode': (5, 5), 'redundancy_lost': (4, 4), 'event_3': (3, 3), 'event_2': (2, 2), 'event_1': (1, 1), 'blower_failure': (0, 0)}, 'XBOW_ID': {'revision': (31, 28), 'part': (27, 12), 'manufacturer': (11, 1), 'always_one': (0, 0)}}
 ENUMS = {}
 FIELD_ENUM = {}
 CONSTANTS = {'STATUS_OFFSET': {'value': 14680064, 'count': 1, 'stride': 1}, 'WIDGET0_ID_OFFSET': {'value': 3758096388, 'count': 1, 'stride': 1}, 'XBOW_PART_KERNEL': {'value': 0, 'count': 1, 'stride': 1}, 'XBOW_PART_PROM': {'value': 53248, 'count': 1, 'stride': 1}}

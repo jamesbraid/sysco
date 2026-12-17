@@ -1,14 +1,14 @@
 <!-- generated from devices/gigachannel_status/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 f40c8069cf206dd202be1efbfe00850726961a4bbeee0813af4e5c37f1ebe72c -->
+<!-- input sha256 ebe8ed28960a242a86e00b2683ac35dd3b87c02cc6b7e722f62cea50058f1dee -->
 
 # GIGAchannel cabinet system-controller status word, as IRIX and the BASEIO PROM read it
 
 The 16-bit status word that the GIGAchannel expansion cabinet presents to the node it hangs off, read
 by the IRIX kernel and by the BASEIO PROM. The word sits in the cabinet Bridge's external-flash port
 (second chip select), which is widget 8 behind the cabinet's Crossbow. Nothing in the held images writes it, so the bit meanings below are
-the software's reading only. Every item is graded inferred here because this scheme has no software-expectation grade; the README rates each bit as a software expectation. The reset value is unknown; a model with no redundant
+the software's reading only. The status bits are graded inferred here because this scheme has no software-expectation grade; the README rates each bit as a software expectation. The Crossbow identification word's layout and the part values are graded established. The reset value is unknown; a model with no redundant
 supply fitted should answer 0, an approximation.
 
 Unit `gigachannel_status`, macro prefix `GCSTATUS`.
@@ -43,13 +43,16 @@ Identification word of the Crossbow, read through each node's Hub at the widget-
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
-| 27:12 | `part` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Part field. The kernel accepts only zero; the BASEIO PROM also accepts the value in the constant below. The PROM shifts the word right by 12, keeps the low 16 bits and compares the result with zero and with the constant below (BASEIO PROM 6.156); the kernel masks the same field and compares it with zero. |
+| 31:28 | `revision` | established |  |  | Revision of the Crossbow, counting from 1. No cabinet code here reads it. The kernel's Crossbow driver reads it and warns for values 0 and 1 only; the README has the decode. |
+| 27:12 | `part` | established |  |  | Part field. The kernel accepts only zero; the BASEIO PROM also accepts the value in the constant below. The PROM shifts the word right by 12, keeps the low 16 bits and compares the result with zero and with the constant below (BASEIO PROM 6.156); the kernel masks the same field and compares it with zero. |
+| 11:1 | `manufacturer` | established |  |  | Manufacturer identity, zero in the XBridge crossbar's register. No cabinet code reads it. |
+| 0 | `always_one` | established |  |  | Reads as 1, as in the JTAG device identification format. No cabinet code reads it. |
 
 ## Constants
 
 | Constant | Value | Grade | Source | Description |
 |---|---|---|---|---|
 | `STATUS_OFFSET` | 0xe00000 | inferred | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Offset of the status word within the widget-8 window of the node's Hub I/O window. |
-| `WIDGET0_ID_OFFSET` | 0xe0000004 | inferred | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Offset of the Crossbow identification word within the node's Hub I/O window. |
+| `WIDGET0_ID_OFFSET` | 0xe0000004 | inferred | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Offset of the Crossbow identification word through the Hub top big I/O window (window 6), the form the IRIX kernel uses. The BASEIO PROM reaches the same word at offset 0x4 through small window 0. Both are one register at widget offset 4. |
 | `XBOW_PART_KERNEL` | 0x0 | inferred | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Part field the IRIX kernel accepts as a Crossbow. |
-| `XBOW_PART_PROM` | 0xd000 | inferred | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Second part field the BASEIO PROM accepts as a Crossbow. |
+| `XBOW_PART_PROM` | 0xd000 | established |  | Second part field the BASEIO PROM accepts as a Crossbow. It is the part number of the crossbar built into the XBridge ASIC (XBridge ASIC specification revision 0.5, section 4.3.8; public Linux names it XXBOW_WIDGET_PART_NUM). |

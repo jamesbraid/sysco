@@ -55,11 +55,29 @@ software assumes the hardware does. *Inferred*: a reasoned reading from partial 
   literal `0x9200_0000_e000_0004` in the image);
   that the Hub treats the two forms alike is a software expectation. The part field is bits 27 to 12. The kernel accepts part zero only. The BASEIO PROM 6.156 reads the word through a routine that
   catches a bus error and returns -1 for it, shifts the word right by 12, keeps the low 16 bits and
-  accepts the result when it is `0` or `0xd000` (compare at `0xc000000011c4a85c` to
-  `0xc000000011c4a874`). So `0xd000` is a value of the part field, not of the whole word: the word
+  accepts the result when it is `0` or `0xd000` (routine at `0xc000000011c4a84c`, shift at
+  `0xc000000011c4a85c`, compares at `0xc000000011c4a86c` and `0xc000000011c4a874`). So `0xd000` is a value of the part field, not of the whole word: the word
   reads `0x0d00_0xxx` there, with bits 31 to 28 (the revision) ignored. A failed read gives -1, which
-  matches neither value, so the PROM sees no cabinet. Established. What part `0xd000` is, is unknown;
-  a public header or specification naming it would settle that.
+  matches neither value, so the PROM sees no cabinet. Established. Part `0xd000` is the part number of
+  the crossbar built into the XBridge ASIC: that chip's specification (XBridge ASIC Specification,
+  revision 0.5, section 4.3.8, page 71) defines its Crossbow identification register as revision in bits
+  31 to 28 (counting from 1), part `0xD000` in bits 27 to 12, manufacturer `0` in bits 11 to 1 and a
+  constant 1 in bit 0, and public Linux names the value `XXBOW_WIDGET_PART_NUM` ("Xbow in Xbridge").
+  The kernel's Crossbow driver also names codes with part `0xd000` "Xbridge 1.0" and "Xbridge 2.0"
+  (see the revision paragraph below). Established.
+- **Crossbow revision.** Neither cabinet reader looks at bits 31 to 28: the kernel's cabinet test keeps
+  only bits 27 to 12, and so does the PROM's. The kernel's general Crossbow driver does read them when it
+  attaches to widget 0 (IRIX 6.5.30 kernel, attach routine `0xc000000000064c78`). It forms a code from
+  the revision field plus the part field shifted left by 4. A code below 2 prints a level-4 warning,
+  `DOWNREV Crossbow ASIC: rev <name> (code=<n>) at <path>`, and every code from 2 up attaches without
+  a message. The name table has `1.0` for code 1, `1.2` for 3, `1.3` for 4, `2.0` for 5, `Xbridge 1.0` for
+  `0xd0001` and `Xbridge 2.0` for `0xd0002`, and `unknown` otherwise, so code 0 prints `unknown` and
+  code 2 (revision field 2, public Linux's `XBOW_REV_1_1`) has no name but is not warned about. A model that
+  reports revision field 2 is therefore accepted silently by the shipped kernel. Established for the decode
+  and the warning. Which revision a real cabinet's Crossbow carries is unknown; a `hinv -v` or boot log
+  from a real cabinet that lists the Crossbow revision, or the cabinet's Crossbow documentation, would
+  settle it. Whether the IP27 PROM's Crossbow record (its `init_klcfg_xbow` text) keeps the revision field
+  was not traced; the BASEIO PROM holds no Crossbow text.
 - **IP27 PROM.** A byte scan of the IP27 PROM 6.156 payload and of 6.11 found no 64-bit address
   literal, no `lui` of the widget-8 high half and no immediate that forms it. The only hit in 6.11
   is a structure offset that is not an address. It is inferred that the IP27 PROM does not read the
@@ -104,10 +122,10 @@ returns is not reported a second time.
 
 The kernel starts one poll thread per cabinet node at start-up. Each thread waits one period, reads
 the word and handles the bits above. The period and the shutdown delay are kernel tunables, not
-hardware. The poll period reads as one minute at a 100 Hz clock tick. The 6.5 kernel's parameter header defines
-the tick as 100 per second and the poll thread multiplies its period tunable (in seconds) by that
-constant, so one minute is 6000 ticks. Software expectation: the 6.5.30 image's own multiplier was not
-re-read, and the tunable's default is a kernel configuration value, not hardware.
+hardware. The poll period is one minute. The poll loop (`0xc00000000003ff18`) multiplies its period tunable (60 in
+the image) by 100 and hands the result to the kernel's `delay` routine, which converts ticks to time with
+a tick of 10,000,000 ns, so the multiplier and the tick agree and the period is 60 s. Established for the
+loop and `delay` in the 6.5.30 image. The tunable's default is a kernel configuration value, not hardware.
 When bit 0 or bit 3 first sets, the kernel asks init for an orderly shutdown, and if the system is
 still up two minutes later it sends the module-controller reset text command and, if that fails,
 writes a warm reset to the Hub port-reset register. The sequence is what the kernel does
@@ -118,7 +136,7 @@ inferred. The Hub register's bit meanings are not in this repository.
 
 ### What the BASEIO PROM prints for the cabinet supply, exactly
 
-The BASEIO PROM's cabinet-supply line is produced by one routine. It first checks the machine-type word at physical `0x1000_0090`, then reads the node's widget-0 identification word and accepts part `0` or `0xd000` (compare at `0xc000000011c4a84c`). If both pass it loads the status halfword at `(nasid << 32) + 0x9200_0000_08e0_0000` (load at `0xc000000011c4aa94`). With bit 6 set it prints one line, `Redundant Power Supply in Gigachannel unit on Module %M (%s)`, where `%s` is `Lost Redundancy` when bit 4 is set and `Enabled` when bit 4 is clear. With bit 6 clear it prints nothing for the cabinet supply. So there is one line, whose tail follows bit 4, not a separate lost-redundancy line. The path from the `hinv` command to this routine was not traced.
+The BASEIO PROM's cabinet-supply line is produced by one routine. It first checks the machine-type word at physical `0x1000_0090`, then reads the node's widget-0 identification word and accepts part `0` or `0xd000` (the Crossbow test routine at `0xc000000011c4a84c`). If both pass it loads the status halfword at `(nasid << 32) + 0x9200_0000_08e0_0000` (load at `0xc000000011c4aa94`). With bit 6 set it prints one line, `Redundant Power Supply in Gigachannel unit on Module %M (%s)`, where `%s` is `Lost Redundancy` when bit 4 is set and `Enabled` when bit 4 is clear. With bit 6 clear it prints nothing for the cabinet supply. So there is one line, whose tail follows bit 4, not a separate lost-redundancy line. The path from the `hinv` command to this routine was not traced.
 
 Rating: established. Source: BASEIO PROM 6.156 (payload above), code `0xc000000011c4aa4c` to `0xc000000011c4ab20` (routine extends to `0xc000000011c4ab74`), strings at `0xc000000011c91af8`, `0xc000000011c91b38` and `0xc000000011c91b48`.
 
@@ -173,11 +191,11 @@ Rating: established. Source: kernel first-read routine (`0xc00000000003ffd8`) an
 
 The first read, with bit 6 set, adds a hardware-graph edge named `xbox_rps` under the vertex stored at offset `0x5150` of the node's per-node data, and attaches to it, as its `_detail_invent` label, a 16-byte inventory record of class `0x17`. Byte 4 of the record is 1 when bit 4 is clear (redundancy good) and 0 when it is set; the word at offset `0xc` is 1. 
 
-The vertex at offset `0x5150` is the node vertex that the kernel marks when it builds the node's hardware-graph entry. That entry is added at the board path of the node's board, which the kernel formats as the module, `slot`, the slot name and `node`. So the edge is expected at `/hw/module/<module>/slot/n<slot>/node/xbox_rps`, for example `/hw/module/1/slot/n1/node/xbox_rps`. The kernel's module-name expansion in that format was not traced, so the exact spelling of the module part is inferred.
+The vertex at offset `0x5150` is the node vertex that the kernel marks when it builds the node's hardware-graph entry: the routine that marks a node vertex stores the vertex there. The node-add routine creates that vertex under the hardware-graph root at a path the board-path routine (`0xc00000000001e638`) formats as `module/<module>/slot/<slot name>/node`. The module part comes from the kernel's `%H` print conversion, which expands to `module/` and the decimal module number (the `%M` conversion gives the number alone). The slot name for a node board is `n` and the slot number, because the slot byte has no class bits set. So the edge is `/hw/module/<module>/slot/n<slot>/node/xbox_rps`, for example `/hw/module/1/slot/n1/node/xbox_rps`; the root vertex is the kernel's hardware-graph root, which public naming calls `/hw`. Established for the path format and the slot name, read from the routines named; the module number and slot number of a given node depend on the machine's configuration.
 
 Class `0x17` is the shipped inventory header's redundant power source class (`INV_RPS`), whose record carries a flag byte at offset 4 (enabled), the class word at offset 8 and an "is connected to an xbox" word at offset `0xc`. `hinv` handles that class in one routine (`0x10009a24` in `/sbin/hinv` of the 6.5.30 media). It prints `Redundant Power Supply in <unit>Module <module> (<state>)`. `<unit>` is `Gigachannel unit on ` when the word at offset `0xc` is nonzero and empty otherwise; `<state>` is `Enabled` when byte 4 is 1 and `Lost Redundancy` otherwise. The kernel sets the word at `0xc` to 1, so a cabinet prints `Redundant Power Supply in Gigachannel unit on Module <module> (Enabled)` at first and `(Lost Redundancy)` after bit 4 sets. The BASEIO PROM prints the same text from its own read of the word, with `%M` for the module.
 
-Rating: inferred for the `/hw` path, established for the `hinv` line. Source: kernel first-read routine (`0xc00000000003ffd8`), the hardware-graph helper it calls (`0xc000000000041674`), the node-add and board-path routines (`0xc000000000041a2c`, `0xc00000000001e638`) and `hinv` of the 6.5.30 media (SHA-256 prefix `4f430d6c4da73656`).
+Rating: established for the `/hw` path and the `hinv` line. Source: kernel first-read routine (`0xc00000000003ffd8`), the hardware-graph helper it calls (`0xc000000000041674`), the node-add and board-path routines (`0xc000000000041a2c`, `0xc00000000001e638`), the slot-name routine (`0xc00000000003cc9c`), the node-vertex marking routine (`0xc0000000002c7318`), the print-conversion helper (`0xc00000000001f200`) and `hinv` of the 6.5.30 media (SHA-256 prefix `4f430d6c4da73656`).
 
 ### The warm-reset write address
 
@@ -206,7 +224,7 @@ The cabinet itself and how the IP27 PROM finds it are in [../../platforms/ip27/g
 | Meaning of bits 7 to 15 | Whether the word carries more than the software reads | A capture from a cabinet in a state that sets them |
 | Reset value and writes | Whether the word survives a reset and whether software writes it | A capture straight after cabinet power-up, and the write path if one exists |
 | What the rest of the chip select returns, and what a write does | Whether a model may leave the other offsets unmapped | The cabinet controller's firmware, or a read of the other offsets on a real cabinet |
-| What part `0xd000` is | Which Crossbow-class chip the BASEIO PROM also accepts | A public header or specification naming the part |
+| Which revision a real cabinet's Crossbow reports | Whether a model's revision field matches hardware; the shipped kernel accepts any value from 2 up silently | A `hinv -v` or boot log from a real cabinet that lists the Crossbow revision, or the cabinet's Crossbow documentation |
 
 ## Sources
 
@@ -240,8 +258,8 @@ says otherwise, each is a software expectation.
   vertex and attaches a 16-byte inventory record of class `0x17`; the record's byte 4 is 1 when bit 4 is clear.
   With bit 6 clear it adds nothing. Either way it stores `word & 0x10` in a per-node word that the poller later
   compares with bit 4. The edge is expected at `/hw/module/<module>/slot/n<slot>/node/xbox_rps` and `hinv`
-  prints `Redundant Power Supply in Gigachannel unit on Module <module> (Enabled)` (inferred for the path,
-  established for the line; see [the inventory edge](#the-inventory-edge-and-record-in-full)).
+  prints `Redundant Power Supply in Gigachannel unit on Module <module> (Enabled)` (established; see
+  [the inventory edge](#the-inventory-edge-and-record-in-full)).
 - **Poll thread.** Named `xscd` plus the NASID plus one (`xscd1` for NASID 0), it loops forever: delay, then
   check. The first check is one full period after the thread starts.
 - **Per poll.** The check reads the word with a 16-bit load, keeps the low byte and acts only on set bits 0 to 5
@@ -274,7 +292,7 @@ shutdown-started flag `0xc00000000155df78` and the bit-5 flag `0xc00000000155df7
 
 ## Timing and ordering
 
-The tunables are kernel variables, not hardware (inferred, same reading):
+The tunables are kernel variables, not hardware (values read from the image's data):
 
 | Tunable | Image value | Use |
 |---|---|---|
@@ -283,8 +301,11 @@ The tunables are kernel variables, not hardware (inferred, same reading):
 | `ignore_xsc` (`0xc00000000155ed0c`) | 0 | nonzero disables everything above |
 | `xbox_poll_pri` (`0xc00000000155e800`) | 90 | poll thread priority |
 
-Reading 6000 and 12000 ticks as 60 s and 120 s assumes a 100 Hz clock tick. The word itself has no timing
-contract: it is read, never written, and nothing says how soon after an event the cabinet changes it.
+The poll loop multiplies the first tunable by 100 ticks and `delay` takes a tick as 10 ms, so 6000 ticks is
+60 s (established, `0xc00000000003ff18` and `delay` at `0xc0000000001c7e1c` in the 6.5.30 image). The shutdown
+routine multiplies the second tunable by 100 the same way and passes it to the kernel's `timeout` routine; that
+`timeout` counts the same 10 ms tick is a software expectation, since `timeout` was not read. The word itself
+has no timing contract: it is read, never written, and nothing says how soon after an event the cabinet changes it.
 
 ## Width and byte order
 
@@ -314,9 +335,10 @@ would be settled by the cabinet controller's firmware or the Bridge and Crossbow
   `0xd000`; the IP27 PROM 6.156 accepts both and the IP27 PROM 6.11 `0x0000` only. The BASEIO PROM 6.11 has
   no part test and no status read at all (inferred from a string and instruction scan; see [the word and how
   it is reached](#the-word-and-how-it-is-reached)), so it prints no cabinet supply line. `0x0000` is the
-  Crossbow. What `0xd000` identifies is unknown; would be settled by a public header or specification naming
-  that part.
-- Cabinet Bridge: widget revision 4 (Bridge revision D), from three inventories in the earlier cabinet datasheet.
+  Crossbow and `0xd000` is the crossbar of the XBridge ASIC (see [the Crossbow identity bullet](#the-word-and-how-it-is-reached)).
+  The revision field in bits 31 to 28 is not used by either cabinet reader (see the Crossbow revision bullet there).
+- Cabinet Bridge: widget revision 4 (Bridge revision D), observed in three public inventories (see
+  [the cabinet page](../../platforms/ip27/gigachannel-cabinet.md#cabinet-bridge-revision-and-inventory-positions)).
   Whether the word differs between cabinet revisions is unknown; would be settled by a capture from another
   cabinet revision.
 - Releases read: IRIX 6.5.30 kernel and BASEIO PROM 6.156 read the word; IP27 PROM 6.156 and 6.11 and BASEIO
@@ -330,7 +352,8 @@ would be settled by the cabinet controller's firmware or the Bridge and Crossbow
   Bridge (a Bridge's external-flash window starts at `0xc0_0000`; the window layout is in the public Linux
   Bridge header). The first chip select, at widget 8 offset `0xc0_0000`, is the BASEIO PROM flash that the
   IP27 PROM loads (address form `(own << 32) | ((xbox << 32) + 0x9200_0000_08c0_0000)`; established by
-  disassembly of PROM 6.156, per the earlier cabinet datasheet).
+  disassembly of PROM 6.156; see
+  [the cabinet page](../../platforms/ip27/gigachannel-cabinet.md#the-cabinet-flash-address-the-loader-forms)).
 - The cabinet is one Crossbow and one Bridge with four PCI slots and five XIO slots, joined to an Origin 200 CPU
   module by two XIO cables.
 - The notices suggest the bits come from the cabinet's blower and power-supply sensors through its system
