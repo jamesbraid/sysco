@@ -127,11 +127,11 @@ Messages longer than one frame use request codes `0x3001` (start), `0x3002` (nex
 | `0x000b` | `0xc9ed8` | reply 0, setting 18 (the partition-database flag in the ColdFire L1) | established, in full |
 | `0x000c`, `0x000d` | `0xc8c78`, `0xc8f1c` | attached ports 1 to 4 and 5 and up (`L1CfgGetCfg`) | inferred |
 | `0x000e` | `0xca214` | slab number of the requesting node (`bladeSSHackSlab` when the blade needs the workaround, else a stored byte) | inferred |
-| `0x0010` | `0xca5f4` | processor presence and enable per node: `cpuCount`, `cpuPresent`, `cpuEnabled`; logs `SL REQ: slab%d %d CPUs, %d nodes` | inferred |
+| `0x0010` | `0xca5f4` | processor presence and enable per node: `cpuCount`, `cpuPresent`, `cpuEnabled`; logs `SL REQ: slab%d %d CPUs, %d nodes` | established for the single-slot form (reply order read at both ends, see the reply bodies below); the form for `,` `}` `.` `$` or multi-slot bricks was not read |
 | `0x0011` | `0xcab6c` | scan record (`scancmd_init`, `sn1sc_process_scancmd`) | inferred |
 | `0x0012` | `0xccbdc` | reply 0 and integers from settings `0x7e`, `0x50` and `0x80` (the node's "maximum nodes" query uses this code) | inferred |
 | `0x0013` | `0xca2f8` | for brick types other than `,` `}` `.` `$` with `brickNumSlots` of 1 or less: status 0, integer 0, the stored type character unchanged; otherwise the requesting blade's slot (`bladeSSHackSlot` or the stored slot) and a halfword of its record, logging `L1REQ: s=%d id=0x%04x`, or `-106` and the state when `bladeCheckState` fails. The ColdFire L1 names this code the type character | established for the branch (case block read in Ghidra), inferred for which form an `F` brick takes |
-| `0x0015` | `0xccc80` | reply 0, setting `0xcc` masked with `0x7f` (the node's "sharing mode" query uses this code) | inferred |
+| `0x0015` | `0xccc80` | reply 0, setting `0xcc` masked with `0x7f` (the node's "sharing mode" query uses this code) | established for the reply (setting and mask read in full); what the seven bits mean is the node's label only |
 | `0x0016`, `0x0017` | `0xcccc4`, `0xcceac` | new in 1.62.1: log `APPWT_VAL` and `APPWT_LIMIT` for a slot, settings and `pow`; role unread | located |
 | `0x1001`, `0x1008` | `0xcae2c`, `0xcb00c` | write non-volatile settings (debug switches, the partition-database flag) | inferred |
 | `0x1004`, `0x1005` | `0xcaeb4` | text for the brick display (`displayString`); the node's `sysctl_display_text` sends `0x1005` | established for the call, inferred for the line |
@@ -295,8 +295,8 @@ A handler that never calls `ARG__START` sends no reply at all (`IRouterResponse`
 | `0x0013` | for brick types other than `,` `}` `.` `$` with one slot (the Opus TIO letter `F` with a single slot): two ints, 0 then the brick type character | `brickNumSlots`, `brickGetType()` | established for the branch, inferred that `F` has one slot |
 | `0x000e` | one int: the requester's slab | `SysComGetSlab` of the request's tag (the blade workaround applies only to types `,`, `}`, `.` and `$` or a multi-slot brick) | established for the code, inferred for the value (0 for the one node on the channel) |
 | `0x0009` | one int: the partition | non-volatile setting 14 | established, in full |
-| `0x0015` | one int: the sharing mode | non-volatile setting `0xcc`, masked to 7 bits (mask read in full, see the reply bodies below) | inferred |
-| `0x0010` | two counts, then for each node its processor presence mask and enable mask (single-slot form; the multi-slot form differs) | `cpuCount`, `cpuPresent`, `cpuEnabled`; for IP57 the masks come from the two I/O expanders | inferred; the order of the two counts was not pinned |
+| `0x0015` | one int: the sharing mode | non-volatile setting `0xcc`, masked to 7 bits (mask read in full, see the reply bodies below) | established for the reply value; the name "sharing mode" is the node's label for the code, and the meaning of the seven bits is not read |
+| `0x0010` | two counts, then for each node its processor presence mask and enable mask (single-slot form; the multi-slot form differs) | `cpuCount`, `cpuPresent`, `cpuEnabled`; for IP57 the masks come from the two I/O expanders | established for the single-slot form: status, node count, CPU count, then per node the presence word and the enable word (handler `0xca5f4`, reply code at `0xcaa14`; the node's reader at `0xffae83c0` takes the first integer as the node loop bound). Not read: the form for `,` `}` `.` `$` or multi-slot bricks |
 | `0x1005` | none | text to the display, `displayString`; -100 if the count is 1 or less | established for the shape |
 | `0x100b` | no reply on success | see above | established |
 | `0x0006` | one int, then raw bytes | see the next section | established, in full |
@@ -454,9 +454,9 @@ Independent review of sysco commit `16abc12` (the reply frame, the reply bodies,
 **Findings not fixed.**
 
 1. `0x0001` reply value. The reply is `nvramGet(3)`: the `3` is the selector of a 16-bit setting (bits 23:8 of the word at `+0x1c` of the settings record, read at `0x303b4`), not a value. The code does not say what the field holds; its default (0) and the commands that change it are in [sn2-l1-settings-defaults-1.62.1.md](sn2-l1-settings-defaults-1.62.1.md), which settles the blank-image value. The PROM tests bit 11 of the word it gets back. See the chips boot-sequence review section for the PROM side and the effect of returning the integer 3.
-2. `0x0010` order is fixable from the code and the page says it was not pinned: the single-slot handler (`0xca5f4`; reply code at `0xcaa14`) replies status, node count (`[fp-0x2fc]`, the array size), CPU count (`[fp-0x304]`), then per node the presence word and the enable word; the node's reader at `0xffae83c0` takes the first integer as the node loop bound. Both ends read. The form for `,` `}` `.` `$` or multi-slot bricks is a different shape and was not read.
+2. `0x0010` order (fixed: the table row now says established for the single-slot form). The single-slot handler (`0xca5f4`; reply code at `0xcaa14`) replies status, node count (`[fp-0x2fc]`, the array size), CPU count (`[fp-0x304]`), then per node the presence word and the enable word; the node's reader at `0xffae83c0` takes the first integer as the node loop bound. Both ends read. The form for `,` `}` `.` `$` or multi-slot bricks is a different shape and was not read.
 3. `0x0003` and `0x0013` both return the type through the same `brickGetType` call; that `F` has exactly one slot (which `0x0013` needs for the two-integer form) rests on `brickNumSlots`, not read here.
-4. The `0x0010` row grade (inferred) and the `0x0015` row grade (inferred) are lower than what was read; leave until the author regrades.
+4. The `0x0010` and `0x0015` rows were graded inferred although both were read; the tables now grade them established for what was read.
 
 **Cleared scope.** The reply frame, the reply bodies for `0x0001`, `0x0003`, `0x0013`, `0x000e`, `0x0009`, `0x0015`, `0x100b`, `0x0006`, and module type `F` as read above. Not cleared: `0x0010` for other brick types, the subchannel index table, the ordering of requests, and the contents of the debug-switch field on a deployed machine (the blank-image default is in the settings note).
 

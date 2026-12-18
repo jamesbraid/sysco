@@ -12,7 +12,9 @@ Also looked up as: the module controller's NVRAM, the controller EEPROM, block 7
 Grades on this page. The marker, initialisation, configuration bits and slave rule come from the module controller's
 own firmware source in IRIX 6.5.7, read for this page (established for that release). No controller firmware image of
 any release is held, so whether a later release writes the same bytes is unknown; an image of the controller firmware
-of IRIX 6.5.30 would settle it. Statements marked "earlier datasheet" rest on a reading of IRIX 6.5.7 PROM and
+of IRIX 6.5.30 would settle it. Statements marked "ELSC datasheet" are the "Configuration NVRAM" and PROM
+sections of the Origami datasheet `docs/datasheets/pcf8584-elsc.md` as of Origami commit `93a7d1a993a` (its last full
+revision, before it was cut to a stub). They rest on a reading of IRIX 6.5.7 PROM and
 kernel source and of the 6.5.30 PROM, not re-read for this page; they are rated inferred, or software expectation
 where they describe what the PROM does. The sixteen-byte cache, its offset-12 site and the Origin 200 and Origin 2000
 split in the start-up identity synchronisation were re-read in the IRIX 6.5.7 PROM source for this page and are
@@ -27,7 +29,7 @@ marked below. Runs on an emulated machine are not used.
   is 7-bit `0x57`, page 7 (established, controller source).
 - An Origin 200 module has one store. An Origin 2000 module has one store shared by its four Hubs. In a
   two-module Origin 200 only the master module's controller is active. The store belongs to the controller, not to
-  the node board, BaseIO or midplane (earlier datasheet).
+  the node board, BaseIO or midplane (ELSC datasheet).
 - Unknown: the part, the number of packages and the board that carries them. One 24C16-class part fits the
   addressing. The Origin 2000 Deskside Owner's Guide (007-3453-002) gives the controller's NVRAM as 1024 x 8 bits,
   which conflicts with the 2048 addresses the firmware uses; would be settled by a module-controller parts list,
@@ -54,7 +56,7 @@ Block 7, as named by the public Linux 2.5.0 SN driver and the controller's own c
 | `0x70b` | domain as the Origin 2000 PROM reads it; also the controller's midplane clock-select byte (initialised to `0x78` on the full-clock midplane) | both established for 6.5.7, see below |
 | `0x70c`, `0x70d` | cluster, cell | same definitions, established |
 | `0x70e` to `0x7ff` | reserved for the controller, no known use | the manual reserves all of block 7 (established); that none of these bytes is used is inferred, from no source naming one |
-| `0x000` to `0x6ff` | board inventory log | earlier datasheet, inferred |
+| `0x000` to `0x6ff` | board inventory log | ELSC datasheet, inferred |
 
 The controller source names byte `0x0b` of block 7 the second midplane clock-select store and byte `0x0a` the
 first, while the PROM-side library and the Linux driver call `0x70b` the domain (established for IRIX 6.5.7: both
@@ -95,16 +97,16 @@ fixes that type at `0xc0`, so its fresh store reads `0x78` at `0x70b`; the other
 midplane. The Origin 200 slave controller never initialises its store. The controller then reads byte 7 for the
 fan and auto-power bits, and at start-up byte `0x0b` for the clock select it applies to the midplane.
 
-Unknown: whether an Origin 2000 module's midplane reads as `0xc0` (inferred from the earlier datasheet's
+Unknown: whether an Origin 2000 module's midplane reads as `0xc0` (inferred from the ELSC datasheet's
 reading, not established), and so whether its fresh store holds `0x78` or 0 at `0x70b`; would be settled by a
 POD `scr 0 2048` dump from a surviving Origin 2000 module or the midplane's input-bit wiring.
 
 The IP27 PROM never writes the marker itself (an operator can, with the POD `scw` command) and refuses to read the
-module, partition or switch bytes while the marker is wrong (earlier datasheet).
+module, partition or switch bytes while the marker is wrong (ELSC datasheet).
 
 ## Who reads and writes it
 
-Earlier datasheet, from IRIX 6.5.7 source (inferred here):
+ELSC datasheet, from IRIX 6.5.7 source (inferred here):
 
 - The IP27 PROM reads a sixteen-byte cache of block 7 on its early boot path, before console selection; a failed
   read is tolerated. One start-up site reads offset 12 as the partition.
@@ -127,7 +129,7 @@ Earlier datasheet, from IRIX 6.5.7 source (inferred here):
 
 ## Transactions and errors
 
-Earlier datasheet (inferred here):
+ELSC datasheet (inferred here):
 
 - A store must accept a one-byte write of the word address followed by a repeated START and a one-byte or
   sequential read; a write of the word address and one data byte; and a write of the word address and up to twelve
@@ -145,7 +147,7 @@ Earlier datasheet (inferred here):
 ## Reset values and persistence
 
 The store is non-volatile: its contents survive guest software, resets, controller reset, power-down and power-up
-commands (earlier datasheet, inferred). Nothing resets it. A new store is whatever the controller's first
+commands (ELSC datasheet, inferred). Nothing resets it. A new store is whatever the controller's first
 power-up leaves (above). Unknown: the factory contents outside block 7 bytes 0 to 11; an erased EEPROM usually
 reads `0xff`, but no document here gives the part's state; would be settled by a POD `scr 0 2048` dump from a
 surviving module controller. A slave controller never initialises its store, so a slave module's store has no
