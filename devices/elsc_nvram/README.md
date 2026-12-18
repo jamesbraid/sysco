@@ -79,12 +79,13 @@ controller source, see below). The marker is `0x37` and the password `none` in e
 |---|---|---|---|
 | Origin 200 master | `0x02` | 0 | `0x78` |
 | Origin 200 slave | never initialised, contents unknown | | |
-| Origin 2000 module | 0 | 0 | `0x78` if the midplane's input bits read `0xc0`, otherwise 0 (which applies is unknown, below) |
+| Origin 2000 module | 0 | 0 | `0x78` if the midplane's input bits read `0xc0`, otherwise 0 (software expectation that they read `0xc0`; see [Initialisation](#initialisation-by-the-controller)) |
 
 Bytes `0x705`, `0x706`, `0x709` and `0x70a` are written as 0 in the same transaction. Bytes `0x70c` and `0x70d` and
-everything outside bytes 0 to 11 are not written, so their fresh contents are unknown; zero is an approximation (see
-[Reset values](#reset-values-and-persistence)). A model that does not know its midplane type may use 0 at `0x70b`,
-also an approximation.
+everything outside bytes 0 to 11 are not written, so their fresh contents are unknown (see
+[Reset values](#reset-values-and-persistence)). A model holds 0 there, an approximation: an erased EEPROM usually
+reads `0xff`, but the factory state of this part is not documented. A model that does not know its midplane type may
+use 0 at `0x70b`, also an approximation.
 
 ## Initialisation by the controller
 
@@ -97,9 +98,12 @@ fixes that type at `0xc0`, so its fresh store reads `0x78` at `0x70b`; the other
 midplane. The Origin 200 slave controller never initialises its store. The controller then reads byte 7 for the
 fan and auto-power bits, and at start-up byte `0x0b` for the clock select it applies to the midplane.
 
-Unknown: whether an Origin 2000 module's midplane reads as `0xc0` (inferred from the ELSC datasheet's
-reading, not established), and so whether its fresh store holds `0x78` or 0 at `0x70b`; would be settled by a
-POD `scr 0 2048` dump from a surviving Origin 2000 module or the midplane's input-bit wiring.
+Software expectation: an Origin 2000 module's midplane reads as `0xc0`, so its fresh store holds `0x78` at `0x70b`.
+The controller's own midplane-type table gives `0xc0` to the Origin 2000 and Origin 200 midplanes and `0x40` and
+`0x00` to two other midplane types (IRIX 6.5.7 controller source, re-read; the mapping of the table's two midplane
+names to the Origin 2000 and the Origin 200 is inferred from how that tree's slot code uses them). Unknown: whether
+every shipped Origin 2000 midplane strapped its two input bits that way, since the pin levels were never observed;
+would be settled by a POD `scr 0 2048` dump from a surviving Origin 2000 module or the midplane's input-bit wiring.
 
 The IP27 PROM never writes the marker itself (an operator can, with the POD `scw` command) and refuses to read the
 module, partition or switch bytes while the marker is wrong (ELSC datasheet).
@@ -149,7 +153,8 @@ ELSC datasheet (inferred here):
 The store is non-volatile: its contents survive guest software, resets, controller reset, power-down and power-up
 commands (ELSC datasheet, inferred). Nothing resets it. A new store is whatever the controller's first
 power-up leaves (above). Unknown: the factory contents outside block 7 bytes 0 to 11; an erased EEPROM usually
-reads `0xff`, but no document here gives the part's state; would be settled by a POD `scr 0 2048` dump from a
+reads `0xff` (inferred from the part class), but no document here gives this part's state, so the model's 0 is an
+approximation; would be settled by a POD `scr 0 2048` dump from a
 surviving module controller. A slave controller never initialises its store, so a slave module's store has no
 controller-defined contents, and what it holds is unknown by the same route.
 
