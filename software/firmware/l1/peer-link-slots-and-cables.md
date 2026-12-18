@@ -81,4 +81,4 @@ Grade: established; unknown as marked. Source: as listed.
 
 The known PROM discovery banner of a router-joined pair is `Found 3 objects (2 hubs, 1 routers); Global master is /hw/rack/001/bay/01`. No posted PROM banner for a direct-cabled two-chassis Origin 300 has been found, so which master line it prints, and by what rule one L1 becomes master without an L2, is not known; the NUMAlink module guide's published two-module text is the only source on pairing. No header name for the L1's chassis-type character on a pair is known.
 
-Grade: observed for the router-joined banner; unknown for the direct pair. Source: an earlier note cites a posted console (router-joined pairing); no document number.
+Grade: observed for the router-joined banner; unknown for the direct pair. Source: a posted console (router-joined pairing); no document number.

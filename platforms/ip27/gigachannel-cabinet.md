@@ -30,7 +30,7 @@ Grade: Established. Source: IP27 PROM 6.156 (IRIX 6.5.30 payload above), classif
 
 The cabinet's Bridge reports widget revision 4 (Bridge revision D). PROM `hinv -v` prints the cabinet as `PCI_XIO IO Board, Module 1, Slot io7` with `ASIC BRIDGE Rev 4, (widget 8)`. On a one-module system the PROM inventory shows widget 8 as `io7` (the cabinet's Bridge), widget 9 as `io1` (the CPU module's own base I/O Bridge) and widget 11 as `io2` (the first cabinet XIO position). The upgrade guide's example that prints module 1's base I/O as `Slot MotherBoard` at widget 8 cannot hold beside a second widget-8 Bridge under one Crossbow (it matches the guide's loopback example line for line), so the real capture's positions stand. XIO positions `io2` to `io6` are widgets 11 to 15. Real two-module inventories show an InfiniteReality `kona` at `io6` and, on a one-module system, MSCSI at `io2` and `io4` with a MENET at `io3`.
 
-Grade: Observed (three independent inventories agree on widget 4 / rev D); the `io2` to `io6` equals widgets 11 to 15 mapping is inferred from the inventories (widgets 11, 12, 13 and 15 observed). Source: The Origin 200 GIGAchannel upgrade instructions (section pages 3-4 and 3-8; the document number is not in an earlier note text), a hobbyist wiki's *SGI Origin 200* page with two `hinv -vm` inventories, and a 2012 forum thread "Building an Onyx 200. Success" with a PROM `hinv -v` (widgets 8 `io7`, 9 `io1`, 11 `io2`) and a PROM 6.156 boot log.
+Grade: Observed (three independent inventories agree on widget 4 / rev D); the `io2` to `io6` equals widgets 11 to 15 mapping is inferred from the inventories (widgets 11, 12, 13 and 15 observed). Source: The Origin 200 GIGAchannel upgrade instructions (section pages 3-4 and 3-8; the document number is not known), a hobbyist wiki's *SGI Origin 200* page with two `hinv -vm` inventories, and a 2012 forum thread "Building an Onyx 200. Success" with a PROM `hinv -v` (widgets 8 `io7`, 9 `io1`, 11 `io2`) and a PROM 6.156 boot log.
 
 ### Base I/O feed passes through the cabinet's Crossbow
 
@@ -44,7 +44,7 @@ Grade: Observed (boot log, part number and message); inferred (the link layout a
 
 An Origin 200 CPU module configured for a cabinet cannot boot without either the cabinet or a loopback cable on its two XIO cables (loopback mode). Both chassis must be powered off before XIO cables are removed. What the PROM prints and where it stops when neither is present is not established. The PROM 6.156 image contains the text `HubIO Link is down. Never came out of reset` (file offsets `0x60308`, `0x60330`, `0x6ccd8`, `0x70fe8`, `0x70ff8` and `0x710f8` in the decompressed IP27 payload, SHA-256 `c2c69bf33c375b43ec7ac511fab41ddf595be1b6838ae717e58a9a1273437fdd`) and is a plausible but unconfirmed candidate for the message in that state.
 
-Grade: Established that the module cannot boot (manuals); unknown what the PROM prints; the string match is a candidate only (inferred). Source: *Origin200 Owner's Guide* (printed page 63 / PDF 89 for the boot requirement; printed pages 109 to 110 / PDF 135 to 136 for loopback and power-off), and the GIGAchannel upgrade instructions (section page 3-4). Document numbers are not in an earlier note text.
+Grade: Established that the module cannot boot (manuals); unknown what the PROM prints; the string match is a candidate only (inferred). Source: *Origin200 Owner's Guide* (printed page 63 / PDF 89 for the boot requirement; printed pages 109 to 110 / PDF 135 to 136 for loopback and power-off), and the GIGAchannel upgrade instructions (section page 3-4). Document numbers are not known.
 
 ## PROM detection
 
@@ -72,7 +72,7 @@ Grade: Inferred (path identity); unknown (bit meaning, other sites). Source: IP2
 
 Once the console is found, the main sequence reads `XboxNasid`. If it holds a node number the PROM prints `Loading %s from XBOX Flashprom....` and calls the I/O PROM loader (image address `0x1fc47c9c`) with flags `5`. Otherwise it prints the plain `Loading %s ....` and, on an Origin 200, calls the loader with flags `4`. Flag bit 0 selects the external flash; bit 2 allows the fallback to the PROM's internal copy. With bit 0 clear the loader copies the reduced I/O PROM stored inside the PROM's own image, so a plain Origin 200 never reads its onboard Bridge's flash window. Flag `5` also comes from the Origin 2000 base I/O path (call at `0x1fc53654`), `4` from `0x1fc535d8`, and the XBOX path from `0x1fc53348`. The message selection spans `0x1fc532f4` to `0x1fc535dc`. A real cabinet boot prints the XBOX load line, `DONE`, the flash build's banner (build time `11:26:28`, against the internal copy's `built 11:05:48 AM Nov 18, 2003`) and ALL DIAGS PASSED.
 
-Grade: Established for code; observed for the printed sequence on a real cabinet (as an earlier note states it from the logs). Source: IP27 PROM 6.156 disassembly as above; real boot logs (gap 4).
+Grade: Established for code; observed for the printed sequence on a real cabinet (from the logs). Source: IP27 PROM 6.156 disassembly as above; real boot logs (gap 4).
 
 ### The cabinet flash address the loader forms
 

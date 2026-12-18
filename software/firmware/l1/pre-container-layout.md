@@ -31,7 +31,7 @@ Established: there is no build-stamp label and no product label such as `Fuel/PE
 
 ## What this changes
 
-The earlier note in [controllers.md](../controllers.md) described 6.5.12 to 6.5.15 as having a "package table at 0x2c" that the reader could not parse. That is wrong for these six: the word at 0x2c is the reset vector in 6.5.12 and 6.5.13, and the stack pointer in 6.5.14 and 6.5.15, and no table is present. The reader now takes each of these images as one package (`pre_container_package`), with the vector table at the offset above and no product label.
+These six images have no package table: the word at 0x2c is the reset vector in 6.5.12 and 6.5.13, and the stack pointer in 6.5.14 and 6.5.15, and no table is present. The reader takes each of these images as one package (`pre_container_package`), with the vector table at the offset above and no product label.
 
 ## The 6.5.16 to 6.5.19 containers
 

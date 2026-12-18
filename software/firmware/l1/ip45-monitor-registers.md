@@ -14,7 +14,7 @@ Three 12-byte descriptors at `0xffe45de8`, registered by `0xffe45990`:
 | 1 | 1 | 0 | `0x5a` | 0 | `0x00a0` |
 | 2 | 1 | 0 | `0x5c` | 0 | `0x0020` |
 
-The bus byte is 0, which makes the bus lock routine take the lock and select nothing (`0xffe6c964-0xffe6ca24`). The three chips are therefore addressed without any segment select, like the identity EEPROMs of the node and I/O boards and the expanders on segment 0 in [ip45-io-expanders.md](ip45-io-expanders.md); that they sit on the unswitched side of the bus switch is inferred from that. An earlier note placed them on segment 1; the descriptor bytes above say 0, and segment 1 in this firmware means the switch is turned off. The seven-bit forms of the addresses are `0x2c`, `0x2d`, `0x2e`.
+The bus byte is 0, which makes the bus lock routine take the lock and select nothing (`0xffe6c964-0xffe6ca24`). The three chips are therefore addressed without any segment select, like the identity EEPROMs of the node and I/O boards and the expanders on segment 0 in [ip45-io-expanders.md](ip45-io-expanders.md); that they sit on the unswitched side of the bus switch is inferred from that. The descriptor bytes above say 0, not segment 1, which in this firmware means the switch is turned off. The seven-bit forms of the addresses are `0x2c`, `0x2d`, `0x2e`.
 
 Each access is one byte: a register write is address, register, value; a register read is address, register, repeated start, address with the read bit, one byte (`0xffe6ce28-0xffe6cefc`).
 

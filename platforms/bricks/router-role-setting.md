@@ -1,6 +1,6 @@
 # Router role: persistent setting `0x3c` (L1 1.44.0, packages 0, 1, 2, 3 and 5)
 
-Which values the L1 accepts for the router role, where each is legal, what the console command is, what is stored, who uses the stored value, and what happens to an illegal one. Every package was read individually: the earlier notes carried package 1 to the others by analogy. This note supersedes the router-role paragraph of [l1-board-contract.md](../../devices/l1_board/README.md) section 9 where they differ (section 7 lists the differences).
+Which values the L1 accepts for the router role, where each is legal, what the console command is, what is stored, who uses the stored value, and what happens to an illegal one. Every package was read individually. This note supersedes the router-role paragraph of [l1-board-contract.md](../../devices/l1_board/README.md) section 9 where they differ .
 
 Grades follow [../../AGENTS.md](../../AGENTS.md): **E** established, **I** inferred (reasoning stated), **U** unknown (static route in section 8).
 
@@ -37,7 +37,7 @@ For key `0x3c` the getter's word table (index = key, scale 2) jumps to a stub th
 | 3 | `0xffe6fdca` | `0xffe6f0d0` | `0xffe7021a` | `0xffe6f878` | `0x30000b04` |
 | 5 | `0xffe7401a` | `0xffe73320` | `0xffe7446a` | `0xffe73ac8` | `0x30000ac4` |
 
-Keys `0x3d` and `0x3e` go to separate stubs reading byte `+0x17` bits 2:1 and bit 0; they do not touch the nibble (E, packages 0 to 5 by table). Re-read 2026-11-14 in package 0 (getter `0xffe59fbc`, word table at `0xffe59fdc`: key `0x3d` stub `0xffe5a40c`, key `0x3e` stub `0xffe5a422`, key `0x3f` stub `0xffe5a436`): the `router` handler uses key `0x3d` as the series selector (0 `NEW`, 1 `UNDECIDED`, 2 `3400 Series`, 3 `3800 Series`; the `INVALID` word cannot come from a two-bit field), key `0x3e` as the service-mode flag and key `0x3f` as the expiry time (handler `0xffe19f08`, calls at `0xffe19fe2`, `0xffe19f6e`, `0xffe19f8a`). Earlier text called these "the router port and service state"; key `0x3d` is the series word. Who writes key `0x3d` was not searched for.
+Keys `0x3d` and `0x3e` go to separate stubs reading byte `+0x17` bits 2:1 and bit 0; they do not touch the nibble (E, packages 0 to 5 by table). Re-read in package 0 (getter `0xffe59fbc`, word table at `0xffe59fdc`: key `0x3d` stub `0xffe5a40c`, key `0x3e` stub `0xffe5a422`, key `0x3f` stub `0xffe5a436`): the `router` handler uses key `0x3d` as the series selector (0 `NEW`, 1 `UNDECIDED`, 2 `3400 Series`, 3 `3800 Series`; the `INVALID` word cannot come from a two-bit field), key `0x3e` as the service-mode flag and key `0x3f` as the expiry time (handler `0xffe19f08`, calls at `0xffe19fe2`, `0xffe19f6e`, `0xffe19f8a`). Key `0x3d` is the series word. Who writes key `0x3d` was not searched for.
 
 ## 3. Every site that names key `0x3c`
 
@@ -51,7 +51,7 @@ Each row below is a call with an immediate key `0x3c`. G is a getter call, S a s
 | 3 | `0xffe19458` | G `0xffe19576`, S `0xffe195ee` | G `0xffe313b2`, S `0xffe313e4` | none |
 | 5 | `0xffe16664` | G `0xffe1678a`, S `0xffe1683e` and `0xffe1686e` | G `0xffe43ecc`, S `0xffe43f2c` | none |
 
-There are no other immediate-key sites in any package (E). The five sites of package 5 differ from the earlier note's three; the two extra are the second setter in the command (levels) and the setter of the start-up check.
+There are no other immediate-key sites in any package (E). Package 5 has five sites; the two extra are the second setter in the command (levels) and the setter of the start-up check. No site in packages 3 or 5 passes key `0x3c` as a size argument.
 
 **1. The command (E).** The handler reads record word 12 of the command entry as the sub-command and word 13 as the value (word 11 is the type set; [command-table.tsv](../../software/firmware/l1/command-table.tsv) columns `word11` to `word13`). Packages 0 to 3: sub-command 0 prints; 1, 2, 3 store the value word, which the table fixes as 14 (`meta`), 12 (`repeater`), 15 (`ordinary`). Package 5: sub-command 0 prints; 1, 2 and 3 store the value word; sub-command 11 (word 12 of the `meta1|meta2|meta3` entry) takes the character at offset 4 of the typed word, subtracts `'0'`, and stores `((digit & 3) ^ 3) * 4 + 2`: `meta1` 10 (`0xa`), `meta2` 6 (`0x6`), `meta3` 2 (`0x2`); other sub-commands give the "unknown router type" error. The type check `set:126R@D` (package 5 `126R@D.-`) is the first thing the handler does. The status form reads the key, and in packages 0 to 3 compares it with 12, 14, 15 (names `repeater`, `meta`, `ordinary` at `0xffe26510`, `0xffe2650b`, `0xffe26502` in package 0), else prints `router type is unknown (0x%02x)`; package 5 uses a 16-entry jump table giving `ordinary` (15), `meta (no metarouter level set)` (14), `meta (level 1)` (10), `meta (level 2)` (6), `meta (level 3)` (2), `repeater` (12) and unknown for the other ten values (table `0xffe167a8`, strings from `0xffe223e4`). Before the type the same handler prints the service-mode banner (keys `0x3e` and `0x3f`) and a series or state word from key `0x3d`. The set path does not write any expander (no expander writer is reachable from the handler within eight calls of direct calls, package 0).
 
@@ -81,26 +81,20 @@ The other end of the pins (E for the header position, I for the link). The route
 
 **Origin 3900 R-brick roles (I).** Every Origin 3900 R-brick needs the MetaRouter flag alone, the level-3 R-bricks of the 18 to 32 Cx-brick systems included: in a replay of the stock IP35 PROM over the graph the Cx partitioning guide draws, a level-3 R-brick given no flag or both flags fails the number walk (interconnect repository, `platforms/bricks/origin3900-cabling.md`, section 4). So an Origin 3900 has no repeat router, and every R-brick's L1 should hold `0xe` (`meta`). The partitioning guide calls its R-bricks "level-2" and "level-3" metarouters; package 5's `meta1` to `meta3` levels fit those names, but no image that drives the pins accepts them (section 5), so the level is not something the router sees (inferred from the two facts; no document links the names).
 
-## 6. Ledger of earlier claims
+## 6. Source check
 
 | Claim (source) | Status |
 |---|---|
 | Setting `0x3c` is byte `+0x17` bits 7:4 (settings-record row 60; board contract section 9) | re-read: confirmed in packages 0, 1, 2, 3, 5, getter and setter |
 | Accepted values `0xf`, `0xe`, `0xc`; anything else becomes `0xf` and is stored (board contract; L2 conversation finding 11) | re-read: confirmed for the start-up check in packages 0, 1, 2, 3 and for the R release in 0 and 2 individually; package 5 differs (six values) |
 | Package 5 decodes `0xa`/`0x6`/`0x2` as levels 1/2/3 with `meta1`/`meta2`/`meta3` | re-read: confirmed (command, display and start-up check) |
-| Packages 0, 2, 3 "decode like package 1 (inferred)" (L2 conversation finding 11) | re-read: upgraded to established for the command handler, the display and the start-up check (skeleton-identical) |
+| Packages 0, 2, 3 "decode like package 1 (inferred)" (L2 conversation finding 11) | established for the command handler, the display and the start-up check (skeleton-identical) |
 | The nibble reaches `ROUTER CONTROL` bits 7:4 only at reset release on the R-brick (finding 11; section 9) | re-read: confirmed for packages 0 and 2 by scan; package 5 has no writer |
 | Package 5 call sites `0xffe16786`, `0xffe1683a`, `0xffe43ec8` (board contract) | re-read: those are the `moveq` addresses of three of five sites; the sites are `0xffe1678a`, `0xffe1683e`, `0xffe1686e`, `0xffe43ecc`, `0xffe43f2c` |
 | "One more encoded `0x3c` call in each of packages 3 and 5 is a size argument to another routine" (board contract section 9) | not reproduced: no further call with key `0x3c` was found in either package; the extra site in package 5 is the second setter above, package 3 has none beyond the four |
 | Partition clear for `R` and `D` only (board contract) | re-read: confirmed for packages 0 to 3; package 5 also clears for `-` and only when the word is nonzero |
-| Other consumers (table word `+0x2c`, L2 brick byte `+0x0f`, display) unknown (U22 to U24) | partly settled: the table word travels in the configuration reply (E) and no L1 reader exists (I); the L2 reader was not re-read (not re-read, grade as the L2 note) |
+| Other consumers (table word `+0x2c`, L2 brick byte `+0x0f`, display) unknown (U22 to U24) | partly settled: the table word travels in the configuration reply (E) and no L1 reader exists (I); the L2 reader was not re-read (not re-read; grade as in the L2 note) |
 | `router` command is offered for `1 2 6 R @ D` only | re-read: confirmed for packages 0 to 3; package 5 adds `.` and `-` |
-
-## 7. Corrections to earlier notes
-
-1. [l1-board-contract.md](../../devices/l1_board/README.md) section 9, router paragraph: the list of package 5 call sites is incomplete (two sites missing) and the statement about size arguments in packages 3 and 5 is not supported. Section 10 of that note is correct for package 0 but omits the code `0x66` writer.
-2. [l2/l1-conversation.md](../../software/firmware/l2/l1-conversation.md) section 12 finding 11: packages 0, 2, 3 are established, not inferred, and package 5 has no pin writer for its levels.
-3. The L1 board note's statement that the partition clear applies "for `R` and `D` only" holds for packages 0 to 3 only.
 
 ## 7a. The series field (setting `0x3d`)
 

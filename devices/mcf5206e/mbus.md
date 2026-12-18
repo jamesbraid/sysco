@@ -170,8 +170,8 @@ because a response invented by an emulator would prove nothing.
 - A slave that matches its own address sets `MAAS` and `MIF`; an MBCR write clears `MAAS`; a STOP alone raises no
   interrupt; an address-zero general call gets no own-address response (errata).
 
-An independent reviewer visually checked `RSTA` at bit 2 in the manual's MBCR diagram (printed page 13-8) and its
-read-low behaviour (page 13-9). The public QEMU `hw/m68k/mcf5206.c` at
+The `RSTA` bit (bit 2) was checked against the manual's MBCR diagram (printed page 13-8) and its
+read-low behaviour (page 13-9), not by the author. The public QEMU `hw/m68k/mcf5206.c` at
 `279e392cd0602bce8c86df3398a0067aecc911a0` has no M-Bus case at these MBAR offsets (implementation context only,
 not evidence).
 

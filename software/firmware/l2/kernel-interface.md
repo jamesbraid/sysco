@@ -31,7 +31,7 @@ The addition of `0xc0000000` shows that the loader passes **physical** addresses
 | `+0x10` to `+0x15` | the Ethernet address; the fast Ethernet driver copies six bytes from here into its station-address field, one byte per loop pass with an incrementing pointer (so `+0x14` and `+0x15` are read as address bytes 4 and 5) | `0xc013c26c` to `0xc013c2a8` | six bytes of tag 8 from the I2C EEPROM at address `0xa4`, copied one at a time (`0x704c28` to `0x704c8c`) |
 | `+0x18` | console baud rate; compared against a table of 20 baud values at `0xc012ca68` (0, 50, 75, 110, 134, 150, 200, 300, 600, 1200, 1800, 2400, 4800, 9600, 19200, 38400, 57600, 115200, 230400, 460800), the matching index being used as the terminal baud code. The loop compares 21 words, because the word after the last value is also 0, so index 21 means "not found"; the code then falls back to code `0xd` (9600 baud) | `0xc013bf6c` to `0xc013bfb0` | `0x9600`, which is 38,400 written in hexadecimal digits, so index 15 (`0x704bc8`, `0x704bd4`) |
 
-No kernel instruction loads the `+0x00` word, and none loads `+0x16` or `+0x17`; the earlier statement that nothing read `+0x14` was wrong, because the Ethernet driver reads the address through a moving pointer and an immediate-offset scan does not see it. The only routines that form the block's address are platform init, the cpu-information routine, the serial console set-up and the Ethernet driver. Established for the offsets read; the field names are hints. The 28-byte copy ends at `+0x1b`, so no later field of a longer public layout reaches the kernel.
+No kernel instruction loads the `+0x00` word, and none loads `+0x16` or `+0x17`; the Ethernet driver reads it through a moving pointer, which an immediate-offset scan does not see. The only routines that form the block's address are platform init, the cpu-information routine, the serial console set-up and the Ethernet driver. Established for the offsets read; the field names are hints. The 28-byte copy ends at `+0x1b`, so no later field of a longer public layout reaches the kernel.
 
 The loader supplies, before the daemon can run: memory size, both clocks, the MAC address and the console rate (all established from the wrapper stores above). The image header's note that the loader fetches the MAC address from an I2C EEPROM ([l2/userspace.md](userspace.md) section 5, from kernel strings) is confirmed by the wrapper; the kernel itself has no way to read an EEPROM (section 3). Which address in the wrapper's RAM the r3 value points at is inferred: the tail routine returns the variable at wrapper `0x705c84` (initial value `0x70ee8c`) and the final jump leaves r3 unchanged (`0x7009e8` to `0x7009ec`, `0x7000c0` to `0x700104`).
 
@@ -194,16 +194,9 @@ The daemon's registration is the call `L2CfgMAddPort` with type 2 inside the ope
 
 The Ethernet controller, the PHY, the display, the watchdog, the real-time clock and I2C do not appear in this chain. A missing Ethernet address affects the network listeners and the partition and flash-update clients (they connect to `localhost` over loopback); it does not affect USB registration.
 
-## 10. Facts that correct or tighten earlier notes
-
-- [l2/rootfs.md](rootfs.md) says the kernel has "an I2C adapter on the communications processor" and "a USB host stack (`usb-ohci.c`, `hub.c`)"; it does not say the OHCI controller sits behind a PCI bridge, which is a QSpan-named host whose 512 MiB window at `0x80000000` is the PCI I/O window (the memory window is the one at `0xc0000000`; sections 2 and 6).
-- [l2/image-layout.md](image-layout.md) lists "a real-time clock driver" without saying it is the processor's own clock; section 4 says so.
-- [l2/userspace.md](userspace.md) section 3 says the `mmap` length of `/dev/fb0` "is not stated"; section 7 above gives the panel-derived length (inferred).
-- The `/dev/mtd0` to `mtd3` nodes are inert because the kernel has no MTD (section 3); [l2/rootfs.md](rootfs.md) already says no program opens them but not why they cannot work.
-
 ## 11. Unknowns and the software test that settles each
 
-Items 1 to 4 and 7 of the first version are settled or narrowed by the loader read ([l2-board-contract.md](../../../platforms/l2/board-contract.md)); what remains of them is stated here.
+Items 1 to 4 and 7 are settled or narrowed by the loader read ([l2-board-contract.md](../../../platforms/l2/board-contract.md)); what remains of them is stated here.
 
 1. **Which serial port the kernel console uses when no `console=` text is passed** (the loader passes none, section 1). Test: follow the console set-up at `0xc013bf48` and the console registration in the 8xx serial driver to the port index it takes when the console option is absent; compare with the `/dev/console` link to `ttyS1`.
 2. **The reset state of the software watchdog enable bit.** The loader does not enable it (section 8). Test: read the MPC860 manual's reset value for the system protection control register and the hard-reset configuration word rules; the kernel tests bit `0x4`, so that decides between "SWT not enabled by firmware" and a started watchdog.

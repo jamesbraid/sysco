@@ -202,7 +202,7 @@ Codes added and removed between consecutive sets (established, from the accepted
 - 1.34.2 to 1.38.4: adds 0x4002.
 - The other steps add and remove nothing.
 
-Handler text changed between consecutive sets: 36 codes from 1.24.8 to 1.26.5, 36 from 1.26.5 to 1.28.3, 36 from 1.28.3 to 1.30.6, 36 from 1.30.6 to 1.32.6, 2 from 1.32.15 to 1.34.2 and 28 from 1.34.2 to 1.38.4 (all inferred; literal text, see above). RAM-only changes: 11 from 1.32.6 to 1.32.15, 9 from 1.32.15 to 1.34.2, 6 from 1.38.4 to 1.40.5 and 4 from 1.40.5 to 1.44.0. Nothing changes from 1.44.0 to 1.48.1, which matches the earlier note.
+Handler text changed between consecutive sets: 36 codes from 1.24.8 to 1.26.5, 36 from 1.26.5 to 1.28.3, 36 from 1.28.3 to 1.30.6, 36 from 1.30.6 to 1.32.6, 2 from 1.32.15 to 1.34.2 and 28 from 1.34.2 to 1.38.4 (all inferred; literal text, see above). RAM-only changes: 11 from 1.32.6 to 1.32.15, 9 from 1.32.15 to 1.34.2, 6 from 1.38.4 to 1.40.5 and 4 from 1.40.5 to 1.44.0. Nothing changes from 1.44.0 to 1.48.1.
 
 ### Early L1 series, 1.0.2 to 1.18.3
 
@@ -330,7 +330,7 @@ Same method as the L1 routines above. Counts include both copies of each body.
 | 1.48.1 2MB to 1.62.1 2MB | 1,874 | 586 | 541 | 1,141 | 2,368 | 2,270 |
 | 1.48.1 Base 1MB to 1.62.1 NL3R 1MB (guess) | 2,185 | 710 | 1,018 | 72 | 981 | 711 |
 
-The counts are the output of the pairing method, not a separate reading of each routine. The changed rows carry a similarity of 0.5 or more, so some of them may be unrelated routines that happen to share instructions. Only the first difference of each row is recorded in the TSV; no routine has been read in full in this pass (unknown whether any of them is a real change). The reading that settles it, per changed row: take the old and new bodies at the `from_addr` and `to_addr` of [version-diffs/cd-ist-3.24-routines.tsv](generated/version-diffs/cd-ist-3.24-routines.tsv), decode both with the repository's ColdFire listing decoder, replace every address immediate that differs only by the RAM or bank offset with a placeholder, and compare the mnemonic and operand sequences. A row with an identical sequence is not a real change; a row with a differing sequence is, and its first differing instruction names the change. Rows with similarity 1.000 and a first difference that decodes as data (an FPU mnemonic in a text block, for example) should be tested over the instruction range only, not the whole length.
+The counts are the output of the pairing method, not a separate reading of each routine. The changed rows carry a similarity of 0.5 or more, so some of them may be unrelated routines that happen to share instructions. Only the first difference of each row is recorded in the TSV; no routine has been read in full (unknown whether any of them is a real change). The reading that settles it, per changed row: take the old and new bodies at the `from_addr` and `to_addr` of [version-diffs/cd-ist-3.24-routines.tsv](generated/version-diffs/cd-ist-3.24-routines.tsv), decode both with the repository's ColdFire listing decoder, replace every address immediate that differs only by the RAM or bank offset with a placeholder, and compare the mnemonic and operand sequences. A row with an identical sequence is not a real change; a row with a differing sequence is, and its first differing instruction names the change. Rows with similarity 1.000 and a first difference that decodes as data (an FPU mnemonic in a text block, for example) should be tested over the instruction range only, not the whole length.
 
 #### ColdFire request codes
 

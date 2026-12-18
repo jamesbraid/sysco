@@ -1,6 +1,6 @@
 # A routed `shutdown -p` at the L2, and the partition-id fetch: what each answer means
 
-Written 2026-11-13. Follows the chain from the IRIX 6.5.30 kernel (IP35 kernel objects), through the L1, to the L2 daemon (L2 1.44.0, `bin/l2` sha256 `9923b1ee573c2815...`, `l2part` `7fb4ccec5bf686f6...`, `lib/libmain`, `lib/libpart`; `l2.bin` sha256 `6bcfda07a24cb4d56850922dab17a98223abcd14221d307e3a8c3778434e8761`), and fixes one reading: **a status byte of 8 in an answer produced by the L2 itself means "could not be delivered", not "the command failed".** L2 addresses are virtual addresses in the named file (executable at `0x10000000`, libraries at 0). Grades: established (whole routine read), inferred (reasoning stated), unknown (routes tried). Earlier claims that were carried forward are marked "re-read: confirmed", "re-read: corrected" or "not re-read" in the table near the end. The detailed sequence note this extends is [l1-conversation.md](l1-conversation.md) (sections 6, 7 and 12); the L1 side of an undeliverable message is [../l1/power-reset-cbrick.md](../l1/power-reset-cbrick.md) section 1, read here only for the comparison.
+Written 2026-11-13. Follows the chain from the IRIX 6.5.30 kernel (IP35 kernel objects), through the L1, to the L2 daemon (L2 1.44.0, `bin/l2` sha256 `9923b1ee573c2815...`, `l2part` `7fb4ccec5bf686f6...`, `lib/libmain`, `lib/libpart`; `l2.bin` sha256 `6bcfda07a24cb4d56850922dab17a98223abcd14221d307e3a8c3778434e8761`), and fixes one reading: **a status byte of 8 in an answer produced by the L2 itself means "could not be delivered", not "the command failed".** L2 addresses are virtual addresses in the named file (executable at `0x10000000`, libraries at 0). Grades: established (whole routine read), inferred (reasoning stated), unknown (routes tried). Carried claims are marked "re-read: confirmed", "re-read: differs" or "not re-read" in the table near the end. The detailed sequence note this extends is [l1-conversation.md](l1-conversation.md) (sections 6, 7 and 12); the L1 side of an undeliverable message is [../l1/power-reset-cbrick.md](../l1/power-reset-cbrick.md) section 1, read here only for the comparison.
 
 ## Short answers
 
@@ -71,7 +71,7 @@ One class-1 packet to the sender's saved source word, descriptor 0 an integer, t
 3. it stores into the answer's status byte (`0x13`) the value `(0 - result) mod 100` (`subf`, `divw` by `0x64`, `mulli`, `subf`; `0x100230ec` to `0x10023108`) and copies the original packet's sequence bytes (`0x10023110` to `0x10023154`);
 4. it sends the answer back through the router (`sub_10021158`, `0x10023164`) and frees the original.
 
-Results and bytes: `-0x260` (-608) gives **8**; `-0x259` (-601) gives 1; `-0x25c` (-604) gives 4 (the last code is carried from the earlier note, not re-read). A packet of class 1 or 2 that fails is freed with no answer. The answer has no descriptors, so it is 20 bytes: length `0x14`, status byte 8, class 1, the original packet's code and sequence.
+Results and bytes: `-0x260` (-608) gives **8**; `-0x259` (-601) gives 1; `-0x25c` (-604) gives 4 (the last code is taken from the notes, not re-read). A packet of class 1 or 2 that fails is freed with no answer. The answer has no descriptors, so it is 20 bytes: length `0x14`, status byte 8, class 1, the original packet's code and sequence.
 
 So **8 means: the router found no receiver for the destination** (here `-0x260`). It is a property of delivery, not of what the command line said. It differs from every status-0 answer in 4.1, where the transport worked and the failure is in descriptor 0 and the text. Established.
 
@@ -97,13 +97,13 @@ So **8 means: the router found no receiver for the destination** (here `-0x260`)
 
 Re-read, `l2part`: the handler for code 1 (`0x10001384` to `0x10001430`) takes the brick from the halfword at packet `+0x2a` when the first descriptor is an integer (else `IRArg`), sign-extends it, calls the wrapper (`0x10002054`), which calls `get_partid_for_brick` and **replaces a negative result with 0** (`bge`, `li 0` at `0x10002090` to `0x1000209c`), and stores result 0, the partition in descriptor 1, count 2. `partid_for_brick` (libpart `0x5374`) returns 0 when the layout's flag byte is zero, otherwise masks the brick id to `0x0fc0` when the layout is rack-wide, scans `count` entries (halfword id at `+0x30 + 4i`, signed partition byte at `+0x32 + 4i`) and returns the byte, or -1 when absent. So the PROM's own test for -1 can never fire on this service: an unlisted brick reads as partition 0 with status 0. Established.
 
-## 6. Re-read ledger for the carried claims
+## 6. Source check of carried claims
 
-| Claim carried from earlier notes | Status here |
+| Claim carried from the notes | Status here |
 |---|---|
 | Sender of the shutdown line is IRIX (hint in the L1 note) | **re-read: confirmed for the kernel half** (section 1); user-space part unknown |
 | Task 3 receive reads text from descriptor 2 | not re-read |
-| `p <rng>` fills the partition mask; `p` cannot address partition 0 ([l1-conversation.md](l1-conversation.md) section 13.3: "the `p` parser then cannot address it (it counts partitions from 1)") | **re-read: corrected.** `p 0` is accepted (no lower bound in the lone-number arm) and sets byte 0 to 1; selection then takes partition-0 bricks. The statement in section 13.3 was wrong; a dated note is added there |
+| `p <rng>` fills the partition mask; `p` cannot address partition 0 ([l1-conversation.md](l1-conversation.md) section 13.3: "the `p` parser then cannot address it (it counts partitions from 1)") | **re-read: differs.** `p 0` is accepted (no lower bound in the lone-number arm) and sets byte 0 to 1; selection then takes partition-0 bricks. The statement in section 13.3 does not hold |
 | Selection takes non-router bricks with a nonzero mask byte at the brick's partition | re-read: confirmed (ports, skips, types); the mask-byte test itself carried |
 | Power down: router step, broadcast with class mask `0xff` | re-read: confirmed |
 | Class service order | not re-read |

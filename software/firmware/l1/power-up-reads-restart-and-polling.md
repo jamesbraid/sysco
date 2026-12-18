@@ -121,14 +121,6 @@ So an empty C-brick leaves the enable bit set, the software-LED bit clear, `BEDR
 
 That `BEDROCK CNTL 1` bits 2 and 3 are the Bedrock-side image of a port's remote power, and that the `WIDGET PRESENT` bits are the R-brick's, is I: the firmware writes them together with the manual's software-LED bit and nothing else writes them. Which Bedrock or router input they reach is U.
 
-## Corrections to the earlier notes
-
-- [power-reset-ibrick-rbrick.md](power-reset-ibrick-rbrick.md) calls `0xffe4b6cc(0xff)` a check on the first supply. It is the fan start: for each enabled fan record of type 1 it clears an enable bit, for type 2 it writes a fan-controller register. No read.
-- The same note says the sanity routine returns non-zero "at once when the RAM word at `0x301019ac` is clear" and that "no instruction stores to its absolute address". The word is `0x30101990 + 0x1c`, written through a pointer by the reset-cause routine (section 3), and it is the reset-status watchdog bit, not a retained marker.
-- [environment.md](environment.md) attributes the 1500-tick wait to a "management-link condition". The word that selects it is set by a RAM-word handler (section 4); the link condition was not found.
-- [ip45-io-expanders.md](ip45-io-expanders.md) leaves open whether the application is skipped on an L1-only restart. Section 3 answers it.
-- [ip45-io-expanders.md](ip45-io-expanders.md) was wrong on the access form of the `Y`, `N` and `&` supply-enable descriptors: they are form 1 (register pair, wire `0x80`), not form 0. Section 2 has them.
-
 ## Open
 
 - The system clock frequency, hence the seconds.

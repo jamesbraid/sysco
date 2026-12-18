@@ -7,7 +7,7 @@
 | Page | Title | Summary |
 |---|---|---|
 | [cbrick-ibrick-l1-profile.md](bricks/cbrick-ibrick-l1-profile.md) | C-brick and I-brick L1: names, type letters, record tables and power scope | What the published manuals and the shipped consumers say about the L1 of an Origin 3000 C-brick and I-brick. |
-| [cbrick-node-reset-and-disable.md](bricks/cbrick-node-reset-and-disable.md) | Compute bricks: what reset, soft reset, NMI and disable do per node (type `C` and type `6`) | This note settles one question from the earlier hand-off note (l1-bedrock-handoffs.md, section 11): on the two L1... |
+| [cbrick-node-reset-and-disable.md](bricks/cbrick-node-reset-and-disable.md) | Compute bricks: what reset, soft reset, NMI and disable do per node (type `C` and type `6`) | This note settles one question from the hand-off note (l1-bedrock-handoffs.md, section 11): on the two L1... |
 | [cxbrick-l1.md](bricks/cxbrick-l1.md) | Cx-brick L1: placement, identity and attachments | How the L1 of a Cx-brick (Origin 3900, Onyx 4) sits in the brick, how bricks are numbered and what the manuals say... |
 | [ibrick-io-topology.md](bricks/ibrick-io-topology.md) | I-brick: XBridge, PCI buses, onboard functions and what the software expects | The I-brick as a system: its XBridge ports, PCI buses and slots, the onboard IO7 functions and their PCI identities... |
 | [l1-bedrock-handoffs.md](bricks/l1-bedrock-handoffs.md) | L1 to Bedrock hand-offs: the ordered events the firmware drives | This note lists, in the order the firmware performs them, everything the Origin 300 and C-brick L1 does that the... |

@@ -70,7 +70,7 @@ The earlier script scanned the body for a word that looked like a help pointer a
 | real entries not printed (110 with a nonzero selector in word 11, 2 with an empty-string set) | 112 |
 | printed rows that are not entries (6 inside the tables at a wrong offset, 219 past the end of the large table, which ends at `0xffe20efc`) | 225 |
 
-The rows the earlier scan printed for the brick-restricted commands are correct; what changes is that the selector entries (all of `env`, `fan`'s selector forms, `margin <index>`, `pbay`'s, `l1dbg`'s, among others) are now present and that rows past the tables, which are other string tables with similar spacing, are gone. The earlier notes quote their row addresses as the address of the help word (entry start plus `0x3c`); the script's line output keeps that convention, `--tsv` and the table give the entry start.
+The rows for the brick-restricted commands are correct. The selector entries (all of `env`, `fan`'s selector forms, `margin <index>`, `pbay`'s, `l1dbg`'s, among others) are present, and rows past the tables (other string tables with similar spacing) are not listed. Row addresses are quoted as the address of the help word (entry start plus `0x3c`); the script's line output keeps that convention, `--tsv` and the table give the entry start.
 
 Settled by this reading: [env-fan-power-margin.md](env-fan-power-margin.md) listed the brick filter of the `env` sub-commands as unread because their entries "have a different shape". They have the same shape; word 11 is a selector from 0 to 14, and the `env` handler (`0xffe1ad00` in package 2, `0xffe15528` in package 1) contains no call to the check, and no routine reachable from it by direct calls calls the check either (297 routines followed in package 1).
 

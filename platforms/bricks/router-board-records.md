@@ -190,7 +190,7 @@ Established, L1 1.44.0 package 2. Unverified.
 - **`0x000e`** returns the position, the port number *p* above. Each node's request
   gets its own position.
 
-## Router port records (Cx-brick), re-read 2026-11-14
+## Router port records (Cx-brick)
 
 The table is established; the mapping from table position to router port number is inferred (reasoning below). L1 1.44.0 package 2 (`l1.bin` container sha256 `c355c542554a41b23b69dca4c201c566e8352e8f9fb870d2365c74cdd8ab0c0f`; container offset = `0x1dfb5c + 0x2c` + (address - `0xffe00000`)). The personality `6` installer registers a table of 24-byte port records: sixteen blocks of sixteen records at a stride of `0x180`, the first block's records from `0xffe5ae14`, the names from `0xffe5dec7`. A record is four bytes (expander index, half selector, a byte that is `0x09` in all eight router records and is not interpreted here, one-bit mask), four zero bytes, a pointer to the name at offset 8 and twelve zero bytes. Positions 1 to 8 are identical in all sixteen blocks (compared byte for byte); the blocks differ only at the `XIO` positions 10, 12, 14 and 16, in the pattern of the four-bit node variant (see the node-record arrays in [cbrick-node-reset-and-disable.md](cbrick-node-reset-and-disable.md), section 9.2). Block 0, positions 1 to 8:
 
@@ -435,7 +435,7 @@ Grade: observed for the printed values; inferred for the rest. Source: Posted `s
 
 The L1's DIMM-validation step behind the `SGI` column of `serial all` reads bytes 95 to 98 and a block at bytes 128 to 151, and runs only for personality letters `5`, `@`, `O`, `B`, `F`, `H` and `L`; on letter `6` the column prints `N/A`. The printer needs an SPD record at least 99 bytes long; range 2 sizes the record larger than that. Nothing traced reads byte 99.
 
-Grade: established for the letter list if the routine was read in full (an earlier note says it was read); the RE page already says "only for some type letters". Source: L1 firmware 1.44.0 range 2 `serial all` DIMM printer and validation step.
+Grade: established for the letter list if the routine was read in full; the RE page already says "only for some type letters". Source: L1 firmware 1.44.0 range 2 `serial all` DIMM printer and validation step.
 
 ## Further identity readings
 
@@ -443,13 +443,13 @@ Grade: established for the letter list if the routine was read in full (an earli
 
 The letter the L1's constructor stores for a Cx-brick (`L`) is not the byte `0x0003` returns; the reply is the stored personality letter `6` (`0x36`), with the two substitutions listed on the request-by-personality page, neither for `6`. The identity routine's read of the board record at `0xa4` uses a 256-byte window, while the registered table entry for the same record has a capacity of 512 bytes; both are inferred to be the same EEPROM (same selector and address).
 
-Grade: inferred for the sameness; established for the letters by an earlier note's reading. Source: L1 firmware 1.44.0 range 2 `0x0003` handler and identity routine (not re-read for this page).
+Grade: inferred for the sameness; established for the letters from the reading of the same routine. Source: L1 firmware 1.44.0 range 2 `0x0003` handler and identity routine (not re-read for this page).
 
 ### Origin 300 and R-brick `hinv` form and per-product serials
 
 Every retained Origin 3000-family inventory prints the router as `ROUTER Board`; Origin 2000 captures print `ROUTER_IR1 Board`, a different board. The name word is taken from the board area's product-name field (public Linux; the IRIX kernel builds the same label). Barcodes in the retained inventories are three letters and three digits; the three machines with the NUMAlink module board are an Origin 300 (`hinv -vm` posted 2013-03-02), an Origin 350 (posted 2009-12-12) and one Onyx 350 (inventories posted 2021-07-22, 2021-07-27 and 2021-07-29; same barcode in each), all `030-1634-003 rev -A`; the Origin 3400 prints `030-1634-002 rev -B` for both its R-bricks.
 
-Grade: observed. Source: Retained captures named in an earlier note.
+Grade: observed. Source: the retained captures described above.
 
 Unknown (SPD record length): the page's registration table gives each SPD entry a capacity of `0x0100` (256 bytes), while a separate reading has range 2 sizing each record at 160 bytes and the boot firmware reads all 160; the table capacity is a ceiling and the length the handler reports for an area-4 read could differ. Would be settled by reading the area-4 reply path of the range 2 `0x0006` handler at `0xffe14876`.
 

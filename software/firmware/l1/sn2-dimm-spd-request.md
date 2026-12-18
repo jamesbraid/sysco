@@ -21,7 +21,7 @@ The L1 handler replies -100 unless the request has more than four arguments coun
 
 ## Device id to table entry
 
-**Established** for module type `F` (the Opus TIO brick, which the earlier note takes to be the Altix 350 node), mapping routine `0xc7664`, jump table at `0xc7fe8`; the table `OpusTio_eepromCfg` (`0x16550c`, 22 entries of 12 bytes) read in full.
+**Established** for module type `F` (the Opus TIO brick, taken to be the Altix 350 node), mapping routine `0xc7664`, jump table at `0xc7fe8`; the table `OpusTio_eepromCfg` (`0x16550c`, 22 entries of 12 bytes) read in full.
 
 | Device id | Table entry | Name | EEPROM select byte | EEPROM address byte |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ The record for a DIMM is a 256-byte buffer the L1 reads from the DIMM's EEPROM (
 Two checks decide whether the record is published, both in `0x12e5c0`:
 
 1. The EEPROM read must succeed. If not, the record gets error code 2, its buffer is freed, and requests for it reply -107.
-2. **Checksum** (established): the low byte of the sum of bytes 0 to 62 (63 bytes) must equal byte 63. If not, the record gets error code 3, the log line is `SPD checksum error`, the buffer is freed, and requests reply -107. This replaces the sentence in the earlier note that puts the compare at index 62: the loop runs the counter from 0 up to and including `0x3e` and then compares the byte after the 63 summed, which is byte 63. Micron's 512 MB PC3200 UDIMM datasheets follow the same rule: byte 63 is `0xC1` in MT8VDDT6464A Table 17 (Rev. E, p. 24) and `0xD3` in MT9VDDT6472A Table 21 (Rev. B, p. 26), each the low byte of the sum of bytes 0 to 62.
+2. **Checksum** (established): the low byte of the sum of bytes 0 to 62 (63 bytes) must equal byte 63. If not, the record gets error code 3, the log line is `SPD checksum error`, the buffer is freed, and requests reply -107. The loop runs the counter from 0 up to and including `0x3e` and then compares the byte after the 63 summed, which is byte 63. Micron's 512 MB PC3200 UDIMM datasheets follow the same rule: byte 63 is `0xC1` in MT8VDDT6464A Table 17 (Rev. E, p. 24) and `0xD3` in MT9VDDT6472A Table 21 (Rev. B, p. 26), each the low byte of the sum of bytes 0 to 62.
 
 An emulated L1 therefore needs a 256-byte image per DIMM with a valid checksum in byte 63. Bytes 64 to 255 are served only if the node asks for them; the node asks for 0 to 47.
 
@@ -99,7 +99,7 @@ On the node's side every nonzero status makes the DIMM read fail: `0xffa843f0` t
 
 ## Review
 
-Independent review of this page as committed in sysco `08df38c`. The reviewer wrote none of it. Method: package 4 of `l1-1.62.1.bin` was carved (container offset `0x7ecf04`, length `0x4b80f4`, sha256 `8c964136...`), its CramFS read with the repository's CramFS reader, and `/stand/sysco/bin/l1` (sha256 `22cb6287...`, matches) decoded with the retools ARM mode (Capstone), base `0x8000`. The routines read in full were `0xc9658` to `0xc9dd8`, `0xc7664` with its jump table, `0x12e5c0`, `0x12c908`, `0x12c960`, the frame helpers `0x9df34`, `0x9df94`, `0x9e03c` and the frame writer `0xc3f64`. The node side (`0xffa843f0`, `0xffa82270`, `0xffa84680`) was read in the 10.54 SAL_B image to check the reader. No firmware bytes or listings are kept.
+Checked at this page as committed in sysco `08df38c`. Not written by the author. Method: package 4 of `l1-1.62.1.bin` was carved (container offset `0x7ecf04`, length `0x4b80f4`, sha256 `8c964136...`), its CramFS read with the repository's CramFS reader, and `/stand/sysco/bin/l1` (sha256 `22cb6287...`, matches) decoded with the retools ARM mode (Capstone), base `0x8000`. The routines read in full were `0xc9658` to `0xc9dd8`, `0xc7664` with its jump table, `0x12e5c0`, `0x12c908`, `0x12c960`, the frame helpers `0x9df34`, `0x9df94`, `0x9e03c` and the frame writer `0xc3f64`. The node side (`0xffa843f0`, `0xffa82270`, `0xffa84680`) was read in the 10.54 SAL_B image to check the reader. No firmware bytes or listings are kept.
 
 **Confirmed.**
 
@@ -107,19 +107,14 @@ Independent review of this page as committed in sysco `08df38c`. The reviewer wr
 - Length rules: offset at or above the record size (unsigned) gives -105; offset plus length above it cuts the length to size minus offset and sets "left" to 0, otherwise left is size - offset - length (208 for the 48-byte read); length 0 omits the raw argument.
 - Frame (`0xc3f64`): byte 0 `0x20 | index`; bytes 1 to 4 the status; byte 5 the count, incremented for each argument including one dropped at overflow; integer is tag 0 and four bytes big-endian (guard: running length plus 5 must not exceed 127); raw is tag `0x80 | n` then n bytes (guard: running length plus n must not exceed 127, so 116 after the status and integer, a 128-byte payload). The 60-byte success frame and the 6-byte error frame are as the page lays out.
 - "Left" is 256 - offset - length, and the node needs it only because its parser demands an integer and a raw block (count exactly 2); for a single 48-byte request the node never uses the value.
-- Device id table: `OpusTio_eepromCfg` entries 6 to 17 match the select, address and size words and the names; the type-F jump table at `0xc7fe8` maps 8 to 13 to id minus 2 and 16 to 21 to id minus 4 (see the fix below).
-- Loader `0x12e5c0`: 256-byte buffer, error code 2 on a read failure and 3 on a checksum failure (both free the buffer), 4 if the allocation fails; the checksum loop runs the counter from 0 to `0x3e` and compares byte 63. The older text in the link page ("compare at index 62") was in item 4 of that page's section on the EEPROM request; `08df38c` corrects it and the correction is right. The ColdFire L1's SPD check (`mbus.md`) agrees with the byte 63 rule.
+- Device id table: `OpusTio_eepromCfg` entries 6 to 17 match the select, address and size words and the names; the type-F jump table at `0xc7fe8` maps 8 to 13 to id minus 2 and 16 to 21 to id minus 4 .
+- Loader `0x12e5c0`: 256-byte buffer, error code 2 on a read failure and 3 on a checksum failure (both free the buffer), 4 if the allocation fails; the checksum loop runs the counter from 0 to `0x3e` and compares byte 63.  The ColdFire L1's SPD check (`mbus.md`) agrees with the byte 63 rule.
 - The example checksum in the chips page: its eight non-zero bytes sum to `0x250`, so byte 63 is `0x50` if all other bytes of 0 to 62 are 0.
 
-**Mechanical fixes made in this review (this page).**
-
-1. The id sentence said every other id, including anything above 99, maps to -1. Ids 0, 1, 4 to 7, 98 and 99 map to other table entries; they are not DIMMs.
-2. Two "inferred" grades are now established: the dropped argument is counted (loop tail `0xc4550`) and the -105 index case cannot follow the presence test (`0x12c960` returns 0 above the count).
-
-**Findings not fixed.**
+**Open points.**
 
 1. Byte 0 of the reply is `0x20 | c119c(...)`, where the helper maps the request's subchannel through a per-module-type table (`0xc10bc`, `0xc11d4`); the page's "the request's subchannel index" holds if that mapping is the identity, which was not shown (the link page grades it inferred).
-2. The link page still says the -100 test is on a count of zero; for this handler it is a count of 4 or fewer. That page is outside this review.
+2. The link page still says the -100 test is on a count of zero; for this handler it is a count of 4 or fewer. That page is outside this note's scope.
 3. The page's note that wire byte 7 of the request is 4 was not re-checked.
 4. The eeprom record trigger and the presence flag writers remain unread.
 
