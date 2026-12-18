@@ -2,7 +2,7 @@
  * edit, change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 ebe8ed28960a242a86e00b2683ac35dd3b87c02cc6b7e722f62cea50058f1dee */
+/* input sha256 c283424be83c4c826873bca39af802cfd433004b7945c9cd22aa1ba9259c8bcb */
 /* GIGAchannel cabinet system-controller status word, as IRIX and the BASEIO
  * PROM read it */
 #ifndef GCSTATUS_GEN_H
@@ -21,25 +21,32 @@
 /* word STATUS: 16 bits; shipped IRIX kernel and BASEIO PROM images, read by
  * disassembly: software expectation */
 #define GCSTATUS_STATUS_WIDTH                        16 /* inferred */
-#define GCSTATUS_STATUS_REDUNDANT_SUPPLY_SHIFT       6 /* inferred */
+/* software expectation */
+#define GCSTATUS_STATUS_REDUNDANT_SUPPLY_SHIFT       6
 #define GCSTATUS_STATUS_REDUNDANT_SUPPLY_MASK        0x1u
 #define GCSTATUS_STATUS_REDUNDANT_SUPPLY_INPLACE (GCSTATUS_STATUS_REDUNDANT_SUPPLY_MASK << GCSTATUS_STATUS_REDUNDANT_SUPPLY_SHIFT)
-#define GCSTATUS_STATUS_MANUFACTURING_MODE_SHIFT     5 /* inferred */
+/* software expectation */
+#define GCSTATUS_STATUS_MANUFACTURING_MODE_SHIFT     5
 #define GCSTATUS_STATUS_MANUFACTURING_MODE_MASK      0x1u
 #define GCSTATUS_STATUS_MANUFACTURING_MODE_INPLACE (GCSTATUS_STATUS_MANUFACTURING_MODE_MASK << GCSTATUS_STATUS_MANUFACTURING_MODE_SHIFT)
-#define GCSTATUS_STATUS_REDUNDANCY_LOST_SHIFT        4 /* inferred */
+/* software expectation */
+#define GCSTATUS_STATUS_REDUNDANCY_LOST_SHIFT        4
 #define GCSTATUS_STATUS_REDUNDANCY_LOST_MASK         0x1u
 #define GCSTATUS_STATUS_REDUNDANCY_LOST_INPLACE (GCSTATUS_STATUS_REDUNDANCY_LOST_MASK << GCSTATUS_STATUS_REDUNDANCY_LOST_SHIFT)
-#define GCSTATUS_STATUS_EVENT_3_SHIFT                3 /* inferred */
+/* software expectation */
+#define GCSTATUS_STATUS_EVENT_3_SHIFT                3
 #define GCSTATUS_STATUS_EVENT_3_MASK                 0x1u
 #define GCSTATUS_STATUS_EVENT_3_INPLACE (GCSTATUS_STATUS_EVENT_3_MASK << GCSTATUS_STATUS_EVENT_3_SHIFT)
-#define GCSTATUS_STATUS_EVENT_2_SHIFT                2 /* inferred */
+/* software expectation */
+#define GCSTATUS_STATUS_EVENT_2_SHIFT                2
 #define GCSTATUS_STATUS_EVENT_2_MASK                 0x1u
 #define GCSTATUS_STATUS_EVENT_2_INPLACE (GCSTATUS_STATUS_EVENT_2_MASK << GCSTATUS_STATUS_EVENT_2_SHIFT)
-#define GCSTATUS_STATUS_EVENT_1_SHIFT                1 /* inferred */
+/* software expectation */
+#define GCSTATUS_STATUS_EVENT_1_SHIFT                1
 #define GCSTATUS_STATUS_EVENT_1_MASK                 0x1u
 #define GCSTATUS_STATUS_EVENT_1_INPLACE (GCSTATUS_STATUS_EVENT_1_MASK << GCSTATUS_STATUS_EVENT_1_SHIFT)
-#define GCSTATUS_STATUS_BLOWER_FAILURE_SHIFT         0 /* inferred */
+/* software expectation */
+#define GCSTATUS_STATUS_BLOWER_FAILURE_SHIFT         0
 #define GCSTATUS_STATUS_BLOWER_FAILURE_MASK          0x1u
 #define GCSTATUS_STATUS_BLOWER_FAILURE_INPLACE (GCSTATUS_STATUS_BLOWER_FAILURE_MASK << GCSTATUS_STATUS_BLOWER_FAILURE_SHIFT)
 

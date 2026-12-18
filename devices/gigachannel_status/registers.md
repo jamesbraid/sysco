@@ -1,14 +1,14 @@
 <!-- generated from devices/gigachannel_status/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 ebe8ed28960a242a86e00b2683ac35dd3b87c02cc6b7e722f62cea50058f1dee -->
+<!-- input sha256 c283424be83c4c826873bca39af802cfd433004b7945c9cd22aa1ba9259c8bcb -->
 
 # GIGAchannel cabinet system-controller status word, as IRIX and the BASEIO PROM read it
 
 The 16-bit status word that the GIGAchannel expansion cabinet presents to the node it hangs off, read
 by the IRIX kernel and by the BASEIO PROM. The word sits in the cabinet Bridge's external-flash port
 (second chip select), which is widget 8 behind the cabinet's Crossbow. Nothing in the held images writes it, so the bit meanings below are
-the software's reading only. The status bits are graded inferred here because this scheme has no software-expectation grade; the README rates each bit as a software expectation. The Crossbow identification word's layout and the part values are graded established. The reset value is unknown; a model with no redundant
+the software's reading only. Each status bit is graded software expectation: the shipped software reads it that way and nothing shows what sets it. The Crossbow identification word's layout and the part values are graded established. The reset value is unknown; a model with no redundant
 supply fitted should answer 0, an approximation.
 
 Unit `gigachannel_status`, macro prefix `GCSTATUS`.
@@ -29,13 +29,13 @@ Cabinet status word, read at STATUS_OFFSET within the widget-8 window of the nod
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
-| 6 | `redundant_supply` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | A redundant supply is fitted in the cabinet unit. The BASEIO PROM prints its one redundant-supply line, `Redundant Power Supply in Gigachannel unit on Module %M (%s)`, only while it is set. The kernel records the unit's inventory only while it is set at start-up. |
-| 5 | `manufacturing_mode` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Cabinet in manufacturing mode. The kernel prints its notice once per boot. |
-| 4 | `redundancy_lost` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Backup power supply has taken over and redundancy is lost. The kernel prints the notice when it sees the bit newly set and never sees it clear again, so once per boot. The BASEIO PROM appends `Lost Redundancy` to its redundant-supply line while it is set (and bit 6 is set). |
-| 3 | `event_3` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Power supply over temperature. The kernel prints `Power supply over temperature` at level 4 on every poll while set and starts the orderly shutdown once per boot, the same as bit 0. |
-| 2 | `event_2` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | The kernel prints `Gigachannel unknown system controller event` at level 4 on every poll while set. Same text as bit 1. |
-| 1 | `event_1` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | The kernel prints `Gigachannel unknown system controller event` at level 4 on every poll while set. |
-| 0 | `blower_failure` | inferred |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Cabinet blower failure. The kernel prints the blower message on every poll while set and starts the orderly shutdown once per boot. |
+| 6 | `redundant_supply` | software expectation |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | A redundant supply is fitted in the cabinet unit. The BASEIO PROM prints its one redundant-supply line, `Redundant Power Supply in Gigachannel unit on Module %M (%s)`, only while it is set. The kernel records the unit's inventory only while it is set at start-up. |
+| 5 | `manufacturing_mode` | software expectation |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Cabinet in manufacturing mode. The kernel prints its notice once per boot. |
+| 4 | `redundancy_lost` | software expectation |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Backup power supply has taken over and redundancy is lost. The kernel prints the notice when it sees the bit newly set and never sees it clear again, so once per boot. The BASEIO PROM appends `Lost Redundancy` to its redundant-supply line while it is set (and bit 6 is set). |
+| 3 | `event_3` | software expectation |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Power supply over temperature. The kernel prints `Power supply over temperature` at level 4 on every poll while set and starts the orderly shutdown once per boot, the same as bit 0. |
+| 2 | `event_2` | software expectation |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | The kernel prints `Gigachannel unknown system controller event` at level 4 on every poll while set. Same text as bit 1. |
+| 1 | `event_1` | software expectation |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | The kernel prints `Gigachannel unknown system controller event` at level 4 on every poll while set. |
+| 0 | `blower_failure` | software expectation |  | shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation | Cabinet blower failure. The kernel prints the blower message on every poll while set and starts the orderly shutdown once per boot. |
 
 ### Word `XBOW_ID`
 

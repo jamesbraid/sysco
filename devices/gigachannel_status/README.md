@@ -76,8 +76,9 @@ software assumes the hardware does. *Inferred*: a reasoned reading from partial 
   reports revision field 2 is therefore accepted silently by the shipped kernel. Established for the decode
   and the warning. Which revision a real cabinet's Crossbow carries is unknown; a `hinv -v` or boot log
   from a real cabinet that lists the Crossbow revision, or the cabinet's Crossbow documentation, would
-  settle it. Whether the IP27 PROM's Crossbow record (its `init_klcfg_xbow` text) keeps the revision field
-  was not traced; the BASEIO PROM holds no Crossbow text.
+  settle it. The IP27 PROM copies the revision field into the Crossbow's configuration record and does not test
+  it (IRIX 6.5.7 PROM source, established for that release; the 6.156 image was not traced); the BASEIO PROM
+  holds no Crossbow text.
 - **IP27 PROM.** A byte scan of the IP27 PROM 6.156 payload and of 6.11 found no 64-bit address
   literal, no `lui` of the widget-8 high half and no immediate that forms it. The only hit in 6.11
   is a structure offset that is not an address. It is inferred that the IP27 PROM does not read the
@@ -91,10 +92,7 @@ software assumes the hardware does. *Inferred*: a reasoned reading from partial 
 
 ## Bits as the software reads them
 
-The Rating column uses the six ratings. [registers.toml](registers.toml) has only three derivation
-grades (established, inferred, unknown) and no software-expectation grade, so it records the same bit
-meanings as inferred. The two are one claim in two vocabularies: software reads the bit this way
-(software expectation), and nothing shows what sets it (inferred as a hardware statement).
+The Rating column uses the six ratings; [registers.toml](registers.toml) grades each bit the same way.
 
 | Bit | Mask | Software's reading | Read by | Rating |
 |---|---|---|---|---|
