@@ -2,7 +2,7 @@
 
 The cabinet that adds Crosstalk (XIO) and PCI slots to an Origin 200 CPU module pair, and how the IP27 boot PROM detects it and loads its I/O PROM. The cabinet's status word is on [../../devices/gigachannel_status/README.md](../../devices/gigachannel_status/README.md); the CPU board is described in [../l2/board-contract.md](../l2/board-contract.md) only for the controller side. Facts about the Bridge's external flash port (write-enable bit, header magic, per-segment checksums) and the Crossbow identification word belong to the Bridge and Crossbow chip pages.
 
-Grades: photographs and public inventories are observations of other people's machines; the PROM readings are of IP27 PROM 6.156 (the payload shipped with IRIX 6.5.30) and 6.11 by disassembly, an earlier reading not repeated for this page. Where the text says established for code, the routine was read in full in that earlier reading.
+Grades: photographs and public inventories are observations of other people's machines; the PROM readings are of IP27 PROM 6.156 (the payload shipped with IRIX 6.5.30) and 6.11 by disassembly, not repeated for this page. Where the text says established for code, the routine was read in full.
 
 ## Identity and physical layout
 

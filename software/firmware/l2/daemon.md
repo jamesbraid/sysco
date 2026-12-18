@@ -10,7 +10,7 @@ Grades: established means the instructions and data were read and the statement 
 
 | Argument | Effect | Grade |
 |---|---|---|
-| `-net` | connection mode 1: accept L1 controllers over the network (`l1net`, routine at `0x10007cc0`); the usage text prints this option as `-enet` (an earlier reading, not re-read for this page) | established |
+| `-net` | connection mode 1: accept L1 controllers over the network (`l1net`, routine at `0x10007cc0`); the usage text prints this option as `-enet` (not re-read for this page) | established |
 | `-pc` | sets two flags (`0x10043b90` and discovery `0x10043b80`, both 1) | established |
 | `-usb` | mode 2: L1 controllers over USB through the SGI kernel driver | established |
 | `-noconn` | mode 0: no L1 connection at all | established |
@@ -37,7 +37,7 @@ Direct telnet to the L2 is separate: `inetd` runs `telnetd -L /bin/l2term`, whic
 
 Two meanings share the word "serial".
 
-- **Operator serial ports.** `sub_10008278` opens one port, `/dev/ttyS0` or, with the `-pc` option, `/dev/ttyS1`, with flags 0x82 (read-write plus `O_EXCL`; the earlier reading as no controlling terminal was wrong, see [userspace.md](userspace.md)) and attaches it as the modem session; the console session is the daemon's standard input (the "console port 38400" and "modem port" rows of the session table strings). The modem-port speed is one of 38400, 19200 or 9600 (the `baud` command), stored in NVRAM. `INFO: can't open modem port` is the failure text (established).
+- **Operator serial ports.** `sub_10008278` opens one port, `/dev/ttyS0` or, with the `-pc` option, `/dev/ttyS1`, with flags 0x82 (read-write plus `O_EXCL`; it does not mean no controlling terminal, see [userspace.md](userspace.md)) and attaches it as the modem session; the console session is the daemon's standard input (the "console port 38400" and "modem port" rows of the session table strings). The modem-port speed is one of 38400, 19200 or 9600 (the `baud` command), stored in NVRAM. `INFO: can't open modem port` is the failure text (established).
 - **L1 over a serial line or a terminal server** (modes 3 and 4). After opening, the daemon initialises its PPP framing context (`PPPInit`, a 0x100-byte output buffer and an 8-byte input buffer), then writes **one byte, 0x0d** (the word at `0x10043bac` holds `0d 00 00 00`), by `write(2)` on the device in mode 3 and `SocketWrite` in mode 4 (`0x10005800` to `0x10005848`); a write result other than 1 is `FATAL: can't initiate L1 protocol`. It then sleeps 2 seconds, writes a second byte `0x18` (word at `0x10043ba8`), reads one byte at a time until it receives `0x18` (`can't confirm L1 protocol` on a read of 0 or an error; other bytes are discarded) and sets a delay mode (`can't set delay mode on L1 connection`). Corrected and extended in [userspace.md](userspace.md). The bytes and calls are established; that the 0x0d byte makes an L1 leave its text console for PPP packets is inferred from the L1 notes in [../l1/debug-console.md](../l1/debug-console.md). Packets are then PPP-framed (`PPPRead`, `PPPWrite` in `libsys`).
 
 ## USB mode and the SGI L1 kernel driver

@@ -130,7 +130,7 @@ Lanes 1 to 3 are readable now with the tools in the toolchain image. Lane 2 and 
 
 ## Second search pass: sources the first pass did not search
 
-Pass 2 covered the bitsavers PDF and bits trees, sgidepot, the Nekonomicon, Usenet and open-source trees (Linux and coreboot). Grades: a hint is a secondary source that has not been checked against an image. No new firmware image was found, so nothing was added to `root/`.
+The bitsavers PDF and bits trees, sgidepot, the Nekonomicon, Usenet and open-source trees (Linux and coreboot) were searched. Grades: a hint is a secondary source that has not been checked against an image. No new firmware image was found, so nothing was added to `root/`.
 
 | Gap | Searched | Result | Grade |
 |---|---|---|---|

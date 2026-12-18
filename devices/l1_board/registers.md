@@ -1,7 +1,7 @@
 <!-- generated from devices/l1_board/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 3f6d753128cc97f60027ded83e0c48e54290a00d61425172d25f4c08f6a702b6 -->
+<!-- input sha256 09a3550a4a30002ad52bd206ca5afa3c16ce15e8487dab296cfbcfaaf622aa5f -->
 
 # board-level bit layouts and constants of the ColdFire L1 firmware
 
@@ -132,7 +132,7 @@ I-brick bridge control expander: expander index 5, 7-bit address 0x24.
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
 | 5 | `clock_select` | established |  |  |  |
-| 4 | `host_enable_b` | inferred |  |  | set by release when module record 2 is valid and the port B speed setting is nonzero; read as a speed select, not an enable, and the pin it reaches is unknown; the field name is the earlier reading |
+| 4 | `host_enable_b` | inferred |  |  | set by release when module record 2 is valid and the port B speed setting is nonzero; read as a speed select, not an enable, and the pin it reaches is unknown; the field name does not describe the function |
 | 3 | `reset_3` | established |  |  |  |
 | 2 | `host_enable_a` | inferred |  |  | as bit 4, for module record 1 and the port A speed setting |
 | 1 | `reset_1` | established |  |  |  |

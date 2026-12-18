@@ -1,7 +1,7 @@
 // @generated from devices/l1_board/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 3f6d753128cc97f60027ded83e0c48e54290a00d61425172d25f4c08f6a702b6
+// input sha256 09a3550a4a30002ad52bd206ca5afa3c16ce15e8487dab296cfbcfaaf622aa5f
 // board-level bit layouts and constants of the ColdFire L1 firmware
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]

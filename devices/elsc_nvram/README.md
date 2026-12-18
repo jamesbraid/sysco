@@ -12,7 +12,7 @@ Also looked up as: the module controller's NVRAM, the controller EEPROM, block 7
 Grades on this page. The marker, initialisation, configuration bits and slave rule come from the module controller's
 own firmware source in IRIX 6.5.7, read for this page (established for that release). No controller firmware image of
 any release is held, so whether a later release writes the same bytes is unknown; an image of the controller firmware
-of IRIX 6.5.30 would settle it. Statements marked "earlier datasheet" are an earlier reading of IRIX 6.5.7 PROM and
+of IRIX 6.5.30 would settle it. Statements marked "earlier datasheet" rest on a reading of IRIX 6.5.7 PROM and
 kernel source and of the 6.5.30 PROM, not re-read for this page; they are rated inferred, or software expectation
 where they describe what the PROM does. The sixteen-byte cache, its offset-12 site and the Origin 200 and Origin 2000
 split in the start-up identity synchronisation were re-read in the IRIX 6.5.7 PROM source for this page and are
@@ -165,19 +165,19 @@ Grade: software expectation (IRIX 6.5.7 IP27 PROM start-up code and the PROM-sid
 
 **Offset 12 disagreement.** Two consumers of byte 12 disagree: the driver's accessors place partition at 10 and cluster at 12 (agreeing with the header, with a compiled later-release kernel, and with the controller's own library constants), but one start-up site subscripts the raw cache with the literal 12 and calls it the partition, twice (a front-panel message labelled for a partition and a range check). The reading that fits is a long-standing defect at that site rather than a moved layout; nobody has observed its consequence; the module number read from the same cache four bytes earlier (offset 8) at that site is correct.
 
-Grade: software expectation for the two layouts; inferred that the site is a defect. Source: IRIX 6.5.7 PROM start-up code (literal `12` subscript at a front-panel message and at a range check; re-read for this page) and the library's offset constants; the later-release kernel's accessor offsets are an earlier reading, not re-read. Unknown: whether the site misbehaves on a real module; would be settled by a POD `scw` of the partition byte and a console capture of the front-panel message.
+Grade: software expectation for the two layouts; inferred that the site is a defect. Source: IRIX 6.5.7 PROM start-up code (literal `12` subscript at a front-panel message and at a range check; re-read for this page) and the library's offset constants; the later-release kernel's accessor offsets were not re-read. Unknown: whether the site misbehaves on a real module; would be settled by a POD `scw` of the partition byte and a console capture of the front-panel message.
 
 **Transactions, wear-free writes and write pacing.** Per-byte writes: the Hub firmware's inventory-log writer does not retry; a refused byte cuts the record short and unterminated while the next record is still written at its computed address. Nothing recorded shows a busy NAK. The controller writes bytes 0 to 11 of block 7 in one transaction (write of the word address then up to twelve data bytes). Every transaction passes the arbitration wait. A 24C16-class part fits the addressing; the Deskside Owner's Guide gives 1024 x 8 bits (the conflict is under Topology and access).
 
-Grade: inferred for the log writer (an earlier reading of the IRIX 6.5.7 PROM, not re-read for this page); established for the controller's initialisation write (controller source above); unknown for the busy NAK, which would be settled by the part's data sheet.
+Grade: inferred for the log writer (read in the IRIX 6.5.7 PROM; not re-read for this page); established for the controller's initialisation write (controller source above); unknown for the busy NAK, which would be settled by the part's data sheet.
 
 **Board-inventory log details.** The inventory log is written by the lowest-NASID Hub that has a processor and memory among those whose discovered module number equals byte `0x708`; one ASCII record per KLCONFIG board not flagged duplicate, from address 0, one byte per I2C transaction, NUL-terminated and never reaching `0x700`; each record names board class, NASID and PROM version where they apply, NIC and revision and ends with a space, newline and carriage return; nothing compares the old log with the new; when the marker is wrong or no Hub's module number matches `0x708` nothing is written; the controller's serial configuration-dump command prints it and no PROM or IRIX path reads it back. Addresses `0x000` to `0x6ff` hold it.
 
-Grade: inferred (an earlier reading of the IRIX 6.5.7 PROM, not re-read for this page).
+Grade: inferred (read in the IRIX 6.5.7 PROM; not re-read for this page).
 
 **Origin 200 module number.** On the Origin 200 the IP27 PROM takes the module number from the node's own PROM log and sets that log entry to 1 when a one-node system's node becomes partition master; no PROM path on this product writes `0x708`; only operator action does (the controller's `mod` command, POD `scw`, IRIX's root-only byte interface). A store left at the controller's 0 gets the log on a boot where the node's PROM log holds no module number and not on later boots; a store set to 1 gets it on every boot. Which of these states shipped machines were in is unknown; a POD dump of a surviving Origin 200 controller store would settle it.
 
-Grade: inferred (an earlier reading of the IRIX 6.5.7 PROM, not re-read for this page).
+Grade: inferred (read in the IRIX 6.5.7 PROM; not re-read for this page).
 
 **Initial-store values and checks.** The NVRAM page is checked only once, at the controller's own start (Origin 200 build: only by a master), looking only at offset 0: if it already holds `0x37` nothing is written even if the configuration byte holds `0`; module power-up does not check it. A page holding `0x37` with configuration `0` stays that way: `aut` answers `ok 0` and an Origin 200 master does not power on at start. A fresh Origin 200 store reads `0x37`, `none`, `0x02` at `0x707`, 0 at `0x708`, `0x78` at `0x70b`; the Origin 2000 build writes configuration 0, module 0 and a clock-select byte depending on midplane type. Whether anything other than the controller writes the page on real machines was not read (unknown). On the Origin 200 the PROM fetches `0x70b` in its sixteen-byte read but neither PROM uses it as the domain.
 
@@ -185,7 +185,7 @@ Grade: established for IRIX 6.5.7 (module controller firmware start-up: the stor
 
 **Accessors are write-and-display.** All four identity accessors (partition, domain, cluster, cell) have no callers anywhere in the shipped later-release kernel outside the driver that defines them; the group is write-and-display, so a naming disagreement could persist (the one start-up site subscripting offset 12 as the partition).
 
-Grade: software expectation (a compiled later-release kernel's symbol and call-site survey, an earlier reading not re-read for this page).
+Grade: software expectation (a compiled later-release kernel's symbol and call-site survey, not re-read for this page).
 
 ## Behaviour checklist
 

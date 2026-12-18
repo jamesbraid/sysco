@@ -180,7 +180,7 @@ Established (package 1 `0xffe71d90`, `0xffe72254`; package 0 pairs at `0xffe71ee
 | on-chip UART at `+0x140` | opened at 19,200 baud (`0x4b00`), vector `0x42`, level 6 | opened | opened | opened | the power-bay link: framed 8N1 packets with start byte `0xa0`, end byte `0xa5` and `0xaa` byte stuffing, addressed by the L1's rack and bay numbers ([power-bay-link.md](../../software/firmware/l1/power-bay-link.md)). Established: the UART set-up opens software port 1 and the power-bay task uses it. Inferred: software port 1 is the on-chip block, from the register base the driver adds for port 1 |
 | on-chip UART at `+0x180` | never opened | - | - | - | unused |
 
-On the letter `G` board the quad UART is not initialised (`CS4` is never programmed); the firmware instead opens the on-chip UART 1 at 38,400 baud, and that is the board's only serial port. For every other letter that opens UART 1 the rate is 19,200 baud. The vector is the UART's own (`UIVR` `0x42`) at level 6 in both cases. Software expectation (read in the open call's argument; an earlier reading, not re-read for this page).
+On the letter `G` board the quad UART is not initialised (`CS4` is never programmed); the firmware instead opens the on-chip UART 1 at 38,400 baud, and that is the board's only serial port. For every other letter that opens UART 1 the rate is 19,200 baud. The vector is the UART's own (`UIVR` `0x42`) at level 6 in both cases. Software expectation (read in the open call's argument; not re-read for this page).
 
 The table of letters that leave this port closed is `0 4 7 8 9 A E Q V` (jump table at `0xffe554be`); C, I and R are not in it. The power-bay task itself is started for C, I and R (main task jump table at `0xffe1065e`, arm B).
 

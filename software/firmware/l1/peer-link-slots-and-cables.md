@@ -45,7 +45,7 @@ For the Origin 300 and the C-brick this gives: **UART channel 0 (software port 3
 ## 3. Reading for the cables
 
 - The label names the link's role, so `CTC` is the C-brick to C-brick link and `CTI` the C-brick to I-brick link (inferred from the letters in the label; no string says so). The I-brick's slot 9 carries the same `CTI` label, so the C-to-I cable joins the C-brick's channel 1 (port 4) to the I-brick's channel 0 (port 3) (inferred from the matching label).
-- **This reverses an earlier reading.** A reading of the labels in the order they are printed took channel 0 as the C-to-I link and channel 1 as the C-to-C link. The slot tables show the opposite assignment: channel 0 is slot 1 (`CTC`) and channel 1 is slot 9 (`CTI`). The routing agrees: a request addressed to controller type `4` (the I/O brick) goes to slot 9 ([rs422-router.md](rs422-router.md)).
+- **Channel assignment.** The slot tables give channel 0 as slot 1 (`CTC`) and channel 1 as slot 9 (`CTI`). The order the labels are printed in suggests the reverse, so do not infer the assignment from it. The routing agrees: a request addressed to controller type `4` (the I/O brick) goes to slot 9 ([rs422-router.md](rs422-router.md)).
 - Which physical connector on the rear of the brick each channel reaches is not visible to the firmware (unknown). The user guide's cabling text is a hint, not a finding.
 - The channel pairing between a C-brick and a Cx-brick is not a fixed pairing in the image: the Cx-brick's `IIA` to `IID` slots take channels 0, 2, 3, 1 of its second window, in the order the arm stores them; which of them meets which C-brick is unknown.
 

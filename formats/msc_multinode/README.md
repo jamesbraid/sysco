@@ -204,7 +204,7 @@ Grade: Established. Source: IRIX 6.5.7 module controller firmware.
 
 **Controller-to-controller forwarding (Origin 200).** A master sends its slave, as I2C bus master: `pwr d 0` whenever it removes its own module's power, `pwr u` whenever it powers up, `nmi` on every NMI by command or button (and on a heartbeat NMI only once the link is up), and `fan h`/`fan n` when it receives them while the link is up. Only one forward can be pending (a later one replaces an earlier one not yet sent); each is attempted when the master holds the bus grant, at most five times, then dropped. The slave treats each as an ordinary I2C command. `rst` is never forwarded. The slave's own `sla` announcements repeat until the master accepts.
 
-Grade: Established. Source: IRIX 6.5.7 module controller firmware; from an earlier reading, not re-read for this page.
+Grade: Established. Source: IRIX 6.5.7 module controller firmware; not re-read for this page.
 
 ## Topology: open
 

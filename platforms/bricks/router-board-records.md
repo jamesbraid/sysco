@@ -241,8 +241,7 @@ board record. Its contents would be an approximation.
 ## DIMM SPD records (Cx-brick)
 
 **Record length.** The registration table at `0xffe5596c` gives each SPD entry a capacity of
-`0x0100` (256 bytes; established, entries 3 to 10 and the like). An earlier version of this note said
-package 2 sizes each SPD record at 160 bytes and the host reads all 160. No instruction that serves
+`0x0100` (256 bytes; established, entries 3 to 10 and the like). No instruction that serves
 160 bytes of SPD was found (the `0xa0` immediates near the request handlers are array element
 sizes), so the 160-byte figure is unconfirmed and the 256-byte table capacity is the established one.
 
@@ -444,7 +443,7 @@ Grade: established for the letter list if the routine was read in full (an earli
 
 The letter the L1's constructor stores for a Cx-brick (`L`) is not the byte `0x0003` returns; the reply is the stored personality letter `6` (`0x36`), with the two substitutions listed on the request-by-personality page, neither for `6`. The identity routine's read of the board record at `0xa4` uses a 256-byte window, while the registered table entry for the same record has a capacity of 512 bytes; both are inferred to be the same EEPROM (same selector and address).
 
-Grade: inferred for the sameness; established for the letters by an earlier note's reading. Source: L1 firmware 1.44.0 range 2 `0x0003` handler and identity routine (an earlier reading, not re-read for this page).
+Grade: inferred for the sameness; established for the letters by an earlier note's reading. Source: L1 firmware 1.44.0 range 2 `0x0003` handler and identity routine (not re-read for this page).
 
 ### Origin 300 and R-brick `hinv` form and per-product serials
 
@@ -452,7 +451,7 @@ Every retained Origin 3000-family inventory prints the router as `ROUTER Board`;
 
 Grade: observed. Source: Retained captures named in an earlier note.
 
-Unknown (SPD record length): the page's registration table gives each SPD entry a capacity of `0x0100` (256 bytes), while an earlier reading says range 2 sizes each record at 160 bytes and the boot firmware reads all 160; the table capacity is a ceiling and the length the handler reports for an area-4 read could differ. Would be settled by reading the area-4 reply path of the range 2 `0x0006` handler at `0xffe14876`.
+Unknown (SPD record length): the page's registration table gives each SPD entry a capacity of `0x0100` (256 bytes), while a separate reading has range 2 sizing each record at 160 bytes and the boot firmware reads all 160; the table capacity is a ceiling and the length the handler reports for an area-4 read could differ. Would be settled by reading the area-4 reply path of the range 2 `0x0006` handler at `0xffe14876`.
 
 ## Unknowns
 

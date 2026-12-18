@@ -42,7 +42,7 @@ The system discs "IRIX 5.2 for TKO Onyx" and IRIX 6.0.1 carry the same product (
 
 The files that the Challenge and Onyx host side needs were extracted and compared with the index: the daemon, the message tool, the driver object for each CPU board, the shipped header, the boot-time init script, the two `config` flags (`cpumeter` and `cleanpowerdown`, three bytes each) and the driver's kernel configuration file. All 78 files from nine images (the seven above plus the two named) match their size and checksum. They are read in [early-builds.md](early-builds.md). The 5.0 index names the driver object `usr/sysgen/boot/sysctlr.o` and the message tool `etc/scmsg`; the later builds use `usr/cpu/sysgen/IP19boot/sysctlr.o` and `sbin/scmsg`.
 
-An earlier pass, on three patch images (two IRIX 5.3 graphics patches and one IRIX 6.2 Challenge and Onyx kernel and tools patch, 173 in-archive entries), reached the same decode and layout; it is not repeated here. That pass recorded a 6.2 patch daemon of 45,988 bytes with the length-mode strings and the option string `dgprnestf:vlhk`, which the 6.2 base daemon does not have (it has `dgprnestf:vhk`; see [early-builds.md](early-builds.md)). That patch daemon was read by byte search only.
+Three patch images (two IRIX 5.3 graphics patches and one IRIX 6.2 Challenge and Onyx kernel and tools patch, 173 in-archive entries), reached the same decode and layout; it is not repeated here. That pass recorded a 6.2 patch daemon of 45,988 bytes with the length-mode strings and the option string `dgprnestf:vlhk`, which the 6.2 base daemon does not have (it has `dgprnestf:vhk`; see [early-builds.md](early-builds.md)). That patch daemon was read by byte search only.
 
 ## Public decoders
 

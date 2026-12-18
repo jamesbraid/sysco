@@ -66,7 +66,7 @@ Software expectation, selected 1.44.0 package 1 (Fuel/PE/O300 1 MB image, SHA-25
 - For each of two registered positions, and only when its presence byte is set, it writes the high byte of the packed word first and then the low byte, each as a one-byte-payload transfer through the common transfer routine at `0xffe65b3c`. A failed high write logs and the low write is still attempted; a failed low write logs and the loop moves to the next position (`0xffe5dade` to `0xffe5db8a`).
 - The initialised flag at `0x30000418` is set at `0xffe5db90` after the loop, whatever the writes returned, so the flag does not show that a write completed.
 - The transfer routine returns a completion status after command and payload processing, and the status can be an error after the firmware's own cache has changed.
-- Carried from the Origami datasheet's earlier reading, not re-derived here: the destination is bus 0, address byte `0x8c` for position 0 and `0x8e` for position 1, with command `0x13` for the high byte and `0x12` for the low byte. These are software observations, not electrical address conventions or a register specification.
+- Carried from the Origami datasheet, not re-derived here: the destination is bus 0, address byte `0x8c` for position 0 and `0x8e` for position 1, with command `0x13` for the high byte and `0x12` for the low byte. These are software observations, not electrical address conventions or a register specification.
 
 Unknown: what the BIC does with the writes (that it holds a latch read back at the second board window is inferred from the matching `(rack << 6) | bay` packing on the PROM side, on the chips repository's Origin 300 PCI expansion module page); would be settled by a capture of the controller bus during startup or a BIC register specification.
 
@@ -81,7 +81,7 @@ Unknown: what the BIC does with the writes (that it holds a latch read back at t
   [rs422-router.md](../../software/firmware/l1/rs422-router.md).
 - These are software tables. They do not establish which connector a selector
   reaches, and they do not allow forwarding between slots with the same number.
-- Software expectation (call paths; an earlier reading of the selected image, not repeated here), previously graded inferred: the expansion path skips the compute chassis's port
+- Software expectation (call paths of the selected image, not repeated here): the expansion path skips the compute chassis's port
   naming, output queue and writer task, and its common endpoint initialiser
   writes a RAM descriptor without touching UART registers. Unknown whether that reading covered the type `0x25` initialiser in full; would be settled by reading it and citing its address.
 - The selected image probes four external UART blocks and configures peer
@@ -108,7 +108,7 @@ Unknown: what the BIC does with the writes (that it holds a latch read back at t
 
 The selected 1.44.0 image takes a different path for type `0x25`: it skips the compute personality's port naming, output queue and writer task, and its common endpoint initialiser stores a RAM descriptor without touching any UART register. For type `0x34` it additionally configures selector 6 and attaches its processor packet service to it; type `0x25` omits both. Software expectation (call paths), not evidence that any UART initialised.
 
-Grade: software expectation (call paths, from an earlier reading not repeated for this page; the page's own grade for the same statements is inferred). Source: an earlier reading of the selected 1.44.0 image's serial-service paths.
+Grade: software expectation (call paths, not repeated for this page; the page's own grade for the same statements is inferred). Source: the selected 1.44.0 image's serial-service paths.
 
 ### Routing of I/O-brick requests by board word and class
 

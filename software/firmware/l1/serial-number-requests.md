@@ -149,7 +149,7 @@ The manual documents `serial`, `serial verify`, `serial all`, `serial dimm`, `se
 
 **Manual coverage and console text.** The 007-3938-004 printing documents neither `serial set`, `serial security off` nor `serial brick disable` (established for what its pages say; the hidden commands exist only in the firmware). Its page footers read 007-3938-003 on printed pp. 90 and 116 and 007-3938-004 on p. 91, which disagrees with the cover revision; the L2 `serial set L0000010` example is on printed p. 116 of that printing (PDF page 140, Example 3-93; established for the L2). When the pre-power check fails, the L1 console prints `ERROR: SerNum:` followed by the message for the error code (for the unassigned case of -2104: `No assigned System Serial Number. See log for details.`), and `power up` does nothing further (software expectation, from the firmware's strings and branches; not measured on hardware). The code-to-message pairing is inferred from the order of the firmware's two tables, not from a direct reference.
 
-**A kept record 1 with a version nibble other than 0xa.** When a repair is flagged, such a record is rewritten with nibble 4 and the brick serial cleared (software expectation, from an earlier reading of package 0's record initialiser that this page has not re-read; the arm table in [settings-window-blank-image.md](settings-window-blank-image.md) gives the upgrade arms). A window that carries a brick serial therefore needs a current record 1 and a valid record 3.
+**A kept record 1 with a version nibble other than 0xa.** When a repair is flagged, such a record is rewritten with nibble 4 and the brick serial cleared (software expectation, from package 0's record initialiser, which this page has not re-read; the arm table in [settings-window-blank-image.md](settings-window-blank-image.md) gives the upgrade arms). A window that carries a brick serial therefore needs a current record 1 and a valid record 3.
 
 **Paths that assign a serial without the key (E).** On a C-brick or Origin 300 brick: the hidden console command `serial set <word>`, or a settings window whose record 1 holds the SSN at `+0x08` (with the checksum and mirror rewritten); the sanitiser keeps any value that passes the format test and carries the required letter. Alternatively a window with setting 80 nonzero skips the pre-power check altogether (record 1 `+0x17` bit 3), which is what a window with no valid clock yields. On the security-enforcing types the only assignment path is the keyed form.
 
@@ -176,7 +176,7 @@ The failure text is `ERROR: invalid system serial number '%s'` then `System seri
 through [LMN]3999999` (package 2 strings at `0x2a33a` and `0x2a364`; the validator is narrower than that text: one
 letter per family, and the exact suffix `3999999` is refused). Package 2's strings name `L0000000` as the cleared value
 (`0x2a430`, `0x2a466`) and `L3999999` as the value that disables a brick (`0x287c1`); the stores themselves were read
-only in package 1 in an earlier pass.
+only in package 1.
 
 Pre-power check, package 1 `0xffe52d18`, called from the power-up path. Established (constants and return codes read
 today): skipped when the brick type is `A` or setting `0x50` is nonzero; with a required letter the first character
@@ -184,8 +184,7 @@ must equal it, otherwise it must lie between `L` (0x4c) and `R` (0x52); characte
 are digits; the length is not tested (only eight characters are examined). Failures: BSN mismatch `-2100`
 (`0xfffff7cc`), SSN differing from the reference value learned from attached bricks `-2101`, disabled suffix `-2102`,
 bad format `-2103`, no assignment (equal reference and suffix `0000000`) `-2104`. Each makes power-up fail before
-the hardware is touched. The reference-value rules ("learn" from attached C-brick or L2) were read in package 1 in an
-earlier pass and are not repeated here.
+the hardware is touched. The reference-value rules ("learn" from attached C-brick or L2) were read in package 1 and are not repeated here.
 
 Package 2 forms (established, L1 1.44.0, package 2, read in full). The `serial set` validator `0xffe35140` returns 1 at once when the required-letter byte is zero (`0xffe35152`). Otherwise it needs length exactly 8 (`0xffe3515c` to `0xffe35164`), then a first character found by a string search (`0xffea7210`) in a local string that starts with the required letter, characters 2 to 8 not equal to `9999999` or `3999999` (strings at `0xffe3574d`, `0xffe35755`, compared at `0xffe3521a` to `0xffe35242`), character 2 from `0` to `3` (`0xffe3524c` to `0xffe35264`) and characters 3 to 8 digits by the character table (`0xffe35268` to `0xffe352cc`). That is the package 1 shape. Two differences: for brick type `7` the local string is extended with `P` when the byte at `0x300008ce` is 3 (`0xffe3518e` to `0xffe351b0`), so a type 7 module in that state also accepts `P` as first letter; and for type `8` an input that starts with `P` and whose other seven characters are not `0000000` runs an extra pair of calls (`0xffe795e8` with 0x7a, `0xffe76e68`) whose roles were not read. The routine stores only the first byte of the local string, so the search also scans whatever the stack holds after it (observed from the instruction sequence, not run).
 
@@ -196,7 +195,7 @@ Package 2: the dispatch at `0xffea38f6` to `0xffea3970` sends type `7` to `0xffe
 `0xffe5f890`, and type `9` to `0xffe61bc0`, which stores `P` at `0xffe61bd8` (E for the stores and the dispatch). The
 validator and the pre-power check in package 2 read that same structure field. Established (L1 1.44.0, package 2): the structure is at `0x3000281c` (the type dispatch is called with that address, `0xffe75fae`) and its required-letter byte at `+0xc` is `0x30002828`; the validator `0xffe35140` tests it at `0xffe35152` and the pre-power check `0xffe7352c` at `0xffe73632`. The profile stores above (`0xffe5f890`, `0xffe61bd8`) write `+0xc` of the structure passed in.
 Package 1 stores `M` for the Origin 300 node board (`IP45`).
-Earlier reading, not repeated: `L` for the original `IP35` C-brick profile.
+Not repeated: `L` for the original `IP35` C-brick profile.
 
 Real values. Origin 350 and Onyx 350 2U modules print `M` plus seven digits (`M2100629`, `M2008888`, `M2100887`,
 `M1234567` set by an owner); an Onyx 350/InfiniteReality-class system with an `IP57` node prints `R2003602`. The

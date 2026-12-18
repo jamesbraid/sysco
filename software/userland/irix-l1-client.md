@@ -8,7 +8,7 @@ IRIX builds `0x2001` in one routine reached from every halt, restart, reboot and
 
 Who cross-calls and who waits. The processor that cross-calls the others is whichever called the kernel's reboot entry: in a panic the first to win the panic lock (or the dump processor), in an ordinary reboot the processor the reboot request runs on, with no migration. It raises a halt-the-drivers step at the highest interrupt level, then asks every other processor in turn to run the final step. The per-processor callback that every processor runs on every reboot path, `0x2001` included, makes only the fixed boot processor wait up to five seconds for the others to announce they are rebooting before it enters the final step, so on the `0x2001` path the boot processor's own request can go out later than the others'. The boot-processor-first election (act at once, others wait three seconds, all repeat) exists only on the network-interface path. The cross-call sender and the boot processor coincide only when the caller happens to be the boot processor.
 
-Grade: software expectation (binary reading). Source: IRIX 6.5.30 IP35 kernel object reading (not stripped); an earlier reading; IRIX source may state the same.
+Grade: software expectation (binary reading). Source: IRIX 6.5.30 IP35 kernel object reading (not stripped); IRIX source may state the same.
 
 ### Local reset sequence unknowns of IRIX
 

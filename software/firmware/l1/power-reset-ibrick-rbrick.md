@@ -124,13 +124,13 @@ Supply enables in `POWER CONTROL`: `0x01` (type 8, 48 V) and `0x04` (type `0x0f`
 
 When every supply is still off, `power up` first runs the sanity check and then waits 50 ticks before it clears the first enable bit; after that each enable bit is cleared in table order with 25 ticks after each.
 
-Grade: software expectation (an earlier reading of the firmware, not re-read for this page). The length of a tick is unknown. Source: the 25-tick delays are already described above; the 50-tick wait was not.
+Grade: software expectation (read in the firmware; not re-read for this page). The length of a tick is unknown. Source: the 25-tick delays are already described above; the 50-tick wait was not.
 
 ### Which route reaches the I-brick: `iib` has no peer link
 
 The C-brick has router slots 1 and 9 only; `cti`/`iia` is slot 9 and `ctc`/`nia` slot 1. So the second I/O command, `iib`, has no link on a C-brick, and an I-brick attached through its second host port cannot be commanded from the C-brick over the peer link. Which C slot meets which I slot (9 or 10) is cabling, and the neighbour handshake that records the neighbour is not read.
 
-Grade: inferred. Source: an earlier reading of the same firmware; the slot tables are above.
+Grade: inferred. Source: the same firmware; the slot tables are above.
 
 ### Front On/Off switch rule
 

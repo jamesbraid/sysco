@@ -12,7 +12,7 @@ Run against L2 1.44.0 (IRIX 6.5.30 `l2.bin`) with a user-mode PowerPC emulator (
 
 ## What happens without the stand-in
 
-With `/dev/mem` unreadable the daemon prints its banner and `flash_init: can't open /dev/mem`, then dies with a segmentation fault (observed). Reading explains it: the start-up version lookup (`sub_10003ca4`) calls `flash_read_addr`, which returns the `flash_init` error -2 as if it were a pointer, and `FlashValidateImage` rejects only -1 before it reads through the pointer. So `-noconn` alone does not reach the event loop; the open question in the earlier version of this file is answered: `nvramInit` would fall back to defaults (zeroed RAM image fails its header test and is reset, read in `0xc7f0` to `0xca04`), but the daemon never gets that far.
+With `/dev/mem` unreadable the daemon prints its banner and `flash_init: can't open /dev/mem`, then dies with a segmentation fault (observed). Reading explains it: the start-up version lookup (`sub_10003ca4`) calls `flash_read_addr`, which returns the `flash_init` error -2 as if it were a pointer, and `FlashValidateImage` rejects only -1 before it reads through the pointer. So `-noconn` alone does not reach the event loop; `nvramInit` would fall back to defaults (zeroed RAM image fails its header test and is reset, read in `0xc7f0` to `0xca04`), but the daemon never gets that far.
 
 ## Observed behaviour with the stand-in
 
