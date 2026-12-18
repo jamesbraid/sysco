@@ -32,8 +32,8 @@ grade = "established"
 [words.CLOCK.fields]
 write_enable = { bits = [7, 7], grade = "established" }
 read_latch = { bits = [6, 6], grade = "established" }
-century_tens = { bits = [5, 4], grade = "established" }
-century_hundreds = { bits = [3, 0], grade = "established" }
+century_tens = { bits = [5, 4], grade = "established", doc = "tens digit of the century, which is the thousands digit of the year" }
+century_hundreds = { bits = [3, 0], grade = "established", doc = "units digit of the century, which is the hundreds digit of the year" }
 
 [words.CNTL1]
 width = 8
@@ -122,9 +122,9 @@ grade = "established"
 
 [words.XBRIDGE.fields]
 clock_select = { bits = [5, 5], grade = "established" }
-host_enable_b = { bits = [4, 4], grade = "established" }
+host_enable_b = { bits = [4, 4], grade = "inferred", doc = "set by release when module record 2 is valid and the port B speed setting is nonzero; read as a speed select, not an enable, and the pin it reaches is unknown; the field name is the earlier reading" }
 reset_3 = { bits = [3, 3], grade = "established" }
-host_enable_a = { bits = [2, 2], grade = "established" }
+host_enable_a = { bits = [2, 2], grade = "inferred", doc = "as bit 4, for module record 1 and the port A speed setting" }
 reset_1 = { bits = [1, 1], grade = "established" }
 reset_0 = { bits = [0, 0], grade = "established" }
 

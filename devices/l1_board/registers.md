@@ -1,7 +1,7 @@
 <!-- generated from devices/l1_board/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 58f67b00cfeb0911e7376193cf61729f9d01c250567f75b6a3fa83e2a6cc1bc4 -->
+<!-- input sha256 3f6d753128cc97f60027ded83e0c48e54290a00d61425172d25f4c08f6a702b6 -->
 
 # board-level bit layouts and constants of the ColdFire L1 firmware
 
@@ -51,8 +51,8 @@ Battery-backed clock: control byte at the top of the window; BCD time bytes foll
 |---|---|---|---|---|---|
 | 7 | `write_enable` | established |  |  |  |
 | 6 | `read_latch` | established |  |  |  |
-| 5:4 | `century_tens` | established |  |  |  |
-| 3:0 | `century_hundreds` | established |  |  |  |
+| 5:4 | `century_tens` | established |  |  | tens digit of the century, which is the thousands digit of the year |
+| 3:0 | `century_hundreds` | established |  |  | units digit of the century, which is the hundreds digit of the year |
 
 ### Word `CNTL1`
 
@@ -132,9 +132,9 @@ I-brick bridge control expander: expander index 5, 7-bit address 0x24.
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
 | 5 | `clock_select` | established |  |  |  |
-| 4 | `host_enable_b` | established |  |  |  |
+| 4 | `host_enable_b` | inferred |  |  | set by release when module record 2 is valid and the port B speed setting is nonzero; read as a speed select, not an enable, and the pin it reaches is unknown; the field name is the earlier reading |
 | 3 | `reset_3` | established |  |  |  |
-| 2 | `host_enable_a` | established |  |  |  |
+| 2 | `host_enable_a` | inferred |  |  | as bit 4, for module record 1 and the port A speed setting |
 | 1 | `reset_1` | established |  |  |  |
 | 0 | `reset_0` | established |  |  |  |
 

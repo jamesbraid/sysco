@@ -1,7 +1,7 @@
 // @generated from devices/l1_board/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 58f67b00cfeb0911e7376193cf61729f9d01c250567f75b6a3fa83e2a6cc1bc4
+// input sha256 3f6d753128cc97f60027ded83e0c48e54290a00d61425172d25f4c08f6a702b6
 // board-level bit layouts and constants of the ColdFire L1 firmware
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -280,7 +280,7 @@ pub mod xbridge {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod host_enable_b { // bits 4:4, established
+    pub mod host_enable_b { // bits 4:4, inferred
         pub const SHIFT: u32 = 4;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -300,7 +300,7 @@ pub mod xbridge {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod host_enable_a { // bits 2:2, established
+    pub mod host_enable_a { // bits 2:2, inferred
         pub const SHIFT: u32 = 2;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {

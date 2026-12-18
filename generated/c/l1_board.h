@@ -2,7 +2,7 @@
  * change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 58f67b00cfeb0911e7376193cf61729f9d01c250567f75b6a3fa83e2a6cc1bc4 */
+/* input sha256 3f6d753128cc97f60027ded83e0c48e54290a00d61425172d25f4c08f6a702b6 */
 /* board-level bit layouts and constants of the ColdFire L1 firmware */
 #ifndef L1B_GEN_H
 #define L1B_GEN_H
@@ -151,13 +151,13 @@
 #define L1B_XBRIDGE_CLOCK_SELECT_SHIFT               5 /* established */
 #define L1B_XBRIDGE_CLOCK_SELECT_MASK                0x1u
 #define L1B_XBRIDGE_CLOCK_SELECT_INPLACE (L1B_XBRIDGE_CLOCK_SELECT_MASK << L1B_XBRIDGE_CLOCK_SELECT_SHIFT)
-#define L1B_XBRIDGE_HOST_ENABLE_B_SHIFT              4 /* established */
+#define L1B_XBRIDGE_HOST_ENABLE_B_SHIFT              4 /* inferred */
 #define L1B_XBRIDGE_HOST_ENABLE_B_MASK               0x1u
 #define L1B_XBRIDGE_HOST_ENABLE_B_INPLACE (L1B_XBRIDGE_HOST_ENABLE_B_MASK << L1B_XBRIDGE_HOST_ENABLE_B_SHIFT)
 #define L1B_XBRIDGE_RESET_3_SHIFT                    3 /* established */
 #define L1B_XBRIDGE_RESET_3_MASK                     0x1u
 #define L1B_XBRIDGE_RESET_3_INPLACE (L1B_XBRIDGE_RESET_3_MASK << L1B_XBRIDGE_RESET_3_SHIFT)
-#define L1B_XBRIDGE_HOST_ENABLE_A_SHIFT              2 /* established */
+#define L1B_XBRIDGE_HOST_ENABLE_A_SHIFT              2 /* inferred */
 #define L1B_XBRIDGE_HOST_ENABLE_A_MASK               0x1u
 #define L1B_XBRIDGE_HOST_ENABLE_A_INPLACE (L1B_XBRIDGE_HOST_ENABLE_A_MASK << L1B_XBRIDGE_HOST_ENABLE_A_SHIFT)
 #define L1B_XBRIDGE_RESET_1_SHIFT                    1 /* established */
