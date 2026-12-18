@@ -161,25 +161,22 @@ The notice carries no information about NMI, soft reset or Bedrock state; the pe
 - The parallel-port pulse and the reset-brick scan routine run: the gating word `0x30000044` is set at start-up. The release wrapper pulses and scans on every release while the watchdog is armed (section 2); earlier text called both unreachable or unknown.
 - Reason codes have the firmware's names (`COMMAND`, `PANEL`, `OS`, `ENVIRONMENTAL`, `DON'T CARE`); the tick counter, the "just powered" word and the monitoring count are package-specific addresses; the Origin 300 release hook has no board-byte guard; the power-up routine has a second `reset(5)` site for three brick types.
 
-## 10. Review (2026-11-10)
+## 10. Hold, release and pulse sequence details
 
-An independent review compared this note with `l1.bin` (sha256 `c355c542...`) using a separate capstone 68040-mode disassembly. The delay values, the C-brick hold and release sequences, the Origin 300 hold, release, soft-reset and NMI sequences and the expander tables matched. Each point below was re-read in a fresh disassembly of both packages before it was applied.
+The delay values, the C-brick hold and release sequences, the Origin 300 hold, release, soft-reset and NMI sequences and the expander tables were checked against `l1.bin` (sha256 `c355c542...`) in a capstone 68040-mode disassembly. The points below are the details that differ between the packages or are easy to misread.
 
-Accepted and fixed:
-1. The word `0x30000044` has a writer (`move.l d0,$4(a5)` at `0xffe71faa`, package 1 `0xffe71e5a`, base `0x30000040`), so the pulse runs; the section 8 row on whether it runs is replaced by rows on pin meaning and scan contents.
-2. The release wrapper's scan routine also pulses and scans (`0xffe72256`, table `0xffe722a8`, hook `+0xc0`). Package 1 does ten scans through the hook `0xffe45af0`, which the review described as one; the count is from the listing (`0xffe45b1a`, `0xffe45b4e`, `0xffe45b80`).
+1. The word `0x30000044` has a writer (`move.l d0,$4(a5)` at `0xffe71faa`, package 1 `0xffe71e5a`, base `0x30000040`), so the pulse runs. Section 8 therefore asks about pin meaning and scan contents, not whether the pulse runs.
+2. The release wrapper's scan routine also pulses and scans (`0xffe72256`, table `0xffe722a8`, hook `+0xc0`). Package 1 does ten scans through the hook `0xffe45af0` (`0xffe45b1a`, `0xffe45b4e`, `0xffe45b80`).
 3. Package 1's hold wrapper calls `0xffe4c468` (clears `0x30000138`); `0xffe4c474` is an `rts`. In package 0 `0x3000010c` is the monitoring count itself.
-4. "Just powered" word and monitoring count addresses are per package (package 1 `0x30000140`, `0x30000138`).
-5. Tick counter `0x30003b20` in package 0, `0x30003c10` in package 1.
+4. The "just powered" word and monitoring count addresses are per package (package 1 `0x30000140`, `0x30000138`).
+5. The tick counter is `0x30003b20` in package 0 and `0x30003c10` in package 1.
 6. Origin 300 guard: only hold, soft reset and NMI test `0x3000009c`; release and the second-reset test do not.
-7. Reason names are the firmware's; reason 4 exists.
-8. A second `reset(5)` call site (package 0 `0xffe4d1e4`, package 1 `0xffe4ce34`) follows the power-up walk for types `#`, `=`, `A`, with a hold call when the argument is zero; the 50-tick delay and the settings `0x56` and `0x57` store-back are added.
+7. The reason names are the firmware's; reason 4 exists.
+8. A second `reset(5)` call site (package 0 `0xffe4d1e4`, package 1 `0xffe4ce34`) follows the power-up walk for types `#`, `=`, `A`. It is followed by a hold call only when the routine's argument is zero (`0xffe4d1ec` to `0xffe4d1f0`). The 50-tick delay and the settings `0x56` and `0x57` store-back belong to this path.
 
-Added beyond the review: the debug text and pin roles of the pulse, the exact power-up call chain, and three further reason 2 call sites in package 1 that remain unread (unknown).
+The debug text and pin roles of the pulse and the exact power-up call chain are in the sections above. Three further reason 2 call sites in package 1 are unread (unknown; reading each call site's reason argument settles it).
 
-Rejected: none. The review's statement that the second `reset(5)` is followed by `hold(5)` unconditionally was narrowed: the hold call is skipped when the routine's argument is nonzero (`0xffe4d1ec` to `0xffe4d1f0`).
-
-Not re-checked: the Owner's Guide quotations (printed pages 194, 199 and 201 of 007-4498-002). The Library search service was unreachable in this pass (the search tool returned zero hits from both backends), so those three quotations keep the grade they had and are unverified here; the test that settles them is to re-run the page lookups once the service is back.
+Unverified: the Owner's Guide quotations (printed pages 194, 199 and 201 of 007-4498-002) keep the grade they had. Re-running the page lookups in the document library settles them.
 
 ## 11. Per-node reset, enable and disable (brick types with several nodes)
 

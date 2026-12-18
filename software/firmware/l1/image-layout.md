@@ -262,21 +262,17 @@ What was not established about booting a C-brick: what the actual hardware prese
 - Further `l1.bin` files of IRIX 6.5.16 to 6.5.30, the 3.24 CD and two patches, for the byte measurement of U2.
 - Older notes of this directory as linked.
 
-## Review (2026-11-10)
+## Header revision, vector stubs, reset-status read and per-package addresses
 
-An independent review checked this note against the same `l1.bin` and `flashsc` (same sha256 values as above) and the manual. Each point below was re-checked in the bytes before it was accepted.
+These points were checked against the same `l1.bin` and `flashsc` (same sha256 values as above) and the manual, in the bytes.
 
-Changed, with the reading that now stands:
-
-1. **Header revision of package 5.** It is `5`, not `4` (section 1). The updater's acceptance bound (below 6) was already right.
-2. **Vector stubs.** 254 stubs at `0xffe0042c`-`0xffe00820`, one per vector, not 232 up to `0xffe0081e` (section 2). The same wrong count in [board-boot-contract.md](board-boot-contract.md) is corrected there.
-3. **The reset-status read in the loader.** It is a flash read through the global `CS0`, not the reset-status register, because `MBAR` is unwritten at that point (section 3.1 step 2). Bit 5 reads set from the shipped bytes, so the arm that clears `+0x10` is never taken. The claim that a cold reset clears `+0x10` is withdrawn (section 3.2), the consequence paragraph is rewritten, and the question in U2 is split into the part the manual answers and the board part that stays open. The chip-side grade for the bit-5 branch is inferred where it was established; the code reading stays established.
-4. **Writer of `+0x18`.** Found: the restart routine stores through a base register, which a literal search could not see. Its argument is the running-bank word, which gives a consequence for the loader (section 3.2). U5 is settled for package 1.
-5. **RAM size probe.** Rewritten from the code (section 6 item 4). The earlier text misdescribed the test.
-6. **Addresses that belong to package 1.** The flash-state block, the geometry and bias words, the flash-size class byte, the record loader and the C-brick initialiser now carry per-package addresses (sections 4, 5.4, 6 and U6, U8). The "same routine" wording is kept only for the shape.
+1. **Header revision of package 5.** It is `5`, not `4` (section 1). The updater's acceptance bound (below 6) is unchanged.
+2. **Vector stubs.** 254 stubs at `0xffe0042c`-`0xffe00820`, one per vector (section 2). [board-boot-contract.md](board-boot-contract.md) gives the same count.
+3. **The reset-status read in the loader.** It is a flash read through the global `CS0`, not the reset-status register, because `MBAR` is unwritten at that point (section 3.1 step 2). Bit 5 reads set from the shipped bytes, so the arm that clears `+0x10` is never taken, and a cold reset clearing `+0x10` is not claimed (section 3.2). The question in U2 splits into the part the manual answers and the board part that stays open. The chip-side grade for the bit-5 branch is inferred; the code reading is established.
+4. **Writer of `+0x18`.** The restart routine stores through a base register, which a literal search cannot see. Its argument is the running-bank word, which gives a consequence for the loader (section 3.2). U5 is settled for package 1.
+5. **RAM size probe.** Described from the code in section 6 item 4.
+6. **Addresses that belong to package 1.** The flash-state block, the geometry and bias words, the flash-size class byte, the record loader and the C-brick initialiser carry per-package addresses (sections 4, 5.4, 6 and U6, U8). "Same routine" means the same shape only. For package 0 the flash-size class byte is stored at `0xffe55650` (the base is loaded at `0xffe5561c`; `0xffe55622` is the `moveq` before the comparison), and the record-loader call is the instruction at `0xffe55658`, not `0xffe5565c`, which is its operand.
 7. **Relocation table.** Packages 0 and 1 have an empty table and bank B cannot be derived from bank A; for packages 2, 3 and 5 the rules reproduce bank B exactly and the whole-table sum is zero (section 2.3). U4 is settled.
 8. **Directory test.** The validator applies it to every revision, with header length `0x28` below revision 3 and `0x2c` from 3; the two other sites skip it below revision 3 (section 1).
 
-Added by the re-check, not in the review: word 4 of the record is a pointer to the stamp string, and word 8 holds for bank B too (section 2.2); the vector 16 bytes at offsets `0x40` and `0x41` of 6.5.16 to 6.5.30 images (U2); the manual's silence on SRAM retention (U10).
-
-Not taken up: the summary this pass worked from listed eight items in full; any further item was not available, so none is addressed here. Two addresses in the review's evidence are not used as given: for package 0 the flash-size class byte is stored at `0xffe55650` (the base is loaded at `0xffe5561c`; `0xffe55622` is the `moveq` before the comparison), and the record-loader call is the instruction at `0xffe55658`, not `0xffe5565c`, which is its operand.
+Also read: word 4 of the record is a pointer to the stamp string, and word 8 holds for bank B too (section 2.2); the vector 16 bytes at offsets `0x40` and `0x41` of 6.5.16 to 6.5.30 images (U2); the manual's silence on SRAM retention (U10).

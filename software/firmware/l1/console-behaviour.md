@@ -164,27 +164,18 @@ To compare a second controller transaction by transaction, drive these in order 
 | Whether any path drains the log ring to the serial line | List readers of the ring pointers; run with `l1dbg console on`. |
 | Other packages and versions | Repeat the reads at the same offsets in the 1.48.1 package of the same layout. |
 
-## Review (2026-11-10)
+## Text framing, prompts, routing errors and the command table
 
-An independent review compared this note with the 1.44.0 body (same sha256 as above) using a ColdFire disassembly and the 295-record command table. Each point was re-checked against the bytes. The review text reached the editor cut off partway through its ninth point; only the points visible were checked as listed, plus the corrections found while checking them.
+These points were checked against the 1.44.0 body (same sha256 as above) using a ColdFire disassembly and the 295-record command table.
 
-Changed after checking (all confirmed in the image):
-
-- Section 2: the cited range for text framing was the packet reader. The text path is `0xffe381e6`-`0xffe3820c`.
-- Section 3: the console name begins with two spaces, so the `entering console mode` and `returning to console mode` lines carry three spaces before the name. The routing error texts were written out in full, the `can't route command input` and `no command|console response` errors were added, and control-D in state 2 was regraded from inferred to established.
-- Section 4: the prompt letter for type `4` is `c` (prompt `001c01-L1>` style). The `001r08-L1>` example belongs to a router. The prompt is built once per boot (single caller), regraded from inferred to established.
-- Section 6.1: the alias byte for type `4` was read (`c`).
-- Section 6.2: `help hidden` is not a command; `help list hidden` and `help WORD hidden` are. The address column belongs to `flash status verbose` only; plain `flash status` has none.
+- Section 2: the text path is `0xffe381e6`-`0xffe3820c`; the packet reader is a different range.
+- Section 3: the console name begins with two spaces, so the `entering console mode` and `returning to console mode` lines carry three spaces before the name. The routing error texts are written out in full, including `can't route command input` and `no command|console response`. Control-D in state 2 is established.
+- Section 4: the prompt letter for type `4` is `c` (prompt `001c01-L1>` style); the `001r08-L1>` example belongs to a router. The prompt is built once per boot (single caller, the call at `0xffe371c4` inside `management_port_init`), which is established.
+- Section 6.1: the alias byte for type `4` is `c`, at `0xffe21048` (`0xffe21044` is the byte for `'0'`).
+- Section 6.2: `help hidden` is not a command; `help list hidden` and `help WORD hidden` are, which is inferred from the table alone. The address column belongs to `flash status verbose` only; plain `flash status` has none.
 - Section 6.3: `slipped my mind` is in the table; all three hidden chains have help lines and share one handler with selector words 0, 1 and 2; the handler writes no text.
-- Section 6.4: the catch-all records can never pass the class guard, so the reply is always the information line. Found while checking: there are two such records, not one, and the table runs to `0xffe20efc`.
-
-Rejected or corrected in the review:
-
-- The review put the alias byte for `'4'` at `0xffe21044`. That byte is for `'0'`; the byte for `'4'` is at `0xffe21048` (also `c`). The conclusion stands.
-- The review placed the prompt construction at an address that does not exist in the body (a nine-digit value); the single construction is the call at `0xffe371c4` inside `management_port_init`.
-- The review's `help hidden` point rests on the table alone; it is carried as inferred, not established.
-
-Found while checking, not in the review: newline translation is decided when the text is written, not when it is queued (open item above).
+- Section 6.4: the two catch-all records can never pass the class guard, so the reply is always the information line. The table runs to `0xffe20efc`.
+- Newline translation is decided when the text is written, not when it is queued (open item above).
 
 ## Further readings from the Origin 300 node-side reading
 

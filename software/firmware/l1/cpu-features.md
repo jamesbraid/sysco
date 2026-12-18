@@ -139,22 +139,20 @@ Reached code is 55% of the 1 MB packages' bank-1 region and 35% to 40% of the 2 
 | Behaviour of the other firmware versions | Only 1.44.0 bytes were read; the 1.4.1 to 1.62.1 sets listed in [firmware-versions.md](../../../references/firmware-versions.md) share the structure but were not scanned | Run the same scan on each version's container and diff the `MOVEC`, `HALT` and `RTE` site lists |
 | Whether the late-start guard `HALT` is ever executed | The once-only flag starts at 1 (data image word at `0xffe7f3f0`), so the guard is skipped when `SYPCR` reads back bit 7 set after the `0xfe` write. Not shown: every other writer of the flag through a computed pointer or of `SYPCR` with bit 7 clear | Search all stores to `MBAR+0x41` and every store through a pointer that can alias `0x3000030c` for a value that clears the flag early or `SYPCR` bit 7; if none, the guard is dead on every start |
 
-## Review (2026-11-10)
+## Instruction use, halt exit and the late-start guard
 
-An independent review of the earlier revision of this file checked it against `l1.bin` with a separate disassembly and a separate control-flow scan. Each point was re-checked here against the image and the manual.
+These points were checked against `l1.bin` with two disassemblies and a control-flow scan, and against the manual.
 
-Changed:
+- **`ASL` is used.** There is one `asl.l #2,d1` per bank in each of packages 0, 1, 2, 3 and 5 (addresses in the table). Reached status is inferred: the helper's caller is in a routine whose address sits in a pointer table at `0xffe10422`. It does not change the conclusion.
+- **Divide arithmetic.** The sum is 2 x 79 = 158, so 330 over both banks. The word-search figure (183 per bank) does not close the gap to the earlier 376 either; the unknown stays open (a scan of all reached divide encodings settles it).
+- **`move.w #0x2700,sr` count.** 18 words per package in the loader and bank 1, listed for package 1. The conclusion (only `0x2700` is ever written) stands.
+- **`HALT` exit.** The manual allows a debug module to resume a halted core; only fault-on-fault needs a reset. The behaviour of the image is unchanged.
+- **Reset-status read.** The early read at `0x10000040` conflicts with the cleared `MBAR` valid bit; the loader addresses are given here and the board-level reading is in [image-layout.md](image-layout.md).
+- **Late-start guard.** The start-up copy loop gives the flag the value 1, so the arming routine writes `SYPCR` and the guard is skipped. This is established for the image; the remaining unknown is only about aliasing writers.
 
-- **`ASL` is used.** The shift row said there was no `ASL`; there is one `asl.l #2,d1` per bank in each of packages 0, 1, 2, 3 and 5 (addresses in the table). Reached status is inferred: the helper's caller is in a routine whose address sits in a pointer table at `0xffe10422`. No effect on the conclusion.
-- **Divide arithmetic.** The sum was 2 x 79 = 158, not 159, so 330 over both banks. The added word-search figure (183 per bank) does not close the gap to the earlier 376 either; the unknown stays open with a sharper test.
-- **`move.w #0x2700,sr` count.** 18 words per package in the loader and bank 1, listed for package 1; the old 16 matched no reading. The conclusion (only `0x2700` is ever written) stands.
-- **`HALT` exit.** The manual allows a debug module to resume a halted core; only fault-on-fault needs a reset. The modelling advice is reworded; behaviour of the image is unchanged.
-- **Reset-status read.** The conflict between the early read at `0x10000040` and the cleared `MBAR` valid bit is now stated here, with the loader addresses, and points to the board-level reading.
-- **Late-start guard.** The review left this open as a depends-on-initialised-data question. It is answered: the start-up copy loop gives the flag the value 1, so the arming routine writes `SYPCR` and the guard is skipped. This is established for the image; the remaining unknown is only about aliasing writers.
+The reached-instruction counts differ between two scanners (91,263 for package 1 against 94,355 here) because they treat data-referenced code differently and neither has been shown complete; the figures in the packages table stay as measured by the original scan.
 
-Rejected: nothing in the review was wrong on its facts. Not adopted: the review's own reached-instruction count (91,263 for package 1 against 94,355 here) because the two scanners treat data-referenced code differently and neither has been shown complete; the figures in the packages table stay as measured by the original scan.
-
-Not rechecked: the exact reached-instruction and line-A counts, user-mode use through the task control block field at offset `0x70`, and whether unreached code uses MAC.
+Unchecked: the exact reached-instruction and line-A counts, user-mode use through the task control block field at offset `0x70`, and whether unreached code uses MAC. A scan that follows every data-referenced entry point settles the first two; a search for MAC encodings in unreached code settles the last.
 
 ## Sources
 
