@@ -179,17 +179,17 @@ This extends the list above with the readers and the published names found since
 | `PORT CONTROL` (8, `0x46`, 3) | per nibble, port 0 low and port 1 high | bit 0 remote power OK (input, change-reported), bit 1 local power OK (output, set by the port enable), bit 2 link LED (input), bit 3 software LED (output) | S for the names (007-3938-004 pp. 81 and 82); E for the code, see [power-up-reads-restart-and-polling.md](power-up-reads-restart-and-polling.md) section 5 |
 | `POWER CONTROL` (9, `0x48`, 3) | outputs 0 and 5 | enables of supply records 4 (mask `0x01`, name by type `2.5V`) and 3 (`DIMM`, mask `0x20`) of the supply table; clear is on | E for the masks |
 | | inputs 1 to 4, 6, 7 | VRM status, three pairs: bits 1 and 2 (VRM 1) and bits 3 and 4 (VRM 2), both belonging to supply record 4, and bits 6 and 7 (VRM 3), belonging to the `DIMM` supply record. In each pair the first bit set means "VRM not present" and the second set means "VRM not OK"; the change hook (`0xffe58690`, shared with `FAN CONTROL` and `PIMMn POWER`) logs `VRM not present: type %s, number %d` or `VRM not OK: type %s, number %d`, with the supply record's name as the type | E for the table and messages; I that a set bit is the fault (the table's invert flags are clear) |
-| `PIMM PSC` (10, `0x4a`, 3) | low and high nibble | PIMM 0 and PIMM 1 code; `0xf` absent | E |
-| `FAN CONTROL` (11, `0x4c`, 3) | 7 | enable of the first supply record (48 V): clear is on | E |
-| | 6 | input, change-reported: a fall logs `48V power fail warning` (event `0x3500`); the hook takes that branch because the supply record's nominal voltage equals 48.0, so high is power OK | E |
-| `PIMM0 POWER`, `PIMM1 POWER` (12, 14; `0x44`; segments 4, 5) | 0 | enable of the PIMM's processor supply (`PIMMn VCPU`), clear is on | E |
-| | 3 | enable of the PIMM's SRAM supply, clear is on | E |
+| `PIMM PSC` (10, `0x4a`, 3) | low and high nibble | PIMM 0 and PIMM 1 code; `0xf` absent | established |
+| `FAN CONTROL` (11, `0x4c`, 3) | 7 | enable of the first supply record (48 V): clear is on | established |
+| | 6 | input, change-reported: a fall logs `48V power fail warning` (event `0x3500`); the hook takes that branch because the supply record's nominal voltage equals 48.0, so high is power OK | established |
+| `PIMM0 POWER`, `PIMM1 POWER` (12, 14; `0x44`; segments 4, 5) | 0 | enable of the PIMM's processor supply (`PIMMn VCPU`), clear is on | established |
+| | 3 | enable of the PIMM's SRAM supply, clear is on | established |
 | | 6, 7 | processor disable bits driven by `cpu d` (set is disabled) | E for the writes ([../../../platforms/bricks/l1-bedrock-handoffs.md](../../../platforms/bricks/l1-bedrock-handoffs.md), section 11.4), I for the sense |
 | | 1, 2 and 4, 5 | VRM status pairs: bits 1 and 2 belong to the PIMM's `VCPU` supply (VRM 5, or VRM 7 for PIMM 1), bits 4 and 5 to its `SRAM` supply (VRM 4, or VRM 6); each pair is `not present` then `not OK` | E, I as above |
-| `PIMM0 VCC OK`, `PIMM1 VCC OK` (13, 15; `0x42`) | 2 to 5 | inputs read by the poll; the hook only logs; no use found | U |
+| `PIMM0 VCC OK`, `PIMM1 VCC OK` (13, 15; `0x42`) | 2 to 5 | inputs read by the poll; the hook only logs; no use found | unknown |
 | `DISPLAY CONTROL` (16, `0x40`, 0) | 0 to 3 | inputs, events on 0 to 2; bit 0 is the front-panel power button by analogy with the Origin 300 | E for the hook, I for the button |
 | | 4, 5, 6 | LED outputs (clear is lit): `0x40` POWER, `0x20` FAULT, `0x10` the third; the restart-consistency check wants POWER lit and FAULT off | E for the masks, I for the names |
-| | 7 | the display part's reset line (cleared first, then set) | I |
+| | 7 | the display part's reset line (cleared first, then set) | inferred |
 
 The VRM table is eight six-byte records at `0xffe45a24`, registered by `0xffe58070`: `{expander, supply-record index, VRM number, not-present mask, not-OK mask, flags}`. The supply-record index selects the name the message prints (through `0xffe4bbcc`, from the 20-record supply table at `0xffe457c4`): VRM 1 and 2 supply record 4 (`POWER CONTROL` `0x02`/`0x04` and `0x08`/`0x10`), VRM 3 supply record 3 `DIMM` (`0x40`/`0x80`), VRM 4 `PIMM0 SRAM` (`PIMM0 POWER` `0x10`/`0x20`), VRM 5 `PIMM0 VCPU` (`0x02`/`0x04`), VRM 6 `PIMM1 SRAM` and VRM 7 `PIMM1 VCPU` on `PIMM1 POWER` the same way, and an eighth record on `FAN CONTROL` (`0x40`, supply record 0, the 48 V supply). All flag bytes are zero. The hook tests the not-present mask first; for the not-OK mask it also tests the sense with the record flags (bit 0 set would invert it), so with flags zero a set bit is the fault (I, from the helpers `0xffe583ac` and `0xffe5836c`).
 

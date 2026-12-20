@@ -11,19 +11,19 @@ A command-table entry is 17 words: ten token words, a handler, four words the ha
 | Command | Brick types allowed | Grade |
 |---|---|---|
 | `env`, `env check` (and the `env on\|off`, `env temp on\|off`, `env altitude high\|low`, `env reset` family) | any: the entry has no brick string | E: every `env` entry has a selector (0 to 14) in word 11, and the handler (`0xffe1ad00`) contains no call to the match routine; no routine it reaches by direct calls calls it either (checked in package 1). Calls through stored function pointers were not followed (U) |
-| `power`, `power check`, `power up`, `power up hold`, `power down` | any | E |
-| `fan` (status) | all of `^ O C R I X Y P % # = N 1 2 4 5 6 7 8 9 0 Q V E A G @ B D S J K F H L` | E |
-| `fan on\|off`, one fan or all | the status set without `2 4 D G J K R S` | E |
-| `fan speed` status, and set to `low\|med\|high` (one fan or all) | the `fan on\|off` set plus `G J K` | E |
-| `fan speed <0..31>` (one fan or all) | the `fan on\|off` set plus `J K` (no `G`) | E |
-| `fan auto on\|off` (workstation automatic fan control) | `A 8 9 0 Q` | E |
-| `margin` (show), `margin default\|low\|norm\|high` (all supplies) | any | E |
-| `margin gbrick default\|low\|norm\|high` | `G` only | E |
-| `margin <index> default\|low\|norm\|high`, `margin <index> <value>` | negated empty set: any (the `~` string is `~` alone) | E |
-| `margin dimm v <volts>` | `C 1` | E |
-| `margin pci norm2hi [on\|off]` | `7 8 Q E` | E |
-| `pbay` and its 15 sub-commands (`version`, `dps [n]`, `dcport [n]`, `fru [n]`, `reset`, `env [on\|off]`, `init`, `serial`) | `C 3 5 6 P % # = I X Y R N & !` (every brick that can sit on a power bay; the bay is not a brick personality; the `&` and `Y` entries match only through their folded letters `N` and `X`, which are also listed) | E |
-| `l1dbg env`, `l1dbg margin` | any | E |
+| `power`, `power check`, `power up`, `power up hold`, `power down` | any | established |
+| `fan` (status) | all of `^ O C R I X Y P % # = N 1 2 4 5 6 7 8 9 0 Q V E A G @ B D S J K F H L` | established |
+| `fan on\|off`, one fan or all | the status set without `2 4 D G J K R S` | established |
+| `fan speed` status, and set to `low\|med\|high` (one fan or all) | the `fan on\|off` set plus `G J K` | established |
+| `fan speed <0..31>` (one fan or all) | the `fan on\|off` set plus `J K` (no `G`) | established |
+| `fan auto on\|off` (workstation automatic fan control) | `A 8 9 0 Q` | established |
+| `margin` (show), `margin default\|low\|norm\|high` (all supplies) | any | established |
+| `margin gbrick default\|low\|norm\|high` | `G` only | established |
+| `margin <index> default\|low\|norm\|high`, `margin <index> <value>` | negated empty set: any (the `~` string is `~` alone) | established |
+| `margin dimm v <volts>` | `C 1` | established |
+| `margin pci norm2hi [on\|off]` | `7 8 Q E` | established |
+| `pbay` and its 15 sub-commands (`version`, `dps [n]`, `dcport [n]`, `fru [n]`, `reset`, `env [on\|off]`, `init`, `serial`) | `C 3 5 6 P % # = I X Y R N & !` (every brick that can sit on a power bay; the bay is not a brick personality; the `&` and `Y` entries match only through their folded letters `N` and `X`, which are also listed) | established |
+| `l1dbg env`, `l1dbg margin` | any | established |
 
 A command refused by this test prints a short error and returns -1 (E, `0xffe19950` to `0xffe1997c`).
 
@@ -149,11 +149,11 @@ A supply row of a board table is 24 bytes with the name pointer **last** (`+0x14
 | Check | Expected from the image | Grade |
 |---|---|---|
 | `env` on a C-brick with all monitors present | 20 supply rows, 3 fan rows (`LEFT`, `CENTER`, `RIGHT`), warning limits at 90 and 110 percent and fault limits at 80 and 120 percent of each supply's nominal | E for the percentages; I for the C-brick row count |
-| `fan` on `R`, `G`, `D`, `S`, `J`, `K` | status accepted on all six; `fan on\|off` refused on all six; `fan speed` status and named forms accepted on `G J K` only; numeric `fan speed` accepted on `J K` only | E |
-| `margin gbrick low` on a non-`G` brick | refused by the brick filter | E |
-| `margin dimm v 1.8` on `I` | refused (`C 1` only) | E |
+| `fan` on `R`, `G`, `D`, `S`, `J`, `K` | status accepted on all six; `fan on\|off` refused on all six; `fan speed` status and named forms accepted on `G J K` only; numeric `fan speed` accepted on `J K` only | established |
+| `margin gbrick low` on a non-`G` brick | refused by the brick filter | established |
+| `margin dimm v 1.8` on `I` | refused (`C 1` only) | established |
 | `power` with one supply moved beyond 10 percent | state `Warning`; beyond 20 percent `Fault` | I (state selection read as flags 2 and 3 of the supply record only) |
-| `pbay` on a brick not in `C 3 5 6 P % # = I X Y R N & !` | refused | E |
+| `pbay` on a brick not in `C 3 5 6 P % # = I X Y R N & !` | refused | established |
 
 ## Not read, with routes
 

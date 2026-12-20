@@ -22,7 +22,7 @@ Sources, all disassembled, nothing run:
 | 4 | Argument types and reply layout (status word, count, arguments, nine-byte error form) | **identical** | established |
 | 4 | Status codes | **identical** set and meanings (`-100`, `-101`, `-102`, `-104` to `-108`) | established |
 | 5 | Request codes accepted | **different**: 39 codes in the Origin 300 package, 55 in the ARM L1; exact lists below | established |
-| 5 | The boot-time codes | shapes **identical** for `0x0001`, `0x0003`, `0x0006`, `0x0009`, `0x0010`; **different** in source and value for `0x000e`; `0x0013` and `0x0015` absent from the Origin 300 package | mostly established |
+| 5 | The boot-time codes | shapes **identical** for `0x0001`, `0x0003`, `0x0006`, `0x0009`, `0x0010`; **different** in source and value for `0x000e`; `0x0013` and `0x0015` absent from the Origin 300 package | established (mostly) |
 | 5 | `0x0006` device ids | **different** | established for both tables |
 | 6 | Brick type letters | same single character, upper case on the wire; **different** letters per family | established |
 | 7 | `0x0001` reply | **identical** shape: status 0 and the stored 16-bit setting 3; the value is data, not a constant | established |

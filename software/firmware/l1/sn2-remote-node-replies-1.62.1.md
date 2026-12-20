@@ -43,7 +43,7 @@ Below, `n` stands for that byte; for the boot processor of a node it is 5.
 | `0x0006` DIMM, device id 8 to 13, 16 to 21 | `0xc9658` | present: 60 bytes, `n 00 00 00 00 02 00 00 00 00 d0 b0 <48 SPD bytes>`; not present: `n ff ff ff 98 00` | the node's parser needs count 2 and int then raw; any error status leaves the slot empty | established, in full ([sn2-dimm-spd-request.md](sn2-dimm-spd-request.md)) |
 | `0x0006` device id 14, 15, 22, 23 or any DIMM slot with its presence flag clear | `0xc9658` | `n ff ff ff 98 00` (status -104) | slot empty | established |
 | `0x0006` device id 1, selector 2, offset 0, length 64 | `0xc9658` | board information area as in [sn2-prom-link-1.62.1.md](sn2-prom-link-1.62.1.md) (status 0, bytes left, raw block) or status -104 | any negative status prints a message and goes on | established for the handler; the record contents depend on the EEPROM |
-| `0x0010` processor presence | `0xca5f4` | see below | read by the node's board builder | node parser established; L1 builder inferred |
+| `0x0010` processor presence | `0xca5f4` | see below | read by the node's board builder | established (node parser); inferred (L1 builder) |
 | `0x1005` display text | `0xcaeb4` | status 0 only (`n 00 00 00 00 00`); -100 if the count is 1 or less, -102 (`ff ff ff 9a`) if the first argument is not a string (argument type field at record `+0x2c`, `0xcaee0` to `0xcaf08`) | the node ignores errors; the node sends it from its failure routine and from the memory-bank check | established (handler, read in full) |
 
 For the 16 DIMM reads of a node with no DIMM in any slot, every reply is `n ff ff ff 98 00`, whatever the device id. That makes the node's

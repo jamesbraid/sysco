@@ -8,14 +8,14 @@ The L2 does not power bricks itself. Every `power`, `reset` and status request i
 
 | Index | Jump target | Role | Grade |
 |---:|---|---|---|
-| 0 | `0x10013c90` | per-brick status: send `power check` to every selected L1, all classes, then run the queue | E |
-| 1 | `0x10013ce4` | power up (below) | E |
-| 2 | `0x10014390` | power down (below) | E |
-| 3 | `0x100149e8` | summary: counts the bricks whose cached power state (byte `0x10` of the brick record) is on, off or other, and the cached margin state (byte `0x11`, values 0 to 5) as default, low, normal, high, custom or other; prints `all %d bricks appear powered on`, `... powered off`, `power: %d on, %d off, %d other` and the margin equivalents | E |
-| 4 | `0x10014d8c` | print the delay: `delay is set to %d milliseconds` | E |
-| 5 | `0x10014dac` | set the delay to the parsed argument | E |
-| 6 | `0x10014dc0` | print the mode: `power up mode is %s (power up routers in %s)` with `slow`/`series` when NVRAM key 21 is nonzero and `fast`/`parallel` when it is zero | E |
-| 7 | `0x10014e2c` | set the mode: first letter `s` stores 1 in NVRAM key 21, anything else stores 0 | E |
+| 0 | `0x10013c90` | per-brick status: send `power check` to every selected L1, all classes, then run the queue | established |
+| 1 | `0x10013ce4` | power up (below) | established |
+| 2 | `0x10014390` | power down (below) | established |
+| 3 | `0x100149e8` | summary: counts the bricks whose cached power state (byte `0x10` of the brick record) is on, off or other, and the cached margin state (byte `0x11`, values 0 to 5) as default, low, normal, high, custom or other; prints `all %d bricks appear powered on`, `... powered off`, `power: %d on, %d off, %d other` and the margin equivalents | established |
+| 4 | `0x10014d8c` | print the delay: `delay is set to %d milliseconds` | established |
+| 5 | `0x10014dac` | set the delay to the parsed argument | established |
+| 6 | `0x10014dc0` | print the mode: `power up mode is %s (power up routers in %s)` with `slow`/`series` when NVRAM key 21 is nonzero and `fast`/`parallel` when it is zero | established |
+| 7 | `0x10014e2c` | set the mode: first letter `s` stores 1 in NVRAM key 21, anything else stores 0 | established |
 
 The delay is held in the word at `0x10043c4c`, initial value 500 (read from the data segment; the `power` help says milliseconds). The set command stores it in that word only; there is no NVRAM write on that path, so it reverts to 500 when the daemon restarts (E). The mode persists in NVRAM key 21 (E). Key 21 is read for every power-up, so a mode change takes effect on the next `power up` (E).
 
