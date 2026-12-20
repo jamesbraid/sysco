@@ -14,7 +14,7 @@ supply fitted should answer 0, an approximation.
 Unit `gigachannel_status`, macro prefix `GCSTATUS`.
 Default source: shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation.
 
-Every item has a grade: established, inferred or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
+Every item has a grade: established, observed, software expectation, inferred, approximation or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
 
 ## Words
 

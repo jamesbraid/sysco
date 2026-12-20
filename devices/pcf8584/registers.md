@@ -15,7 +15,7 @@ shipped binary was read for them.
 
 Unit `pcf8584`, macro prefix `PCF8584`.
 
-Every item has a grade: established, inferred or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
+Every item has a grade: established, observed, software expectation, inferred, approximation or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
 
 ## Constants
 

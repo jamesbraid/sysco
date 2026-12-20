@@ -27,7 +27,7 @@ Which entry sits at which position in each package is in the per-package console
 
 Unit `l1_console`, macro prefix `L1C`, register block `ENTRY`.
 
-Every item has a grade: established, inferred or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
+Every item has a grade: established, observed, software expectation, inferred, approximation or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
 
 ## Registers
 
