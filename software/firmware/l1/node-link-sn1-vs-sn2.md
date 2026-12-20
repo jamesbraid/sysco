@@ -180,7 +180,7 @@ Listed in [../../../questions/README.md](../../../questions/README.md) under "SN
 - Whether the class byte counts toward 127 on the SN2 SAL (the ARM L1 is settled: it counts, see the maximum payload row).
 - The ARM L1's chunk frame layout and errors, and the stored default of setting 3 (read since: 0 on a blank image, [sn2-l1-settings-defaults-1.62.1.md](sn2-l1-settings-defaults-1.62.1.md)).
 
-## Source check
+## Sources
 
 Checked at sysco commits `a23cc0a` (this page) and `9c89371` (the links to it from the questions list, the directory index, the router note and the SN2 PROM-link note), examined at `6ee9e7e`. Not written by the author. Method: the ColdFire side re-read in the committed 1.44.0 Origin 300 listing; the ARM side in `/stand/sysco/bin/l1` carved from package 4 of `l1-1.62.1.bin` with this repository's CramFS reader (1,999,676 bytes, SHA-256 `22cb62871e44...` matches the page; the container hash `b4b5634949a9...` matches too), decoded with the toolchain image's ARM decoder; the SN1 side in the IP35 PROM 6.210 payload (1,476,264 bytes, SHA-256 `554924380189...` matches; cut after the 4,096-byte header) with the MIPS64 disassembler. The SN2 node side was not re-read: those rows rest on [sn2-prom-link-1.62.1.md](sn2-prom-link-1.62.1.md) and its two reviews, and keep the grades they carry here.
 

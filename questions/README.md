@@ -13,7 +13,7 @@ Each entry starts with its route, one of:
 - **MAME ColdFire core**: needs MAME's MCF5206E core or a public reset-state description, neither in hand.
 - **missing release or binary**: the file is not in `root/`; the entry names what to obtain.
 
-## Triage (2026-11-21)
+## Triage
 
 42 entries after six were answered and moved into their notes (the EEPROM retry question, the USB guard word, the IO8 record refresh, the brick-type setting writers, the M-Bus clock and the on-chip UART opener's callers). The L2 bullet that held eight questions is split into eight entries, one per question.
 
@@ -110,11 +110,11 @@ Software-now list, in the order to take them:
 - **Route: documents.** The identity record of the Altix 3000 C-brick (`5` or `C`) and which L1 CPU an Altix 350 module carries. Partly answered: the 350's L1 is inferred to be the ColdFire type `O` build ([l1/sn2-prom-link-1.62.1.md](../software/firmware/l1/sn2-prom-link-1.62.1.md#which-l1-an-altix-350-carries-inferred-not-established)), grade inferred only. Still open: the C-brick identity record. Step: the C-brick board pages of SGI's Altix 3000 guide `007-4579-001` and the 350's `l1cmd` version output.
 
 
-## Peer-question audit, partial answers (2026-12-09)
+## Peer-question audit, partial answers
 
 - **Route: software now.** What persistent setting `0x77` (119, byte `+0x2c` bit 0) gates. It is read only by the console command that prints the front-panel button states (`Power down button`, `Reset button`; package 0 `0xffe15538`), and no power-up or mains-start path reads it, so a claim that it stops an I-brick powering up from its own L1 or front-panel switch has no reader behind it. Tried: every constant read of setting 119 in package 0 and the power-up path of package 1. Step: trace the readers through the board hook slots and the front-panel input handler.
 
-## Peer-question audit, wave 1 (2026-12-06)
+## Peer-question audit, wave 1
 
 Each entry is a question a peer asked that the repository does not answer yet. The tried list records what was checked.
 

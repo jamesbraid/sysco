@@ -140,7 +140,7 @@ Short answer: **none of the shipped senders read does.** Every path builds integ
 
 A one-descriptor task-3 packet therefore needs a sender that writes router packets itself with count 1 (a hand-built client of the router library or of the L2's network port), or an L2 peer. None is in the held images. The shipped L1 cannot produce one: its frame conversion always puts an integer first, and a frame with no argument yields a one-descriptor packet whose only descriptor is an integer, which no kernel path sends to task 3. The crash is a robustness defect of the daemon's task-3 handler, not a path a stock IRIX or boot firmware takes.
 
-## Source check
+## Sources
 
 | Claim (page) | Status |
 |---|---|
