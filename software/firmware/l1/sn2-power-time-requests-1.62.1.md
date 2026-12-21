@@ -1,6 +1,6 @@
 # What the L1 does for the node's text commands, time-of-day requests and event clear (L1 1.62.1)
 
-The node side is in the chips repository, `software/sal/runtime-services.md` section 6 and `software/firmware/snprom/l1-requests.md` ("Requests after boot"). This page reads the ColdFire L1 `O` (package 3, `2MB image`, string `O5#=?`, SHA-256 `14b7122d...a66e`; Ghidra `68000:BE:32:Coldfire`, flat load `0xffe00000`, 44-byte header skipped) and, for the command table, the ARM Linux L1 program (SHA-256 `22cb6287...`, extracted from the CramFS of package 4, flat load `0x8000`). Grades follow [AGENTS.md](../../../AGENTS.md). No emulator ran.
+The node side is in the chips repository, `software/firmware/snprom/sal/runtime-services.md` section 6 and `software/firmware/snprom/l1-requests.md` ("Requests after boot"). This page reads the ColdFire L1 `O` (package 3, `2MB image`, string `O5#=?`, SHA-256 `14b7122d...a66e`; Ghidra `68000:BE:32:Coldfire`, flat load `0xffe00000`, 44-byte header skipped) and, for the command table, the ARM Linux L1 program (SHA-256 `22cb6287...`, extracted from the CramFS of package 4, flat load `0x8000`). Grades follow [AGENTS.md](../../../AGENTS.md). No emulator ran.
 
 ## Time of day
 
