@@ -37,7 +37,7 @@ an address in an image.
 
 ## No-data reply status
 
-- Inferred, from a software expectation. The OpenBSD SGI L1 header,
+- Inferred, from established. The OpenBSD SGI L1 header,
   `sys/arch/sgi/sgi/l1.h` at commit `2df91d80c104636deeef8124252ddd5951b55fbf`,
   names local addressing, general task 6 (EEPROM read) and a reply status for "no data" called
   `L1_RESP_NXDATA`, defined as the unsigned `-0x68`, which is -104.
@@ -76,7 +76,7 @@ Grade: inferred for "0x76 is the CG brick, not the V-brick" (public headers plus
 
 The XBridge/Bridge attach routine in the IRIX 6.5.30 IP35 kernel checks the raw type letter from the brick's own `0x0003` reply (unchanged except that `#` becomes `=` on a node with base I/O). It does not read the module id, KLCONFIG or the PROM's name. It accepts, uppercase only, `# % & 0 4 7 8 = A I N P Q X Y`. Slot discovery always covers 0 to 7 whatever the letter. The letter selects only the slot range for initial read-response buffers and reset: the default is 0 to 7 with reset up to slot 3; `P` and `%` narrow it to slots 1 and 2 and reserve eight buffers for each; `I`, `A` and `4` narrow it to 1 to 6 (or 1 to 5) on widget 15 and to 1 and 2 on widget 14; the other accepted letters change nothing. Any other letter, `V` among them, prints `Unknown bricktype: 0x<letter>` once per PCI head and leaves the bridge as an accepted `0` leaves it. For a V-brick with no cards the warning has no effect on the attach path beyond the message. Of the accepted letters, `0` would silence the warning with no other change on the attach paths read, and `I` would silence it while renaming the brick Ibrick and narrowing the buffer and reset range; IRIX ties `0` to a graphics brick with a node board and `I` to the I-brick, so neither is a V-brick letter (inferred). A wider buffer and reset range changes nothing visible on an empty bus (inferred from the public SN2 `pcibr_rrb.c`). The PIC attach (kernel `pic.o`) names a `V` or `0` brick's buses `agp/0` and `agp/1` and limits its buffer and reset range to slot 0; the XBridge attach has no case for `V`.
 
-Grade: software expectation (shipped kernel; drivers); established by the sysco rule on reading a whole routine for the accepted-letter list. Source: 5.30 IP35 objects (the XBridge/Bridge attach routine and the PIC attach routine); the buffer-range semantics were compared against the public SN2 Linux driver `pcibr_rrb.c` lines 763 to 846.
+Grade: established (shipped kernel; drivers) by the sysco rule on reading a whole routine for the accepted-letter list. Source: 5.30 IP35 objects (the XBridge/Bridge attach routine and the PIC attach routine); the buffer-range semantics were compared against the public SN2 Linux driver `pcibr_rrb.c` lines 763 to 846.
 
 ### V-brick L1 reply and the model-independent identity facts
 

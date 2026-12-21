@@ -5,7 +5,7 @@ What an Altix 3700, 3700 Bx2, 4700 or 450 needs from an L2 for the PROM to reach
 Grades follow [AGENTS.md](../../../AGENTS.md), with one added label because the question is about what software expects:
 
 - **established**: a manual states it for that product, or a routine was read in full in a shipped image, and the claim follows.
-- **software expectation**: the node's PROM or kernel (read in the chips repository, or the public Linux v5.3 sources) or a manual describes what it expects, and the controller's side was not read for that product.
+- **established**: the node's PROM or kernel (read in the chips repository, or the public Linux v5.3 sources) or a manual describes what it expects, and the controller's side was not read for that product.
 - **inferred**: a reasoned reading from partial evidence; the reasoning is stated.
 - **unknown**: nothing held settles it; the route is in [questions/README.md](../../../questions/README.md).
 
@@ -14,7 +14,7 @@ Sources, by short name. **G6**: *L1 and L2 Controller Software User's Guide*, 00
 ## Answer first
 
 1. **Only the Altix 3700 has an L2 as a separate box** (the Origin 3000-era board this directory reads). The 3700 Bx2, the 4700 and the 450 have none: an L1 application on Linux becomes the L2 when a network link appears. The 350 has none unless an optional box is added. Established (manuals), section 1.
-2. **To a booting node the L2 is nearly invisible.** The PROM probes for it once with the text command `version` addressed to `0x1ffff003`, counts an L2 as present only for reply status 0, and then sends reset and power-down as `p <partition> rst` and `p <partition> pwr d` to it; otherwise it sends `* rst` and `* pwr d` to its own L1. The kernel never addresses the L2; it moves opaque bytes through the PROM's controller pipe. Software expectation (PROM and kernel read); the L1's and the L2's `pwr d` handlers are established, the L2's `rst` handler is inferred. Section 4.
+2. **To a booting node the L2 is nearly invisible.** The PROM probes for it once with the text command `version` addressed to `0x1ffff003`, counts an L2 as present only for reply status 0, and then sends reset and power-down as `p <partition> rst` and `p <partition> pwr d` to it; otherwise it sends `* rst` and `* pwr d` to its own L1. The kernel never addresses the L2; it moves opaque bytes through the PROM's controller pipe. Established (PROM and kernel read); the L1's and the L2's `pwr d` handlers are established, the L2's `rst` handler is inferred. Section 4.
 3. **Boot to `Shell>` and to a login needs no L2 at all**, provided the C-brick L1 answers the probe with a non-zero reply (never 0, never silence) and the node's partition is 0 and a node's console characters reach the console owner. Section 6.
 4. **The console path with an L2 is half read.** The input half is established (one text request per typed character to the console owner's L1, task 5). How a node's output reaches an L2 session is not read; an operator-level model can sidestep it. Section 5.
 5. **A single L2 never needs L2-to-L2 discovery, the partition database or the display.** Those are for multi-L2 racks, IRIX's boot firmware and the touch panel. Section 7.

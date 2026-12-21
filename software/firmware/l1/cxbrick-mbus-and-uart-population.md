@@ -4,7 +4,7 @@ What the Cx-brick personality (brick letter `6`, module literal `Twister.c`) exp
 
 Read from L1 1.44.0, package 2 (`MIPS 2MB image`, container offset `0x1dfb5c`, 44-byte header, body sha256 `ac81f501f01c6789e756ab1f5ec69fadb1e4c04225511d541340831686e04e70`, loaded at `0xffe00000`), first program copy (the second copy is `0x100000` higher with the same bytes). Package 0 (type `C`) and package 1 (type `4`) contain no type-`6` code. The listing was regenerated with the 68040-mode decoder described in [../../../AGENTS.md](../../../AGENTS.md); descriptor arrays and jump tables were read from the raw bytes. The per-node reset, soft-reset, NMI and disable hooks are in [../../../platforms/bricks/cbrick-node-reset-and-disable.md](../../../platforms/bricks/cbrick-node-reset-and-disable.md); this note adds where those expanders sit on the bus.
 
-Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown.
+Labels follow [AGENTS.md](../../../AGENTS.md): established, inferred, unknown.
 
 ## 1. How the personality is registered (established)
 

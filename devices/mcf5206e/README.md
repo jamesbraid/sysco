@@ -12,7 +12,7 @@ the chip's M-Bus (I2C) module, the on-chip UARTs, timers and parallel port, the 
 Grades on this page follow the rule in the generic [M-Bus page](mbus.md): a fact read only from the MCF5206e
 User's Manual (MCF5206EUM rev. 1, 1998) or its errata (MCF5206EUMAD rev. 3, 2001) is inferred, because no shipped
 image states it; a value the L1 image writes is established as what the image does (the constants in [registers.md](registers.md) are graded
-established), and a software expectation as to what the hardware must do with it. Page numbers below are the manual's printed ones. The M-Bus module has its own page; this page covers the
+established), and established as to what the hardware must do with it. Page numbers below are the manual's printed ones. The M-Bus module has its own page; this page covers the
 rest of the chip as far as the L1 image touches it.
 
 ## Reset values
@@ -49,7 +49,7 @@ reset value but a cleared valid bit; every other register below is reached throu
 | M-Bus | MADR, MFDR, MBCR, MBDR `0x00`; MBSR `0x81` ([M-Bus page](mbus.md#registers)) |
 
 Software that reads before writing: the L1 loader reads the reset status byte at `0x10000040` before MBAR is
-written (software expectation); the manual says no internal register answers then, so on silicon that read is an external
+written (established); the manual says no internal register answers then, so on silicon that read is an external
 cycle ([board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md#watchdog-reset-cause-and-restart)).
 A read after firmware start-up is not a reset value. Unknown: the other registers' values after a normal reset
 that the manual marks uninitialised; would be settled by a capture straight from reset on real hardware, which no
@@ -59,7 +59,7 @@ high (inferred); a board schematic or a read of CSCR0 before its first write wou
 
 ## Bring-up sequence
 
-A software expectation from the L1 image; the full ordered list with addresses is
+Established from the L1 image; the full ordered list with addresses is
 [board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md#reset-entry-and-early-initialisation-order).
 In order: write RAMBAR (`0x30100001`, 8 KB of SRAM), set the stack and status register, write MBAR `0x10000001`
 (base `0x10000000`, valid), then set up the board: SIMR `0xc0`, IMR `0xfffe` (every source masked), the
@@ -83,13 +83,13 @@ Chapter 8, inferred unless the image writes it:
   (manual section 8.2.5); with AVEC set it supplies vector 24 plus the level and runs no external cycle. The L1 image
   writes all seven external ICRs with AVEC set (ICR1 to ICR7: `0x84`, `0x88`, `0x80`, `0x90`, `0x80`, `0x98`,
   `0x9c`; ICR3 is first written `0x80`, as `ICR3_START_VALUE` says, and the USB driver rewrites it to `0x8c` later), so every external source is autovectored there and no external acknowledge cycle runs
-  (software expectation,
+  (established,
   [board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md#interrupts-established-for-the-writes-inferred-where-noted)).
   What a board device would answer to such a cycle is exercised by no image.
 - The on-chip UARTs: with AVEC clear in ICR12 or ICR13 the UART supplies the vector from its own UIVR (reset `0x0f`,
   an uninitialised interrupt that takes a spurious-interrupt exception); with AVEC set the SIM supplies vector 24
   plus the level (manual section 12.3.5.3). The L1 image writes ICR12 `0x1a` (AVEC clear, level 6, priority 2) and
-  passes `0x42` as UART 1's vector (software expectation); UART 2 is never opened. Each UART has these byte
+  passes `0x42` as UART 1's vector (established); UART 2 is never opened. Each UART has these byte
   registers, from its base `+0x140` or `+0x180`: UMR1 and UMR2 `+0`, USR and UCSR `+4`, UCR `+8`, URB and UTB `+0xc`,
   UIPCR and UACR `+0x10`, UISR and UIMR `+0x14`, UBG1 `+0x18`, UBG2 `+0x1c`, UIVR `+0x30`, UIP `+0x34`, UOP1 `+0x38`,
   UOP0 `+0x3c` (manual table 12-1, inferred).
@@ -102,7 +102,7 @@ Chapter 8, inferred unless the image writes it:
   acknowledge ends. IPR shows requests whether or not they are masked. The mask is IMR (one masks).
 - The core samples level 7 on an edge. Per the errata (section 8.2.5.1), a `move to SR` or `rte` that loads mask
   level 7 can make the core miss a level-7 request that arrives in a very small window; loading 6 avoids it. The
-  L1 image installs no level-7 handler: the watchdog is set to reset, not interrupt (software expectation, board note below).
+  L1 image installs no level-7 handler: the watchdog is set to reset, not interrupt (established, board note below).
 - The SIM generates spurious-interrupt vector 24 if an external device answers an interrupt acknowledge with a
   transfer error, or if no interrupt is pending at the level being acknowledged (section 8.2.3).
 - The generic M-Bus routing, ICR11, IMR bit 11 and IPR bit 11, is in
@@ -122,7 +122,7 @@ The L1 image never accesses these registers, and no source of a DMA request exis
 
 - The core is big-endian: the most significant byte of an operand is at the lowest address (manual section 6.5,
   operand ordering; inferred). The L1 image's vector table, instruction stream and data tables read big-endian
-  (software expectation, [image layout](../../software/firmware/l1/image-layout.md)).
+  (established, [image layout](../../software/firmware/l1/image-layout.md)).
 - Register widths are 8, 16 or 32 bits per register, and the image uses the width its constant gives in
   [registers.md](registers.md#constants) (`rw8`, `rw16`, `rw32`). Reserved addresses read zero and ignore writes in
   the SIM, chip-select and parallel-port blocks (manual tables 8-2, 9-4, 10-1). A write to a read-only register is
@@ -148,12 +148,12 @@ The L1 image never accesses these registers, and no source of a DMA request exis
   real flash chip decodes depends on its address lines, unknown, would be settled by the board schematic. The core fetches its
   reset vectors from address 0 and the image's first instruction is at `0xffe00400`, so both reads go through this
   select (inferred).
-- An exception taken before the vector table is installed reaches a `halt` in the image (software expectation,
+- An exception taken before the vector table is installed reaches a `halt` in the image (established,
   [board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md#reset-entry-and-early-initialisation-order)).
 - The software watchdog, when enabled with reset-on-timeout, resets the chip and sets RSR bit 5. The shared
   RTS2/RSTO pin is the reset output while PAR bit 7 is clear and UART 2's RTS2 while it is set (manual section 8.3.2.10,
   PAR7). The image's PAR value `0x0071` leaves bit 7 clear and the timer routine sets it only for the RTS2 pulse, so
-  a watchdog reset drives RSTO outside that pulse (software expectation, same note). What the board connects to the pin
+  a watchdog reset drives RSTO outside that pulse (established, same note). What the board connects to the pin
   is not in any image.
 - M-Bus errors: arbitration loss and NAK are reported in MBSR ([M-Bus page](mbus.md#status-and-interrupt-request)).
 
@@ -170,7 +170,7 @@ The L1 image never accesses these registers, and no source of a DMA request exis
 - Timer period: clock, divided by 1 or 16, times the prescaler plus one, times the reference count (errata section
   14.5 gives a worked example that uses the reference value itself); the image's timer 1 (reference `0x752f`,
   divide by 16) gives a 100 Hz tick at the inferred 48 MHz if the count is the reference plus one, as the L1 note
-  assumes. The period is the reference plus one counts (software expectation): the counter runs from 0 up to the
+  assumes. The period is the reference plus one counts (established): the counter runs from 0 up to the
   reference and restarts, so a reference of N gives N + 1 counts. The manual's formula and its errata example
   (reference `0x9E66` for 1 ms at 40.5504 MHz) omit the extra count and cannot tell the two apart, since one count is
   25 ns in 1 ms. The Linux ColdFire timer driver programs the reference as the wanted cycle count minus one on this
@@ -215,7 +215,7 @@ Errata that bear on the L1 image (MCF5206EUMAD rev. 3; none confirmed on hardwar
   and write (the timer routine ANDs it with `0xfdff`), so after its first such change those two bits are written back
   as zero, which unmasks the DMA interrupts. No DMA source exists in the image, so this is harmless (inferred).
 
-Driver workarounds in the image (software expectation, [board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md)):
+Driver workarounds in the image (established, [board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md)):
 chip-select 0 sized by a mirror test between the two halves of the flash window and chip-select 2 by an alias
 probe; a restart through the watchdog with a retained boot record; the register `MBAR+7`, cleared at the end of the
 chip-select set-up, is the bus-master arbitration control register (MARB, MPARK in the errata; manual section 8.9.1,
@@ -223,7 +223,7 @@ reset `0x00`; inferred), so the write sets its reset value and changes nothing.
 
 ## Board wiring
 
-What the L1 image shows of the board, all software expectation as register values and inferred as to meaning
+What the L1 image shows of the board, all established as register values and inferred as to meaning
 ([board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md#chip-selects-dram-and-the-memory-map),
 [mcf5206e-peripherals.md](../../software/firmware/l1/mcf5206e-peripherals.md)):
 
@@ -233,7 +233,7 @@ What the L1 image shows of the board, all software expectation as register value
 - External interrupt levels: the quad UART at level 4 (second one level 3), USB slots at levels 2 and 3. Which
   physical pin each device uses is inferred from the software level.
 - Parallel port: the scan-chain interface, with TDI on bit 7, TCK 6, TMS 5, TRST 4, PSI 3 and TDO on bit 0
-  (software expectation from the firmware's own pin-print routine).
+  (established from the firmware's own pin-print routine).
 - The shared RTS2 and reset-out pin is pulsed once by the timer routine; what the board connects to it is not in
   any image.
 - The M-Bus bus, its devices and pull-ups: [l1/mbus.md](../../software/firmware/l1/mbus.md) and

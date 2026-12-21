@@ -4,7 +4,7 @@ Each seven-package L1 container of IRIX 6.5.30 (version 1.44.0) and patch SG0007
 
 The file-by-file listing is [../inventory/arm-linux-files.tsv](../../../generated/inventory/arm-linux-files.jsonl). `retools/tools/sysco/sysco_tables.py` writes it, and the `detail` column of [../inventory/packages.tsv](../../../generated/inventory/packages.jsonl) carries the layout figures below.
 
-Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown. Hashes are SHA-256 of the exact bytes named.
+Labels follow [AGENTS.md](../../../AGENTS.md): established, inferred, unknown. Hashes are SHA-256 of the exact bytes named.
 
 ## Packages
 

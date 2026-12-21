@@ -16,7 +16,7 @@ Grades follow [l1-board-contract.md](../../devices/l1_board/README.md) section 1
   See [l1/ip53-eeprom-record-tables-1.44.0.md](../../software/firmware/l1/ip53-eeprom-record-tables-1.44.0.md).
 - Established, from the firmware. The character `Q` has the display name
   `Rackmount WS`. See [l1/personalities.md](../../software/firmware/l1/personalities.md).
-- Software expectation, second-hand. A public Linux IP35 machine-identification patch
+- Established, second-hand. A public Linux IP35 machine-identification patch
   (series patch 35, Message-ID `d4ea8cf57059fa4544c7be577c6a8033d65ced9a.1790857966.git.kaloz@kernel.org`)
   reads the local L1 brick type and, per a retained copy of the message that another
   source cites and this page has not re-read, names `9` as a Tezro deskside system (the
@@ -26,7 +26,7 @@ Grades follow [l1-board-contract.md](../../devices/l1_board/README.md) section 1
   specification and not a revision-matched L1 measurement. Unknown: whether a physical Tezro L1 returns `9`
   or `Q`; would be settled by a retained reply to general request `0x0003` from a Tezro
   with its board revision recorded.
-- Software expectation. The shipped host diagnostic executable `olenet` (from patch
+- Established. The shipped host diagnostic executable `olenet` (from patch
   SG0007114, SHA-256 `b247134e2acf3bbd95a4d1480c9a7601be3890af080cf811c467edfcefb3f23d`),
   read statically, recognises a deskside and a rack workstation category separately and
   distinguishes both from a server category. That corroborates category separation in

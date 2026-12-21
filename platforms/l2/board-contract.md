@@ -6,7 +6,7 @@ What the L2 controller board must look like for the shipped L2 image to run: whi
 
 - **Addresses.** "Flash address" is the CPU address the image is linked at. The file header says the load address is `0xfe000000` (bytes 0x08 to 0x0b of `l2.bin`), and the first code byte of the flash sits at file offset 0x2c, so **file offset = flash address - 0xfe000000 + 0x2c** (established: the reset code at flash `0xfe000100` is the first non-zero run after the zero-filled vector area, at file offset 0x12c). "Kernel address" is the kernel's virtual address; the kernel is a flat binary linked at `0xc0000000`, so kernel address = `0xc0000000` + offset into the inflated kernel (gzip stream at file offset 0x4a218, 1,430,148 bytes inflated). "Wrapper address" is a RAM address inside the decompressor stage (below).
 - **Disassembly** is PowerPC big-endian by capstone 5.0.7 over the carved bytes. Register-field names for the on-chip peripherals come from the public Linux `8xx_immap.h` header (structure member names and order; checked in the Linux tree) and the public MPC860 family manual; a name taken only from there is a hint, and is marked.
-- Ratings follow [AGENTS.md](../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown. Each unknown ends with the software test that would settle it.
+- Labels follow [AGENTS.md](../../AGENTS.md): established, inferred, unknown. Each unknown ends with the software test that would settle it.
 - Raw values are given as the code writes them. Where a bit-field decode would need a manual page that was not opened, the decode is not attempted.
 
 ## 1. Image stages

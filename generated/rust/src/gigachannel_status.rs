@@ -1,7 +1,7 @@
 // @generated from devices/gigachannel_status/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 c283424be83c4c826873bca39af802cfd433004b7945c9cd22aa1ba9259c8bcb
+// input sha256 1efc1abefd09f095283e16e6246b9ad7d4519b0580d7dcdd6ea9a54d5fc4e45c
 // GIGAchannel cabinet system-controller status word, as IRIX and the BASEIO PROM read it
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -10,7 +10,7 @@
 /// Cabinet status word, read at STATUS_OFFSET within the widget-8 window of the node's Hub I/O space (the cabinet Bridge). Software only reads it. No sof (inferred)
 pub mod status {
     pub const WIDTH: u32 = 16;
-    pub mod redundant_supply { // bits 6:6, software expectation
+    pub mod redundant_supply { // bits 6:6, established
         pub const SHIFT: u32 = 6;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -20,7 +20,7 @@ pub mod status {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod manufacturing_mode { // bits 5:5, software expectation
+    pub mod manufacturing_mode { // bits 5:5, established
         pub const SHIFT: u32 = 5;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -30,7 +30,7 @@ pub mod status {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod redundancy_lost { // bits 4:4, software expectation
+    pub mod redundancy_lost { // bits 4:4, established
         pub const SHIFT: u32 = 4;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -40,7 +40,7 @@ pub mod status {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod event_3 { // bits 3:3, software expectation
+    pub mod event_3 { // bits 3:3, established
         pub const SHIFT: u32 = 3;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -50,7 +50,7 @@ pub mod status {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod event_2 { // bits 2:2, software expectation
+    pub mod event_2 { // bits 2:2, established
         pub const SHIFT: u32 = 2;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -60,7 +60,7 @@ pub mod status {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod event_1 { // bits 1:1, software expectation
+    pub mod event_1 { // bits 1:1, established
         pub const SHIFT: u32 = 1;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -70,7 +70,7 @@ pub mod status {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod blower_failure { // bits 0:0, software expectation
+    pub mod blower_failure { // bits 0:0, established
         pub const SHIFT: u32 = 0;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {

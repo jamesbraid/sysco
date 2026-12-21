@@ -4,7 +4,7 @@ The L1-to-L1 links of the Origin 3000 bricks (the "peer links") are carried on t
 
 Read from L1 1.44.0, package 0 (`Base 1MB image`, C-brick, body sha256 `3c8a7aa93eb38502289cf0c2921ea91e6800228005bd8abd67425ce615f7b364`), package 2 (`MIPS 2MB image`, sha256 `ac81f501f01c6789e756ab1f5ec69fadb1e4c04225511d541340831686e04e70`) and package 1 (`Fuel/PE/O300 1MB image`) for the Origin 300; first program copy. Packages 0 and 2 have the same routine bodies at different addresses (package 0 `0xffe2dcfa`, package 2 `0xffe33498`); the table below was decoded in both and the two agree arm for arm. Packages 3 and 5 were not read.
 
-Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown.
+Labels follow [AGENTS.md](../../../AGENTS.md): established, inferred, unknown.
 
 ## 1. Where the mapping comes from (established)
 
@@ -63,13 +63,13 @@ For the Origin 300 and the C-brick this gives: **UART channel 0 (software port 3
 
 `config` prints one line per attachment position, `:<index> - <rack><type><slot>`; one chassis prints `:0 - 001c01`. A cabled pair on the slave (`cfg v`) prints `:0 - 001c02 (local)`, `:1 - not connected (attached I/O)`, `:5 - 001c01 (attached C)`, `:6 - not connected (attached I/O)`. The manual's two-chassis worked example uses index 0 local brick, 1 IIA (II0), 2 IIB (II1), 5 NIA (Nl0), 10 NIB (Nl1) (NI = network interface); there the `iia` targeting command sets index 1 to the attached I-brick's own rack, type and slot, and index 5 already holds the attached C-brick's own address before any command, so index 5 is the attached C-brick itself, not a brick beyond it. A larger three-brick example numbers its attached bricks 1, 2, 3 (I-brick, C-brick, X-brick) with no 5 or 10: the five-value list holds only for the topology that produced it. The manual's example also shows an untouched `:6 - 001p01` outside its stated list, consistent with an attached-I/O-type position at index 6; whether directly attached or via a C-brick is not stated. `config reset` prints `resetting L1 configuration` and starts a new controller discovery.
 
-Grade: established (manual, for its own topology), observed (captures). Source: 007-3938-006 printed pp. 26, 59, 60 (Example 3-12); Nekochan 17314 lines 916-928; IRIXnet 2737 line 1355; 007-4498-002 p. 179.
+Grade: established (manual, for its own topology). Source: 007-3938-006 printed pp. 26, 59, 60 (Example 3-12); Nekochan 17314 lines 916-928; IRIXnet 2737 line 1355; 007-4498-002 p. 179.
 
 ### Two-chassis Origin 300: what the manuals establish
 
 A C-brick L1 has two RS-422 ports (the architecture book lists three uses: C-brick to C-brick, C-brick to I/O brick over the Crosstown2 cable, and a brick to the SSI power-management card over the power cable); one joins two C-bricks when there is no R-brick, over the NUMAlink 3 cable, and 'routes console and diagnostic data and propagates resets, NMI, and power between the two C bricks' (108-0240-002 printed p. 2-47). The Origin 300 pair has the same shape (two servers, one NUMAlink 3 cable between their LINK connectors, no router; 007-4365-002 printed pp. 14, 38); that it uses this port is inferred. Operator setup: before cabling, one server is designated master and the other slave; the slave is powered with a console on it and its system id set with `brick slot 02` (answered `brick slot set to 02.`); the master keeps slot 01 so the prompts read `001c01-L1>` and `001c02-L1>`; after cabling the console goes on the master and both are powered on; the network mode must be 422 for server-to-server communication (007-4365-002 printed p. 38) and, like the slot, takes effect only after an L1 reset. A cabled pair appears as `Module 001c01` and `Module 001c02` in PROM and IRIX inventories. The slave's L1 lists the master as its attached C-brick (`:5 - 001c01 (attached C)`); the master's listing is not captured. `* power up` and `* power down` act on the local chassis and the peer; `reset` on the master after cabling 'perform[s] a reset of the system' when the slave was not discovered; whether plain `reset` resets the peer, whether `* nmi` or the button sends NMI across the link, how the peers detect each other, the bytes they exchange, timing, console forwarding from the slave, and how long a requester waits for a peer's answer to a request it cannot serve are unknown. The L1 knows only itself, its attached I/O brick if any, and a cabled peer.
 
-Grade: established (manual quotes), observed (captures), inferred (that the Origin 300 uses the described port). Source: 108-0240-002 printed p. 2-47; 007-4365-002 printed pp. 14, 34-38; 007-4498-002 p. 4; captures (openbsd-sgi 2014 lines 17-62; Nekochan 17314).
+Grade: established (manual quotes), inferred (that the Origin 300 uses the described port). Source: 108-0240-002 printed p. 2-47; 007-4365-002 printed pp. 14, 34-38; 007-4498-002 p. 4; captures (openbsd-sgi 2014 lines 17-62; Nekochan 17314).
 
 ### Management links between Origin 3000 bricks
 
@@ -81,4 +81,4 @@ Grade: established; unknown as marked. Source: as listed.
 
 The known PROM discovery banner of a router-joined pair is `Found 3 objects (2 hubs, 1 routers); Global master is /hw/rack/001/bay/01`. No posted PROM banner for a direct-cabled two-chassis Origin 300 has been found, so which master line it prints, and by what rule one L1 becomes master without an L2, is not known; the NUMAlink module guide's published two-module text is the only source on pairing. No header name for the L1's chassis-type character on a pair is known.
 
-Grade: observed for the router-joined banner; unknown for the direct pair. Source: a posted console (router-joined pairing); no document number.
+Grade: established for the router-joined banner; unknown for the direct pair. Source: a posted console (router-joined pairing); no document number.

@@ -4,7 +4,7 @@ The L1 talks to its node (the Bedrock UART) on software port 6, channel 3 of the
 
 Read from L1 1.44.0: the UART open and programming routines of package 0 (`Base 1MB image`, C-brick; programming routine at `0xffe63ca8`), package 1 (Origin 300; `0xffe63960`) and package 2 (`MIPS 2MB image`; four-channel driver `0xffe8535c`, control switch `0xffe857c0`, status routines `0xffe85464` to `0xffe8559c`, board set-up `0xffe75500` to `0xffe75a00`). Body hashes as in [peer-link-slots-and-cables.md](peer-link-slots-and-cables.md). The register layout and the 16C654-class reading are in [quad-uart-and-serial-links.md](quad-uart-and-serial-links.md).
 
-Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown.
+Labels follow [AGENTS.md](../../../AGENTS.md): established, inferred, unknown.
 
 ## 1. What the firmware programs (established)
 

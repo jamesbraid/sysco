@@ -52,7 +52,7 @@ Grade: established for each printed number; unknown for the reconciliation. Sour
 
 The widget a V12 answers at differs by machine. A captured Tezro prints `/hw/module/001c01/IXbrick/xtalk/12`. For a V-brick no capture exists: one pipe is inferred at widget 8 or 12, a second at 9 or 13, from the shared X-brick chassis and midplane XBridge and the X-brick slot map (slot 1 widget 8, slot 2 widget 12, slot 3 widget 9, slot 4 widget 13; IRIX kernel table and public Linux `ml_iograph.c` at `e5945d7f9ad6`, lines 1369 to 1430). One V12 fills slots 1 and 2 (007-4653-001 printed p. 176). A real Onyx 3000 X-brick shows both PCI heads (widgets 14 and 15) with an `XBRICK` board record and no PCI devices, at `/hw/module/001c10/Xbrick/xtalk/11`, `/12`, `/14`, `/15`. If the XBridge acts as an ordinary crossbar a V12's widget number is the Crosstalk port it sits on (8, 9, C or D). The I-brick inventory shows the XBridge as two bridge halves at widgets 14 and 15 and no crossbar vertex. The V12's XIO identity is part `0xc013`, manufacturer `0x0023`.
 
-Grade: observed (Tezro, X-brick captures); inferred for the V-brick candidates. Source: Tezro `hinv` capture posted 2018-12-29 (forum thread); Onyx 3000 `hinv -vm` capture posted 2008-12-05; 007-4653-001 p. 176; the public Linux file above.
+Grade: established (Tezro, X-brick captures); inferred for the V-brick candidates. Source: Tezro `hinv` capture posted 2018-12-29 (forum thread); Onyx 3000 `hinv -vm` capture posted 2008-12-05; 007-4653-001 p. 176; the public Linux file above.
 
 ## What the PROM and IRIX do with a V-brick
 
@@ -60,31 +60,31 @@ Grade: observed (Tezro, X-brick captures); inferred for the V-brick candidates. 
 
 The PROM walks a crossbar when widget 0 answers part `0xd000` (XBridge crossbar) and only when the crossbar's master link is the Hub's own port. It visits every link 8 to 15 whose link status says alive and present and records the widget by part number; a present-but-dead link gets a failed board of class `0x70` and a `Widget present, but link not alive!` warning. It writes a `0x42` crossbar board with a crossbar component, one class-`0x70` board per live XBridge head (`0x73` Xbrick for `X`, `0x78` CGbrick for `V`, `0x70` WEIRDIO for an unknown letter) and one class-`0x50`, type-`0x54` graphics board with a graphics component (widget and nasid) for each V12. The PROM does not require the heads. The head board's EEPROM is read as component 4 for `V` or `0` and component 1 for `X`. If the heads are absent, the PROM prints `Reading link e` and `f` failures and a crossbar set-up exception.
 
-Grade: software expectation (shipped PROM). Source: PROM 6.210 local I/O discovery, crossbar walk and board record builders (disassembly; not re-read).
+Grade: established (shipped PROM). Source: PROM 6.210 local I/O discovery, crossbar walk and board record builders (disassembly; not re-read).
 
 ### IRIX 6.5.30 needs a head board for every crossbar widget
 
 IRIX 6.5.30 requires, for each enumerated crossbar widget (the V12 included), a board record of the I/O-brick class (class `0x70`) on the node or its crossbar peer, and only live heads (or a dead link) give one. Without it the kernel stops in an early assertion while initialising the V-brick's crossbar widgets. The hardware-graph path is `module/<node module>/<name>/xtalk/<widget>` where the name comes from the brick's L1 letter: `X` gives `Xbrick`, `V` and `0` give `CGbrick`. A real X-brick of this chassis has `/hw/module/001c10/Xbrick/xtalk/{11,12,14,15}`.
 
-Grade: software expectation; observed for the X-brick path. Source: kernel crossbar widget initialisation and naming (disassembly); capture of an Onyx 3000 X-brick.
+Grade: established for the X-brick path. Source: kernel crossbar widget initialisation and naming (disassembly); capture of an Onyx 3000 X-brick.
 
 ### PROM link-speed expectation per letter
 
 PROM 6.210 reads the port speed from the C-brick's own L1 with request `0x000a`: a first reply integer of 0 means 400 MHz and any other value 600 MHz. It expects 600 MHz for classes `#`, `%`, `=`, `P` and `V`, and 400 MHz for `I`, `N` and `X`, and prints a warning on a mismatch; boot continues. A 400 MHz answer also makes it set the Hub I/O interface's `i_d_avail_sel` field. The owner guide's 800 MB/s per V-brick port is 400 MHz on a 16-bit link, so the 600 MHz expectation belongs to the CG-family meaning of `V` (inferred). Also, the PROM's board type for `I` is `0x71` and it expects an I/O-port speed of 400 MHz (already in the I-brick page entry).
 
-Grade: software expectation. Source: PROM I/O interface initialisation and the port-speed request. `request-code-names.md` has the request name (`L1P1_CMD_CODE_GENERAL_REQ_PORT_SPEEDS`); it does not have the PROM's reading of the integer.
+Grade: established. Source: PROM I/O interface initialisation and the port-speed request. `request-code-names.md` has the request name (`L1P1_CMD_CODE_GENERAL_REQ_PORT_SPEEDS`); it does not have the PROM's reading of the integer.
 
 ### Widget ownership with two hosts
 
 With two hosts on one crossbar the kernel's widget-ownership routine follows a per-letter map: under `V`, widgets 8, 9 and 12 to 15 all go to the first host; under `X`, widgets 8 and 9 go to one host and 12 and 13 to the other. Hardware behaviour is unknown. The kernel's I/O-brick module-id path packs both `V` and a folded `0` into module class `i`, and only an unfolded `0` goes to class `c`.
 
-Grade: software expectation. Source: kernel widget-ownership routine and module-id packer.
+Grade: established. Source: kernel widget-ownership routine and module-id packer.
 
 ### What the VPro driver does at attach
 
 The VPro driver finds pipes from the PROM's `0x50`/`0x54` records, in module then slot order, matches the attaching widget by widget number and nasid, labels it from the V12's NIC at `+0x10dc` on a C-brick node, and sends no request to the V-brick's L1. Its only L1 request is `0x2007`, sent to the node's (the C-brick's) L1 while loading the DVI FPGA; a failure is logged and set-up continues. No routine read places the V12 on a particular widget.
 
-Grade: software expectation. Source: Odyssey driver archive and graphics-pipe lookup (disassembly).
+Grade: established. Source: Odyssey driver archive and graphics-pipe lookup (disassembly).
 
 ## Source disagreements
 

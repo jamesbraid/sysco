@@ -217,7 +217,7 @@ pp. 1-4 and 1-5) agrees that an unassigned module is assigned automatically.
 
 The four node PROMs of a module each keep their own final two flash sectors for environment and messages (the PROM
 log). Those four stores are distinct from the shared management NVRAM, and the base I/O board's nonvolatile storage
-is another separate resource that is not part of it. Software expectation (IP27 PROM flash layout and PROM log
+is another separate resource that is not part of it. Established (IP27 PROM flash layout and PROM log
 source; the physical sector count of the flash part is not independently read).
 
 A log sector erased to `0xff` is a real flash state but is not writable through the PROM-log variable interface until

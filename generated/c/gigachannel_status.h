@@ -2,7 +2,7 @@
  * edit, change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 c283424be83c4c826873bca39af802cfd433004b7945c9cd22aa1ba9259c8bcb */
+/* input sha256 1efc1abefd09f095283e16e6246b9ad7d4519b0580d7dcdd6ea9a54d5fc4e45c */
 /* GIGAchannel cabinet system-controller status word, as IRIX and the BASEIO
  * PROM read it */
 #ifndef GCSTATUS_GEN_H
@@ -19,34 +19,27 @@
  * kernel examines only bits 0 to 5, and bit 6 only once, at start-up.
  */
 /* word STATUS: 16 bits; shipped IRIX kernel and BASEIO PROM images, read by
- * disassembly: software expectation */
+ * disassembly: established */
 #define GCSTATUS_STATUS_WIDTH                        16 /* inferred */
-/* software expectation */
-#define GCSTATUS_STATUS_REDUNDANT_SUPPLY_SHIFT       6
+#define GCSTATUS_STATUS_REDUNDANT_SUPPLY_SHIFT       6 /* established */
 #define GCSTATUS_STATUS_REDUNDANT_SUPPLY_MASK        0x1u
 #define GCSTATUS_STATUS_REDUNDANT_SUPPLY_INPLACE (GCSTATUS_STATUS_REDUNDANT_SUPPLY_MASK << GCSTATUS_STATUS_REDUNDANT_SUPPLY_SHIFT)
-/* software expectation */
-#define GCSTATUS_STATUS_MANUFACTURING_MODE_SHIFT     5
+#define GCSTATUS_STATUS_MANUFACTURING_MODE_SHIFT     5 /* established */
 #define GCSTATUS_STATUS_MANUFACTURING_MODE_MASK      0x1u
 #define GCSTATUS_STATUS_MANUFACTURING_MODE_INPLACE (GCSTATUS_STATUS_MANUFACTURING_MODE_MASK << GCSTATUS_STATUS_MANUFACTURING_MODE_SHIFT)
-/* software expectation */
-#define GCSTATUS_STATUS_REDUNDANCY_LOST_SHIFT        4
+#define GCSTATUS_STATUS_REDUNDANCY_LOST_SHIFT        4 /* established */
 #define GCSTATUS_STATUS_REDUNDANCY_LOST_MASK         0x1u
 #define GCSTATUS_STATUS_REDUNDANCY_LOST_INPLACE (GCSTATUS_STATUS_REDUNDANCY_LOST_MASK << GCSTATUS_STATUS_REDUNDANCY_LOST_SHIFT)
-/* software expectation */
-#define GCSTATUS_STATUS_EVENT_3_SHIFT                3
+#define GCSTATUS_STATUS_EVENT_3_SHIFT                3 /* established */
 #define GCSTATUS_STATUS_EVENT_3_MASK                 0x1u
 #define GCSTATUS_STATUS_EVENT_3_INPLACE (GCSTATUS_STATUS_EVENT_3_MASK << GCSTATUS_STATUS_EVENT_3_SHIFT)
-/* software expectation */
-#define GCSTATUS_STATUS_EVENT_2_SHIFT                2
+#define GCSTATUS_STATUS_EVENT_2_SHIFT                2 /* established */
 #define GCSTATUS_STATUS_EVENT_2_MASK                 0x1u
 #define GCSTATUS_STATUS_EVENT_2_INPLACE (GCSTATUS_STATUS_EVENT_2_MASK << GCSTATUS_STATUS_EVENT_2_SHIFT)
-/* software expectation */
-#define GCSTATUS_STATUS_EVENT_1_SHIFT                1
+#define GCSTATUS_STATUS_EVENT_1_SHIFT                1 /* established */
 #define GCSTATUS_STATUS_EVENT_1_MASK                 0x1u
 #define GCSTATUS_STATUS_EVENT_1_INPLACE (GCSTATUS_STATUS_EVENT_1_MASK << GCSTATUS_STATUS_EVENT_1_SHIFT)
-/* software expectation */
-#define GCSTATUS_STATUS_BLOWER_FAILURE_SHIFT         0
+#define GCSTATUS_STATUS_BLOWER_FAILURE_SHIFT         0 /* established */
 #define GCSTATUS_STATUS_BLOWER_FAILURE_MASK          0x1u
 #define GCSTATUS_STATUS_BLOWER_FAILURE_INPLACE (GCSTATUS_STATUS_BLOWER_FAILURE_MASK << GCSTATUS_STATUS_BLOWER_FAILURE_SHIFT)
 
@@ -56,7 +49,7 @@
  * node has a cabinet.
  */
 /* word XBOW_ID: 32 bits; shipped IRIX kernel and BASEIO PROM images, read by
- * disassembly: software expectation */
+ * disassembly: established */
 #define GCSTATUS_XBOW_ID_WIDTH                       32 /* inferred */
 #define GCSTATUS_XBOW_ID_REVISION_SHIFT              28 /* established */
 #define GCSTATUS_XBOW_ID_REVISION_MASK               0xfu

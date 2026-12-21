@@ -28,11 +28,8 @@ Readers may open anything: shipped images and tools of every release and patch, 
 
 ## 3. Grades
 
-- **established**: read in full in a source the order ranks for the fact (the whole routine, table or record) and the claim follows. Cite version, package, address.
-- **observed**: what a published capture or dump from real hardware shows, for that machine only.
-- **software expectation**: what shipped software or a public driver, read in full, expects the chip to do; it says the code is established, not the silicon.
-- **inferred**: a reasoned reading from partial evidence (call lists, store summaries, a neighbouring version, a name). Say what the reasoning is.
-- **approximation**: a simplification with its limit stated.
+- **established**: read in full in a source the order ranks for the fact (the whole routine, table or record) and the claim follows, or what a published capture or dump from real hardware literally shows, for that machine only. Cite version, package, address.
+- **inferred**: a reasoned reading from partial evidence (call lists, store summaries, a neighbouring version, a name), or a simplification with its limit stated. Say what the reasoning is.
 - **unknown**: nothing in any shipped image or public source settles it. List the routes tried in [questions/README.md](questions/README.md) and carry on.
 
 Never reword an entry to change its grade. An entry not yet checked ends with "Unverified." and counts at most as located. Never write "needs capture".

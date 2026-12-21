@@ -15,7 +15,7 @@ The meaning given to each one is an inference unless the item says otherwise.
 
 Unit `l1_link_framing`, macro prefix `L1LF`.
 
-Every item has a grade: established, observed, software expectation, inferred, approximation or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
+Every item has a grade: established, inferred or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
 
 ## Constants
 

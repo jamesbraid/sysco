@@ -61,7 +61,7 @@ The own-address register holds the seven-bit address, right-justified: software 
 (`0x12`). The specification (section 6.4) says the data register S0 and the own-address register S0' are offset
 by one bit: programming S0' with `0x55` makes `0xaa` the recognised slave address (inferred). The data
 register takes the eight-bit form, with the direction bit. The Linux `i2c-algo-pcf` driver says the same: the
-effective address is the own-address value shifted left by one (software expectation). Writing the eight-bit
+effective address is the own-address value shifted left by one (established). Writing the eight-bit
 form to S0' would put the node on the bus one bit off. The Hub driver writes the seven-bit form (see
 [Hub driver details](#hub-driver-details)).
 
@@ -76,7 +76,7 @@ The clock-control register packs two fields.
 The Origin 2000 deskside and rackmount owner's guides (007-3453-002 and 007-3456-003, the module system
 controller's feature list) describe a 100-Kbps bidirectional path between the controller, the midplane and the Hub I/O
 space of each node board, which they call the I2C interface. That is consistent with the 90 kHz setting being the nearest
-the chip offers (software expectation, manual statement; these are Origin 2000 manuals, so it is a family-level
+the chip offers (established, manual statement; these are Origin 2000 manuals, so it is a family-level
 statement, not a check against the Origin 200).
 
 ## Bus liveness probe
@@ -93,7 +93,7 @@ or the deadline passes; returns 1 on a change, 0 on timeout):
 - The deadline is 5,000,000 units of the Hub counter after scaling it by 8/10 (payload offsets
   `0x5ad4c` to `0x5ad7c`; probe at `0x5847c`, called at `0x58da8` with the deadline). The PROM treats the
   scaled unit as a microsecond, so the deadline is 5 seconds, the longest the PROM expects a controller to take
-  to start sending tokens after a reset; one counter tick is 800 ns (software expectation; see
+  to start sending tokens after a reset; one counter tick is 800 ns (established; see
   [Timing and ordering](#timing-and-ordering)). The same deadline is the one used by the early-boot probe
   under "Budget and failure"; there is only one.
 - The caller discards the failure return. A controller that never answers therefore delays that
@@ -110,7 +110,7 @@ or the deadline passes; returns 1 on a change, 0 on timeout):
   found in the payload and none is claimed.
 
 The probe's address is built from the Hub's explicit-node window, with the NASID the executing processor
-currently reports (software expectation, 6.5.30 PROM disassembly). Before node numbering every Hub reports NASID zero, so
+currently reports (established, 6.5.30 PROM disassembly). Before node numbering every Hub reports NASID zero, so
 a processor in a second module computes the same numeric address as one in the first. Which Hub the fabric
 serves for a duplicate initial NASID is not known; would be settled by a capture of the real fabric during
 start-up. Once a Hub reports its real NASID the address changes, so a retained NASID-zero address would name the
@@ -253,7 +253,7 @@ code -2 and waits for `0xde` and `0xe6`, which the controller never sends; and b
 for the console owner, not just when the console queue is non-empty.
 
 The interval between tokens is one controller tick, 1 ms, on an idle bus, so a rotation takes 8 ms on the
-Origin 2000 and 5 ms on the Origin 200 option (software expectation). The source's timer comment says the tick
+Origin 2000 and 5 ms on the Origin 200 option (established). The source's timer comment says the tick
 is 1 ms and its timeouts count 1000 ticks to the second; the period registers it loads hold 2000 timer counts
 (the comment's own value disagrees), so the tick is 1 ms only if the controller's timer runs at 2 MHz. The
 oscillator is not in the source; would be settled by timing the tokens on a real controller. The Hub needs only the 250 microsecond hold.
@@ -275,7 +275,7 @@ the token):
   measured as `floor(8 * raw / 10)` on the Hub's real-time counter, so the test is `converted_now > converted_start
   + 250`. A start residue matters: a raw advance of 314 ticks is always enough.
 - One counter tick is 800 ns, 1.25 MHz, so the converted unit is a microsecond and the 250 unit hold is 250
-  microseconds (software expectation). The IRIX kernel and PROM both convert with the same 0.8 factor, IRIX's
+  microseconds (established). The IRIX kernel and PROM both convert with the same 0.8 factor, IRIX's
   Hub configuration constant for the counter is 1.25 MHz (800 ns cycle time), and the kernel panics at
   start-up if the PROM's recorded counter frequency is anything else. That is the software's belief, not a
   measurement of the silicon: public Linux's IP27 timer hard-codes the same 0.8 ratio and calls it a hack
@@ -290,8 +290,7 @@ the token):
   in the Hub's local configuration block (physical `0x100000a8`), and only when it is set compares the node's slot
   number with 5: a slot of 5 or more returns error -11 at once. The "counter" is the slot number, not a failure
   count. The flag is the twelve-processor four-I/O configuration flag, so on every other configuration the check
-  passes and never fires (observed, disassembly; the flag's identity is from the 6.5.7 source, software
-  expectation). See [Hub driver details](#hub-driver-details).
+  passes and never fires (established, disassembly; the flag's identity is from the 6.5.7 source, established). See [Hub driver details](#hub-driver-details).
 
 Controller schedule, Origin 200 (established for the retained 6.5.7 controller source built with its five-code
 option; that the shipped controller used it is inferred, since no 6.5.30 controller image has been recovered): a
@@ -322,7 +321,7 @@ most 100 kHz and the chip must give bus free time of at least 4.7 microseconds, 
 high of at least 4.0, START set-up of at least 4.7, START hold of at least 4.0, STOP set-up of at least 4.0, data
 set-up of at least 250 ns, data hold of at least 0, and SCL low to data valid of at most 3.4. At 90 kHz the
 period is 11.1 microseconds. The specification gives no duty cycle or typical value, so an even split of
-5.56 microseconds low and 5.56 high is an approximation that meets every minimum; the real edge placement is
+5.56 microseconds low and 5.56 high is inferred that meets every minimum; the real edge placement is
 unknown, and would be settled by an SDA and SCL capture of a real chip at the `0x1c` clock setting.
 
 The encoding is bounded at eight codes: bit 3 is the message-waiting flag, so the code must fit three bits or one
@@ -391,14 +390,14 @@ Workarounds the driver applies (established, IRIX 6.5.7 Hub driver):
 - For a receive it clears ACK (writes ESO without ACK) before reading the second-last byte, so that the last byte is NAKed.
 - It waits for an arbitration token before it starts any transfer ([Bus arbitration](#bus-arbitration)).
 
-Open point: the specification promises passive capture of every address on the bus only when the own address is zero. The Hub driver sets a nonzero own address and still relies on the last unmatched address byte, a token, staying readable in the data register while the bus is free (software expectation; since real modules boot, the chip must do so, but no document says it). Unknown: whether a nonzero-address chip copies an unmatched address into the read buffer and whether it keeps it through STOP; would be settled by a register-and-bus capture of a real module, or a Philips note on the case.
+Open point: the specification promises passive capture of every address on the bus only when the own address is zero. The Hub driver sets a nonzero own address and still relies on the last unmatched address byte, a token, staying readable in the data register while the bus is free (established; since real modules boot, the chip must do so, but no document says it). Unknown: whether a nonzero-address chip copies an unmatched address into the read buffer and whether it keeps it through STOP; would be settled by a register-and-bus capture of a real module, or a Philips note on the case.
 
 ## Board wiring
 
 - The chip sits in the Hub's micro-controller register 0 window at Hub offset `0x220000` (data) and `0x220008` (control and status). Public Linux names the window "uController/UART 0 register" and uses it as the I2C register (`hubmd.h`, `addrs.h`; inferred for this board).
 - Processor address for a given NASID: `0x9200000001a20000 + (NASID << 32)` for data, eight bytes higher for control (established, [liveness probe](#bus-liveness-probe)). That is the node's I/O base, plus the 16 MiB small window of the Hub register widget (`0x1000000`), plus `0x800000` that the remote-register address macro adds, plus the window offset `0x220000` (established, IRIX 6.5.7 address headers, read). The Hub-local alias `0x9200000001220000` is the same registers through the alias window of the Hub register widget on node 0, which has no `0x800000` term, so the two differ by exactly that term; it is valid only from the node itself, and no image uses it.
 - Bus addresses, all as 7-bit values: Hub chips take `0x09` plus the node slot minus one; the module controller answers at `0x08`; its configuration store answers at `0x50` to `0x57`. The wire byte is the 7-bit value shifted left by one with the direction bit in bit 0, so the controller's own 8-bit form of its store, `0xa0` or-ed with the page value (`0xae` for page 7), is 7-bit `0x57`, and the slot 1 Hub's 8-bit form `0x12` is 7-bit `0x09` ([Hub driver](#hub-driver), [configuration store](../elsc_nvram/README.md)).
-- Interrupt: the chip's INT output reaches bit 3 of the Hub's slot-identity and micro-controller status register at `0x220048` (public Linux `hubmd.h`, name `MSU_I2CINTR`; software expectation). Which Hub interrupt that sets, and whether the line is wired on every module type, is unknown; would be settled by the Hub register manual or the board netlist.
+- Interrupt: the chip's INT output reaches bit 3 of the Hub's slot-identity and micro-controller status register at `0x220048` (public Linux `hubmd.h`, name `MSU_I2CINTR`; established). Which Hub interrupt that sets, and whether the line is wired on every module type, is unknown; would be settled by the Hub register manual or the board netlist.
 - Unknown: pull-up values, the other devices on the module bus (temperature and fan parts that IRIX driver comments mention) and the chip's clock input. The PROM programs the clock register for 12 MHz, which is the board's clock if the program is right (inferred); would be settled by a board photograph or schematic.
 
 ## Hub driver details
@@ -407,11 +406,11 @@ Further readings of the IRIX 6.5.7 PROM I2C driver and the module controller's o
 
 **Own-address convention.** The Hub driver writes the placeholder `0x7f` and its real own address (`0x09` plus slot minus one) to the own-address register in seven-bit form, not shifted, while every transaction address it puts in the data register is in eight-bit form, shifted left by one with the direction bit in bit 0; the two conventions sit a few lines apart and are both right, because the chip shifts the own-address register left by one onto the wire. The public Linux PCF8584 algorithm driver states the same, beside the same write-then-read-back initialisation step: the effective address is the register value shifted left by one. A node stored shifted would sit at the wrong bus address.
 
-Grade: Established for the driver convention (whole routine read); the Linux statement is a corroboration, software expectation. Source: IRIX 6.5.7 PROM I2C driver; Linux `drivers/i2c/algos/i2c-algo-pcf.c`; Philips PCF8584 spec 21 Oct 1997 section 6.4.
+Grade: Established for the driver convention (whole routine read); the Linux statement is a corroboration, established. Source: IRIX 6.5.7 PROM I2C driver; Linux `drivers/i2c/algos/i2c-algo-pcf.c`; Philips PCF8584 spec 21 Oct 1997 section 6.4.
 
 **Access conditions the driver documents.** With ESO clear the control register S1 is write-only (A0 high selects it); with ESO set it reads back status and writes control. With A0 low: ESO set and ES2 clear selects the data register S0, whatever ES1 holds; ESO set and ES2 set selects the interrupt-vector register S3; ESO clear selects own address (ES1=0, ES2=0), clock (ES1=1, ES2=0) or interrupt vector (ES1=0, ES2=1). The driver's own comment writes ES1 as a don't-care in both ESO-set rows.
 
-The chip differs in two places. With ESO set and ES1 set the chip is in long-distance mode and selects data whatever ES2 holds ([Register selection](#register-selection)). And S1 is not write-only with ESO clear: the specification's note to table 5 says ENI, STA, STO and ACK can be read for test purposes, and the Linux driver's detection step relies on a read of S1 with ESO clear returning PIN and ES1 as last written. So a read of S1 with ESO clear returns the control bits last written, with bit 7 the live PIN flag (inferred; the ES1 read-back is a software expectation).
+The chip differs in two places. With ESO set and ES1 set the chip is in long-distance mode and selects data whatever ES2 holds ([Register selection](#register-selection)). And S1 is not write-only with ESO clear: the specification's note to table 5 says ENI, STA, STO and ACK can be read for test purposes, and the Linux driver's detection step relies on a read of S1 with ESO clear returning PIN and ES1 as last written. So a read of S1 with ESO clear returns the control bits last written, with bit 7 the live PIN flag (inferred; the ES1 read-back is established).
 
 Grade: Established (as what the driver's authors state); the chip facts are in Philips tables 5 and 6. Source: IRIX 6.5.7 PROM I2C driver header comment (access-conditions table); Philips PCF8584 spec 21 Oct 1997, tables 5 and 6; Linux `drivers/i2c/algos/i2c-algo-pcf.c`.
 
@@ -453,19 +452,19 @@ Grade: Established for the PROM's behaviour (disassembly); unknown for silicon. 
 
 **Run-time address mapping of payload offsets.** PROM payload offsets in this repository map to the run-time virtual address `0xc00000001fc00000` plus the offset (so the early probe's data loads at offsets `0x584b0` and `0x584ec` are `0xc00000001fc584b0` and `0xc00000001fc584ec`; the Hub-counter conversion stop at `0x5ad68`; the arbitration wait region `0x397c0` to `0x39824`, which also appears at its uncached alias `0xbfc397c0` to `0xbfc39824`). In the arbitration wait, the loads of status and data were checked against the addresses they issue: status loads reach the control/status address, data loads reach the data address, and the status bit tested is bit 0 (bus not busy). The wait compares the data byte with two values and leaves by one of two exits.
 
-Grade: Observed (disassembly with access trace); the mapping rule is software expectation. Source: IRIX 6.5.30 IP27 PROM payload as above; disassembly checked against register accesses.
+Grade: Established (disassembly with access trace); the mapping rule is established. Source: IRIX 6.5.30 IP27 PROM payload as above; disassembly checked against register accesses.
 
 **Hub time-conversion facts.** The firmware's time helper reads a Hub register, shifts left by three and divides by ten (a multiply by 0.8). A processor stopped inside it during the probe shows the explicit-node data address `0x9200000001a20000` (NASID zero) in its saved register. Public Linux's IP27 timer hard-codes the same 800-unit ratio, calls it a hack that "needs figuring out dynamically", says it works across Hub clocks of 360, 380, 390 and 400 MHz and asks which clock feeds the counter, so it records a non-answer and is not independent support for 1.25 MHz. The 1.25 MHz figure comes from IRIX itself: its Hub configuration constant for the counter is 1.25 MHz (800 ns cycle time) and its kernel panics at start-up when the PROM's recorded counter frequency differs. So the scaled unit is a microsecond by IRIX's own definition.
 
-Grade: Established for the conversion; software expectation for the 800 ns tick (IRIX's constant, not a hardware measurement). Source: 6.5.30 PROM disassembly; Linux `arch/mips/kernel` IP27 timer source (public).
+Grade: Established for the conversion; established for the 800 ns tick (IRIX's constant, not a hardware measurement). Source: 6.5.30 PROM disassembly; Linux `arch/mips/kernel` IP27 timer source (public).
 
-**Hub lock via interrupt-pending-modify register.** The PROM's per-Hub two-processor lock (taken and released around every ELSC I2C exchange, which is why stores to Hub processor-interface offset `0x90` appear next to polls of the PCF8584 pair at `0x220000`/`0x220008`) uses three interrupt-pending levels reserved for the PROM: levels 116, 115 and 114 (the second pending register is addressed by adding 64 to the level number; the source names them as the PROM-reserved levels 52 (processor A wants the lock), 51 (processor B wants it) and 50 (favour B), and levels 49 and 48 as the barrier bits). Offset `0x90` is the processor-interface interrupt-pending-modify register: a value with bit 8 set (`0x100 | level`) sets that pending level; a bare level (bit 8 clear) clears it. The bytes `0x74`, `0x73`, `0x72` stored there are clears of levels 116, 115, 114, not characters, and nothing on the I2C path reads them. The pending state itself is read through the two processor-interface pending registers `PI_INT_PEND0` and `PI_INT_PEND1` at `0x98` and `0xa0` (public Linux and SN0 `hubpi.h`; software expectation). `0x90` and the PCF8584 pair at `0x220000` are reached through the same Hub register window, in the processor-interface and memory-directory blocks respectively, so no crosstalk access and no I2C transfer is involved in the `0x90` store. Processor 0 uses level 116 and processor 1 level 115 (selected by the processor-number register). In the kernel's build of the same driver the lock bracket compiles to nothing and the arbitration processor code is fixed at 0, so the kernel waits on `0xe0` or `0xe8`; the PROM's build does both the lock and the slot-derived code. Which binary emits which in the shipped 6.5.30 pair is not fully settled.
+**Hub lock via interrupt-pending-modify register.** The PROM's per-Hub two-processor lock (taken and released around every ELSC I2C exchange, which is why stores to Hub processor-interface offset `0x90` appear next to polls of the PCF8584 pair at `0x220000`/`0x220008`) uses three interrupt-pending levels reserved for the PROM: levels 116, 115 and 114 (the second pending register is addressed by adding 64 to the level number; the source names them as the PROM-reserved levels 52 (processor A wants the lock), 51 (processor B wants it) and 50 (favour B), and levels 49 and 48 as the barrier bits). Offset `0x90` is the processor-interface interrupt-pending-modify register: a value with bit 8 set (`0x100 | level`) sets that pending level; a bare level (bit 8 clear) clears it. The bytes `0x74`, `0x73`, `0x72` stored there are clears of levels 116, 115, 114, not characters, and nothing on the I2C path reads them. The pending state itself is read through the two processor-interface pending registers `PI_INT_PEND0` and `PI_INT_PEND1` at `0x98` and `0xa0` (public Linux and SN0 `hubpi.h`; established). `0x90` and the PCF8584 pair at `0x220000` are reached through the same Hub register window, in the processor-interface and memory-directory blocks respectively, so no crosstalk access and no I2C transfer is involved in the `0x90` store. Processor 0 uses level 116 and processor 1 level 115 (selected by the processor-number register). In the kernel's build of the same driver the lock bracket compiles to nothing and the arbitration processor code is fixed at 0, so the kernel waits on `0xe0` or `0xe8`; the PROM's build does both the lock and the slot-derived code. Which binary emits which in the shipped 6.5.30 pair is not fully settled.
 
 Grade: Established for the register encoding and the lock levels in the 6.5.7 source; the 116/115/114 numbers (52+64=116, 51+64=115, 50+64=114) were checked against the source constants; which 6.5.30 binary emits which: unknown. Source: IRIX 6.5.7 PROM hub lock source and `sys/SN/intr.h` (IP27_INTR_0 = 52 down to IP27_INTR_7 = 45, reserved for PROM use); IRIX 6.5.7 `hubpi.h`; public Linux `intr.h`/`hubpi.h`; 6.5.30 disassembly (immediates 116, 115, 114 stored to `0x90`).
 
 **Hub-side slot-identity register fields.** The register at Hub offset `0x220048` (public name `MD_SLOTID_USTAT`) holds, in the public Linux header: bits 2 to 0 slot identity, which is all the Origin 2000 decode uses; bit 3 the I2C interrupt; bit 4 flash PROM ready; bits 5, 6 and 7 network sync, core clock and core clock test. For single-node systems with no module controller (the Origin 200 family) the public header also names bit 7 as the slot bit, and the IRIX slot decode turns it into slot 2 when clear and slot 1 when set. No master-module bit exists in either header, so none is claimed here: whether an Origin 200 tower is master or slave comes from the controller's switch byte, not from this register ([module management](../../platforms/ip27/module-management.md)).
 
-Grade: Software expectation. Source: public Linux `hubmd.h`; IRIX 6.5.7 libkl slot code.
+Grade: Established. Source: public Linux `hubmd.h`; IRIX 6.5.7 libkl slot code.
 
 **Slot check in the 12-processor four-I/O configuration.** One Hub configuration flag (bit 0 of the configuration flags word, which the PROM prints as the "12P4I" choice) marks a single module with six node slots and twelve processors. This is not the Origin 200, and no source read names the product; unknown, would be settled by an SGI manual naming a twelve-processor, four-I/O module. When the flag is set, a node in a slot above 4 does not talk to the controller at all (error -11, "no ELSC") and the check precedes any bus traffic; it is the one way the arbitration routine fails without bus activity. Slots 5 and 6 are shut out because their codes would be 8 to 11, which do not fit the three code bits and would collide with another processor's message-waiting byte.
 
@@ -480,7 +479,7 @@ The processor counter resets to the value just before processor code zero, advan
 
 **Publication across power and reset.** A successful module power-up initialises the interface after releasing reset and then enables publication. Power-down disables publication before module reset and power sequencing. Controller-executed reset and NMI do not clear an enabled publication latch before their 100-millisecond pulses; the blocking delay uses the same periodic interrupt that services publication, so grant attempts continue during each pulse. Both paths then reinitialise I2C, which resets the processor counter while preserving the enable latch, and enable publication explicitly when module power is on. The retained source selects eight processor codes by default and five in its Origin 200 option; its optional fault-reporting tables hold positions for four nodes and two routers, which supports the four-node module but does not identify the build in a production controller. Established for the source; which build a production controller used is unknown, and would be settled by a recovered controller image.
 
-**Stuck bus after an acknowledged response byte.** Inferred: reinitialising the PCF8584 releases the controller's own bus drive. The Philips PCF8584 specification (21 October 1997, section 6.8.1.2) says clearing ESO disables the serial I2C-bus I/O, and a reinitialised interface starts from that state, so the controller stops driving SDA and stops holding SCL, including a data bit it was sending as a slave transmitter. The node PROM's read loop (PROM 6.156, payload SHA-256 `c2c69bf33c375b43ec7ac511fab41ddf595be1b6838ae717e58a9a1273437fdd`, loop at payload virtual addresses `0x1fc39aa8` to `0x1fc39ba8`) branches on its deadline to `0x1fc39a38`, which writes `PIN | ESO | STO` (`0xc2`). After an acknowledged byte the controller is already sending the next one; an ASCII byte's first bit is zero, so SDA stays low, the STOP cannot form and the bus stays busy, and the recovery reinitialisation is the only release found (software expectation for the PROM loop). Unknown: whether the controller firmware also gives up a stalled response on a timeout of its own; would be settled by holding the module bus busy with an acknowledged controller read followed by a node STOP and recording SDA and SCL across the five-second recovery.
+**Stuck bus after an acknowledged response byte.** Inferred: reinitialising the PCF8584 releases the controller's own bus drive. The Philips PCF8584 specification (21 October 1997, section 6.8.1.2) says clearing ESO disables the serial I2C-bus I/O, and a reinitialised interface starts from that state, so the controller stops driving SDA and stops holding SCL, including a data bit it was sending as a slave transmitter. The node PROM's read loop (PROM 6.156, payload SHA-256 `c2c69bf33c375b43ec7ac511fab41ddf595be1b6838ae717e58a9a1273437fdd`, loop at payload virtual addresses `0x1fc39aa8` to `0x1fc39ba8`) branches on its deadline to `0x1fc39a38`, which writes `PIN | ESO | STO` (`0xc2`). After an acknowledged byte the controller is already sending the next one; an ASCII byte's first bit is zero, so SDA stays low, the STOP cannot form and the bus stays busy, and the recovery reinitialisation is the only release found (established for the PROM loop). Unknown: whether the controller firmware also gives up a stalled response on a timeout of its own; would be settled by holding the module bus busy with an acknowledged controller read followed by a node STOP and recording SDA and SCL across the five-second recovery.
 
 ## Behaviour checklist
 

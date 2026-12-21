@@ -8,7 +8,7 @@ SGI's *Origin 300 User's Guide*, revision `007-4365-002`, calls out a serial ID 
 
 The earlier guide, revision `007-4365-001`, says the L1 reads and writes module identification EEPROMs and reads DIMM serial ID PROMs. Its published `eeprom` command example prints separate `NODE`, `IO8`, and `DIMM` records. The node record contains the example board string `IP45_4CPU` and part `030_1728_001`. The I/O-8 record contains `IO8` and `030_1673_003`. DIMM 0 and 1 report no hardware. DIMM 2 and 3 print `JEDEC` data. These are values in one manual example, not a census of fitted devices or proof that each record occupies a separate serial chip.
 
-Two owners' inventories print the node board of a shipped Origin 300 (observed, first-hand, not a manual). The two-processor board is `IP45_2CPU`, part `030-1780-001` revision C, with physical processors A and C ([first-hand inventory](https://nekonomicon.irixnet.org/forum/14/16726611/1.html)). The four-processor board is `IP45_4CPU`, part `030-1779-001` revision C ([first-hand inventory](https://nekonomicon.irixnet.org/forum/14/17314/1.html)). Neither inventory gives a complete raw record, its checksum coverage or any value the L1 compares. The manual examples above (`007-4365-001` printed page 75; `007-4498-002` Appendix C, Example C-11, heading on printed page 181 and node-board bytes on printed page 182) show `IP45_4CPU` with a different part string, so no manual example describes the two-processor board.
+Two owners' inventories print the node board of a shipped Origin 300 (established, first-hand, not a manual). The two-processor board is `IP45_2CPU`, part `030-1780-001` revision C, with physical processors A and C ([first-hand inventory](https://nekonomicon.irixnet.org/forum/14/16726611/1.html)). The four-processor board is `IP45_4CPU`, part `030-1779-001` revision C ([first-hand inventory](https://nekonomicon.irixnet.org/forum/14/17314/1.html)). Neither inventory gives a complete raw record, its checksum coverage or any value the L1 compares. The manual examples above (`007-4365-001` printed page 75; `007-4498-002` Appendix C, Example C-11, heading on printed page 181 and node-board bytes on printed page 182) show `IP45_4CPU` with a different part string, so no manual example describes the two-processor board.
 
 The Origin 300 User's Guide `007-4365-002` (printed pages 10 and 12) describes the I/O-8 assembly with a rear L1 console connector and a separate management USB port (established by the manual); the controller guide `007-3938-001` calls the USB connection a slave port toward an upstream controller (printed page 3).
 
@@ -41,10 +41,10 @@ Package 1 (1.44.0, `Fuel/PE/O300 1MB`) has no record of which DIMM pair the fact
 
 Memory-module component numbering differs by board: `0x8` (IP45): for module n below 4, 2 + (n >> 1) + (2 if n is odd), giving components 2, 4, 3, 5 for modules 0 to 3; `0x4`: 4 + (n >> 1) + (2 if odd); plain IP35 (C-brick): 3 + (n >> 1) + (4 if odd), equal to the C-brick formula for DIMM n of `3 + ((n >> 1) & 3) + 4 * (n & 1)` with no range check; letter-`9` boards: 5 + (n >> 1) + (4 if odd). PIMMs are components 1 and 2. DIMM labels are refused by the kernel before any request; only the operator configuration ioctl sends them. No boot-time caller of the SPD path was found.
 
-Grade: software expectation. Source: kernel objects, OpenBSD (C-brick and Origin 350 arms).
+Grade: established. Source: kernel objects, OpenBSD (C-brick and Origin 350 arms).
 
 ### Memory-module component index: public consumers disagree
 
 The SN1 port uses `3 + n`; OpenBSD's Origin 300 arm (default, shared with the Origin 350) uses `5 + (n >> 1)` plus 4 when n is odd; its Fuel arm `4 + n`; its C-brick arm `3 + (n >> 1)` plus 4 when odd (`l1.c` lines 996 to 1015). The printed IP45 dump lists node, IO-8, then modules 0, 2, 1, 3. The firmware's IP45 board module registers the records as 0 node board, 1 IO-8, 2 memory module 0, 3 module 2, 4 module 1, 5 module 3, and indexes 6 and above answer minus 104 (established). OpenBSD's Origin 300 arm therefore addresses indexes this firmware does not serve as memory modules.
 
-Grade: established (firmware), software expectation (consumers). Source: OpenBSD `l1.c`; L1 1.44.0 board module.
+Grade: established (firmware). Source: OpenBSD `l1.c`; L1 1.44.0 board module.

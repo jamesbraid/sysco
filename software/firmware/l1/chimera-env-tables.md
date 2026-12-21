@@ -1,6 +1,6 @@
 # Chimera `env` tables: the 2U server, blade, rack workstation and workstation profiles
 
-Read from L1 1.44.0, package 2 (`MIPS 2MB image`, body at `0xffe00000`, first bank, container sha256 in [env-fan-power-margin.md](env-fan-power-margin.md)). Addresses are first-bank addresses. The type letters, the shared printer and the tables of the other personalities are in that note; this one covers the letters `7 8 Q V E 0` (the 2U family) and `9` (the workstation). Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown. Codes on this page: **E** established, **I** inferred.
+Read from L1 1.44.0, package 2 (`MIPS 2MB image`, body at `0xffe00000`, first bank, container sha256 in [env-fan-power-margin.md](env-fan-power-margin.md)). Addresses are first-bank addresses. The type letters, the shared printer and the tables of the other personalities are in that note; this one covers the letters `7 8 Q V E 0` (the 2U family) and `9` (the workstation). Labels follow [AGENTS.md](../../../AGENTS.md): established, inferred, unknown. Codes on this page: **E** established, **I** inferred.
 
 ## Short answers
 
@@ -72,7 +72,7 @@ The per-sensor limit loop `0xffe2d7b8` to `0xffe2d928` gives a monitor kind 4 or
 - **Type `7`:** the profile builder stores 31, 48, 55, 60 and 28 at `0xffe5f8f2` to `0xffe5f91a`, so `BEDROCK` on a `7` runs 31, 48, 55 with maximum 60 and okay 28. The letter's set-up routine then replaces the advisory with 34 (the store is at `0xffe5e7e6`, its `moveq` at `0xffe5e7e4`) when the byte at `0x300023c8` (read through `0xffe64584(0)`) is zero; what that byte records is unknown, so the 31 holds only where it is non-zero.
 - **Types `8` and `Q`:** 70, 71, 72, 75, 70 (the per-brick set-up in [env-fan-power-margin.md](env-fan-power-margin.md)).
 - **Type `9`:** the builder at `0xffe61c10` to `0xffe61c28` stores 70, 72, 74, 76 and 68.
-- **Fahrenheit is truncated, not rounded (observed):** a capture printed `41C/105F` for 105.8 F.
+- **Fahrenheit is truncated, not rounded (established):** a capture printed `41C/105F` for 105.8 F.
 - **High altitude (E):** setting 12 lowers advisory, critical, fault, maximum and okay by 3, 4, 5, 5 and 2 (`0xffe2d8bc` to `0xffe2d8e0`), so `BEDROCK` on `7` runs 28, 44, 50 (maximum 55, okay 26) and on `Q` 67, 67, 67 (maximum 70, okay 68). A sensor whose kind is 3, or 4 or 5 on any other letter, is not adjusted.
 - **`env test`:** a hidden console command `env test` with five numbers sets the five limits in that order (advisory, critical, fault, maximum, okay) and replies `temperature limits set.` (E: the entry is 68 bytes at `0xffe22cec`. Words 0 and 1 are `env` and `test`, words 2 to 6 are five number tokens, word 10 at `0xffe22d14` is the handler `0xffe1ad00`, word 11 is selector 9, word 15 at `0xffe22d28` is the help text and word 16 is 1 (hidden). The handler's switch table at `0xffe1ad28` sends selector 9 to `0xffe1ae30`, which calls `0xffe315f8`; that stores the five values at `0x30001058` to `0x30001068` and sets the override flag at `0x30001050`). The reply text is at `0xffe29df9`.
 

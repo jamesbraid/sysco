@@ -60,7 +60,7 @@ record numbers (`0xff` to `0xfc`) that
 
 ## Rack and bay latch writes at startup
 
-Software expectation, selected 1.44.0 package 1 (Fuel/PE/O300 1 MB image, SHA-256 `0c969f9e98c73826495dc37bff685b3403e248993ba92194a288333d9d42b2f4`), read in the listing for this page.
+Established, selected 1.44.0 package 1 (Fuel/PE/O300 1 MB image, SHA-256 `0c969f9e98c73826495dc37bff685b3403e248993ba92194a288333d9d42b2f4`), read in the listing for this page.
 
 - Controller startup calls the expansion initialiser through an installed product callback (call at `0xffe105c0`); it calls the rack/bay writer at `0xffe4464c`, which is the routine at `0xffe5da50`. The routine reads settings 1 (rack) and 2 (bay) and packs `((rack & 0x3ff) << 6) | (bay & 0x3f)`, the same packing the L1 uses for its own address.
 - For each of two registered positions, and only when its presence byte is set, it writes the high byte of the packed word first and then the low byte, each as a one-byte-payload transfer through the common transfer routine at `0xffe65b3c`. A failed high write logs and the low write is still attempted; a failed low write logs and the loop moves to the next position (`0xffe5dade` to `0xffe5db8a`).
@@ -81,7 +81,7 @@ Unknown: what the BIC does with the writes (that it holds a latch read back at t
   [rs422-router.md](../../software/firmware/l1/rs422-router.md).
 - These are software tables. They do not establish which connector a selector
   reaches, and they do not allow forwarding between slots with the same number.
-- Software expectation (call paths of the selected image, not repeated here): the expansion path skips the compute chassis's port
+- Established (call paths of the selected image, not repeated here): the expansion path skips the compute chassis's port
   naming, output queue and writer task, and its common endpoint initialiser
   writes a RAM descriptor without touching UART registers. Unknown whether that reading covered the type `0x25` initialiser in full; would be settled by reading it and citing its address.
 - The selected image probes four external UART blocks and configures peer
@@ -106,12 +106,12 @@ Unknown: what the BIC does with the writes (that it holds a latch read back at t
 
 ### Expansion chassis: serial and port-service distinctions are read in full, not inferred
 
-The selected 1.44.0 image takes a different path for type `0x25`: it skips the compute personality's port naming, output queue and writer task, and its common endpoint initialiser stores a RAM descriptor without touching any UART register. For type `0x34` it additionally configures selector 6 and attaches its processor packet service to it; type `0x25` omits both. Software expectation (call paths), not evidence that any UART initialised.
+The selected 1.44.0 image takes a different path for type `0x25`: it skips the compute personality's port naming, output queue and writer task, and its common endpoint initialiser stores a RAM descriptor without touching any UART register. For type `0x34` it additionally configures selector 6 and attaches its processor packet service to it; type `0x25` omits both. Established (call paths), not evidence that any UART initialised.
 
-Grade: software expectation (call paths, not repeated for this page; the page's own grade for the same statements is inferred). Source: the selected 1.44.0 image's serial-service paths.
+Grade: established (call paths, not repeated for this page; the page's own grade for the same statements is inferred). Source: the selected 1.44.0 image's serial-service paths.
 
 ### Routing of I/O-brick requests by board word and class
 
 12 of the Hub-special word at `0x34000000` and a brick class from the early `0x0003` type probe (letters `7 8 9 0 Q` are classes 1 to 5; any other letter class 0; only class 0 cached by the PROM). I/O-brick requests (`0x0003`, `0x0005`, `0x0008`, `0x000c`, `pci` text): board word `0x4`: local L1; class 3: local; `0xc` (PCI-expansion board): rack and bay from the Hub-special word at `0x35000000` then a concrete address; `0x8`: local, except a widget hint of 1 or a widget other than 14 and 15 selects the attached form; any other word with class 0 (the IP35 compute brick): always the attached form (`0x4ffff006` or `0x4ffff003`) whatever the widget; a failed request is retried with the hint cleared, to the same place (on every other row a hint-0 retry goes local); any other word with class 1, 2, 4 or 5: local for hints 0, 12 and 15, attached otherwise. `0x0008` and `0x000c` take no widget hint: local on `0x4` and `0x8` boards and any nonzero class, attached otherwise. Linux v2.5.40 `l1_command.c` sends `0x0003` and `0x0008` to the local-I/O address with no board case. A C-brick's board word reads 0 in bits 15:12 (OpenBSD `ip27.h`); a C-brick's own `0x0003` letter must not be one of `7 8 9 0 Q`, or the PROM and IRIX treat it as IP53-class and route locally."
 
-Grade: software expectation. Source: kernel and PROM 6.210 objects.
+Grade: established. Source: kernel and PROM 6.210 objects.

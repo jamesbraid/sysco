@@ -9,7 +9,7 @@ Console request codes of one ColdFire L1 firmware package. Codes are unique with
 
 Unit `l1_pkg3_requests`, macro prefix `L1P3`.
 
-Every item has a grade: established, observed, software expectation, inferred, approximation or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
+Every item has a grade: established, inferred or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
 
 ## Words
 

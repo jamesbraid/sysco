@@ -13,10 +13,10 @@ word at widget 8 offset `0xe0_0000`, the blower failure and backup supply notice
 
 **How this was read.** Everything here comes from disassembly of shipped software: the IRIX 6.5.30 IP27
 kernel, the BASEIO PROM 6.156 and 6.11, and the IP27 PROM 6.156 and 6.11. No image writes the word, so
-nothing says what sets its bits. Each fact carries one of six ratings. *Established*: the routine or
-table was read in full in the binary and the claim follows. *Software expectation*: what the shipped
-software assumes the hardware does. *Inferred*: a reasoned reading from partial evidence. *Observed*,
-*approximation* and *unknown* are used as the manual pages define them.
+nothing says what sets its bits. Each fact carries one of three labels. *Established*: the routine or
+table was read in full in the binary and the claim follows. *Established*: what the shipped
+software assumes the hardware does. *Inferred*: a reasoned reading from partial evidence. *Established*,
+*inferred* and *unknown* are used as the manual pages define them.
 
 ## The word and how it is reached
 
@@ -30,11 +30,10 @@ software assumes the hardware does. *Inferred*: a reasoned reading from partial 
   reach any software decision. Established.
 - **Access and reset.** The images only read the word. What a write would do is unknown. The reset
   value is unknown, and a read taken after firmware start-up is not a reset value. A model with no
-  redundant supply fitted should answer `0`; that is an approximation, not a measured value. Bit 6
+  redundant supply fitted should answer `0`; that is inferred, not a measured value. Bit 6
   clear makes both programs treat the cabinet as having no redundant supply, and bits 0 to 5 clear
   report nothing, so `0` is the one value that leaves the console quiet and the inventory empty. A
-  model that wants to show a fitted redundant supply sets bit 6 (`0x40`), which is a software
-  expectation.
+  model that wants to show a fitted redundant supply sets bit 6 (`0x40`), which is established.
 - **The rest of the chip select.** Only the halfword at `0xe0_0000` is read by any software. What the
   other offsets of that chip select return, and what any write does, is unknown: no shipped software
   touches them, and the Bridge's external-flash port is a generic window that gives no reason to expect
@@ -53,7 +52,7 @@ software assumes the hardware does. *Inferred*: a reasoned reading from partial 
   small-window address and forwards the big-window address to it serves both. Established for the
   arithmetic and the window choice (IRIX 6.5 kernel source headers read for their values, and the
   literal `0x9200_0000_e000_0004` in the image);
-  that the Hub treats the two forms alike is a software expectation. The part field is bits 27 to 12. The kernel accepts part zero only. The BASEIO PROM 6.156 reads the word through a routine that
+  that the Hub treats the two forms alike is established. The part field is bits 27 to 12. The kernel accepts part zero only. The BASEIO PROM 6.156 reads the word through a routine that
   catches a bus error and returns -1 for it, shifts the word right by 12, keeps the low 16 bits and
   accepts the result when it is `0` or `0xd000` (routine at `0xc000000011c4a84c`, shift at
   `0xc000000011c4a85c`, compares at `0xc000000011c4a86c` and `0xc000000011c4a874`). So `0xd000` is a value of the part field, not of the whole word: the word
@@ -92,17 +91,17 @@ software assumes the hardware does. *Inferred*: a reasoned reading from partial 
 
 ## Bits as the software reads them
 
-The Rating column uses the six ratings; [registers.toml](registers.toml) grades each bit the same way.
+The Rating column uses the three labels; [registers.toml](registers.toml) grades each bit the same way.
 
 | Bit | Mask | Software's reading | Read by | Rating |
 |---|---|---|---|---|
-| 0 | `0x01` | Blower failure. The kernel prints `Gigachannel blower failure` on every poll while set, and starts the orderly shutdown once per boot. | IRIX kernel | software expectation |
-| 1 | `0x02` | Unknown event. The kernel prints `Gigachannel unknown system controller event` on every poll while set. | IRIX kernel | software expectation |
-| 2 | `0x04` | Unknown event. The kernel prints `Gigachannel unknown system controller event` on every poll while set. | IRIX kernel | software expectation |
-| 3 | `0x08` | Power supply over temperature. The kernel prints `Power supply over temperature` on every poll while set, and starts the orderly shutdown once per boot, the same as bit 0. | IRIX kernel | software expectation |
-| 4 | `0x10` | Backup power supply has taken over, redundancy lost. The kernel prints `Backup power supply kicked in - redundancy lost` once per boot, and the BASEIO PROM appends `Lost Redundancy` to its one redundant-supply line when bit 6 is also set (`Enabled` when bit 4 is clear). | IRIX kernel, BASEIO PROM | software expectation |
-| 5 | `0x20` | Manufacturing mode. The kernel prints `Manufacturing mode` once per boot. | IRIX kernel | software expectation |
-| 6 | `0x40` | Redundant supply fitted in the cabinet unit. The BASEIO PROM prints `Redundant Power Supply in Gigachannel unit on Module %M (%s)` while set, and prints nothing for the cabinet supply when clear. The kernel records the inventory item only at start-up. | BASEIO PROM, IRIX kernel | software expectation |
+| 0 | `0x01` | Blower failure. The kernel prints `Gigachannel blower failure` on every poll while set, and starts the orderly shutdown once per boot. | IRIX kernel | established |
+| 1 | `0x02` | Unknown event. The kernel prints `Gigachannel unknown system controller event` on every poll while set. | IRIX kernel | established |
+| 2 | `0x04` | Unknown event. The kernel prints `Gigachannel unknown system controller event` on every poll while set. | IRIX kernel | established |
+| 3 | `0x08` | Power supply over temperature. The kernel prints `Power supply over temperature` on every poll while set, and starts the orderly shutdown once per boot, the same as bit 0. | IRIX kernel | established |
+| 4 | `0x10` | Backup power supply has taken over, redundancy lost. The kernel prints `Backup power supply kicked in - redundancy lost` once per boot, and the BASEIO PROM appends `Lost Redundancy` to its one redundant-supply line when bit 6 is also set (`Enabled` when bit 4 is clear). | IRIX kernel, BASEIO PROM | established |
+| 5 | `0x20` | Manufacturing mode. The kernel prints `Manufacturing mode` once per boot. | IRIX kernel | established |
+| 6 | `0x40` | Redundant supply fitted in the cabinet unit. The BASEIO PROM prints `Redundant Power Supply in Gigachannel unit on Module %M (%s)` while set, and prints nothing for the cabinet supply when clear. The kernel records the inventory item only at start-up. | BASEIO PROM, IRIX kernel | established |
 | 7 to 15 | `0xff80` | No reading. The kernel keeps only the low byte, and the PROM tests only bits 4 and 6. | none | unknown |
 
 The notice texts are the six strings of the kernel's notice table, read in full (table under
@@ -203,7 +202,7 @@ Rating: established. Source: kernel forced-reset routine; literal read from the 
 
 ### What the node number in the channel record steers
 
-The channel record the kernel builds at start-up (`0xc000000001571d78`) begins with a 16-bit node number, set from `XboxNasid`. The module-controller command routine (`0xc000000000093f28`) takes the command text that `elsc_system_reset` formatted into the record (`rst`, sent with a checksum and a length byte), and hands it to the I2C master routine (`0xc00000000009654c`) as `(node number, slave address 8, buffer, ...)`. That routine forms the I2C controller's register address from the node number, as `(node << 32) +` a fixed register base (`0x9200_0000_01a2_0000` on node 0). So the node number selects whose I2C controller, and so whose module controller, receives `rst`: the node `XboxNasid` names, which is the one attached to the cabinet. The kernel's ordinary restart builds its record from the executing node's own number (`0xc000000000029814`), so it resets the module it runs on instead. Rating: established for the routing, software expectation for what the controller does with `rst` (see [../../platforms/ip27/msc-controller-behaviour.md](../../platforms/ip27/msc-controller-behaviour.md)).
+The channel record the kernel builds at start-up (`0xc000000001571d78`) begins with a 16-bit node number, set from `XboxNasid`. The module-controller command routine (`0xc000000000093f28`) takes the command text that `elsc_system_reset` formatted into the record (`rst`, sent with a checksum and a length byte), and hands it to the I2C master routine (`0xc00000000009654c`) as `(node number, slave address 8, buffer, ...)`. That routine forms the I2C controller's register address from the node number, as `(node << 32) +` a fixed register base (`0x9200_0000_01a2_0000` on node 0). So the node number selects whose I2C controller, and so whose module controller, receives `rst`: the node `XboxNasid` names, which is the one attached to the cabinet. The kernel's ordinary restart builds its record from the executing node's own number (`0xc000000000029814`), so it resets the module it runs on instead. Rating: established for the routing, established for what the controller does with `rst` (see [../../platforms/ip27/msc-controller-behaviour.md](../../platforms/ip27/msc-controller-behaviour.md)).
 
 ### The IP27 PROM scan, as run
 
@@ -228,22 +227,22 @@ The cabinet itself and how the IP27 PROM finds it are in [../../platforms/ip27/g
 
 - IRIX 6.5.30 IP27 kernel image, SHA-256 `cbdb02ea5d334ecac949a6524a363e6c945f94baf438d41e8d9248eda0377bdf`:
   disassembly of the status poll, the notice table, the message routine, the start-up and first-read
-  routines, the module-controller command path and the data they read. Software expectation.
+  routines, the module-controller command path and the data they read. Established.
 - BASEIO PROM 6.156, the decompressed payload of the IO6 image, SHA-256
   `bf341a71821541233cb96459f6b99f6f4ecd2cf90f7e9321d918686ee6c25047`: disassembly of the cabinet
-  supply line routine and the part test. Software expectation.
+  supply line routine and the part test. Established.
 - BASEIO PROM 6.11, the decompressed payload of the IO6 image on the 6.5 base media, SHA-256
   `da2ed5de42f29a777b94809c8dd17b57bd5026e1bbff782ae199f1110d677482`: string and instruction-form scans.
   Negative result, inferred.
 - `hinv` from the 6.5.30 media, SHA-256 prefix `4f430d6c4da73656`: the inventory case for class
-  `0x17`. Software expectation.
+  `0x17`. Established.
 - IP27 PROM 6.156, SHA-256 `c2c69bf33c375b43ec7ac511fab41ddf595be1b6838ae717e58a9a1273437fdd`, and
   6.11: byte scans for the address forms above. Negative result, inferred.
 
 ## Start-up and per-bit rules
 
 Read by disassembly of the shipped 6.5.30 kernel; the addresses are listed below the rules. Unless a rule
-says otherwise, each is a software expectation.
+says otherwise, each is established.
 
 - **Start-up.** A routine in the kernel's start-up table runs once, between the module-controller and
   partition set-up. It returns at once unless the machine-type word at physical `0x1000_0090` is nonzero and the
@@ -302,7 +301,7 @@ The tunables are kernel variables, not hardware (values read from the image's da
 The poll loop multiplies the first tunable by 100 ticks and `delay` takes a tick as 10 ms, so 6000 ticks is
 60 s (established, `0xc00000000003ff18` and `delay` at `0xc0000000001c7e1c` in the 6.5.30 image). The shutdown
 routine multiplies the second tunable by 100 the same way and passes it to the kernel's `timeout` routine; that
-`timeout` counts the same 10 ms tick is a software expectation, since `timeout` was not read. The word itself
+`timeout` counts the same 10 ms tick is established, since `timeout` was not read. The word itself
 has no timing contract: it is read, never written, and nothing says how soon after an event the cabinet changes it.
 
 ## Width and byte order

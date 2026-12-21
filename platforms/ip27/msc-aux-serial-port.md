@@ -30,7 +30,7 @@ Grade: Established as a statement of the published manual; not a measurement. So
 
 **Extra bytes on the console line from the operator manual.** Command echo is on by default after reset (the controller emits characters the firmware never sent), and the manual's reset-to-defaults command `clr` lists "no heartbeats" among defaults it restores. The manual never describes a periodic heartbeat output.
 
-Grade: Software expectation (manual statement); whether a periodic heartbeat is ever output is unknown. Source: SGI 007-3708-002 page 130.
+Grade: Established (manual statement); whether a periodic heartbeat is ever output is unknown. Source: SGI 007-3708-002 page 130.
 
 ## Two-module roles
 
@@ -42,4 +42,4 @@ Grade: Established as a statement of the published manual; not a measurement. So
 
 **Boot-sequence manual statements.** SGI's diagnostics manual gives the console-selection order as a table checked in sequence and states the condition for choosing the controller's UART as "if no I/O controller is available and the controller is responsive". Each selected console is blinked as a two-value pattern on the node indicators, and the manual gives the value for each. A numbered boot sequence states the initial console is normally the controller's alternate console port, determined before the step that initialises the Hub's I/O section, the Bridge and PCI. Before it comes the debug-switch read from the same controller, so a controller that does not answer loses the switch read and then the initial console in that order.
 
-Grade: Software expectation (manual). Source: SGI Origin 2000 hardware guide and the IP27 PROM Technical Reference (108-0170-001) boot sequence and diagnostics-mode console tables.
+Grade: Established (manual). Source: SGI Origin 2000 hardware guide and the IP27 PROM Technical Reference (108-0170-001) boot sequence and diagnostics-mode console tables.

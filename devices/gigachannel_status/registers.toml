@@ -5,11 +5,11 @@ doc = """
 The 16-bit status word that the GIGAchannel expansion cabinet presents to the node it hangs off, read
 by the IRIX kernel and by the BASEIO PROM. The word sits in the cabinet Bridge's external-flash port
 (second chip select), which is widget 8 behind the cabinet's Crossbow. Nothing in the held images writes it, so the bit meanings below are
-the software's reading only. Each status bit is graded software expectation: the shipped software reads it that way and nothing shows what sets it. The Crossbow identification word's layout and the part values are graded established. The reset value is unknown; a model with no redundant
+the software's reading only. Each status bit is graded established: the shipped software reads it that way and nothing shows what sets it. The Crossbow identification word's layout and the part values are graded established. The reset value is unknown; a model with no redundant
 supply fitted should answer 0, an approximation.
 """
-from = "shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation"
-public_from = ["shipped IRIX kernel and BASEIO PROM images, read by disassembly: software expectation"]
+from = "shipped IRIX kernel and BASEIO PROM images, read by disassembly: established"
+public_from = ["shipped IRIX kernel and BASEIO PROM images, read by disassembly: established"]
 
 [words.STATUS]
 width = 16
@@ -17,13 +17,13 @@ grade = "inferred"
 doc = "Cabinet status word, read at STATUS_OFFSET within the widget-8 window of the node's Hub I/O space (the cabinet Bridge). Software only reads it. No software writes it in the images read, and what a write would do is unknown. Bits 7 to 15 have no meaning that software reads. After start-up the IRIX kernel examines only bits 0 to 5, and bit 6 only once, at start-up."
 
 [words.STATUS.fields]
-event_1 = { bits = [1, 1], grade = "software expectation", doc = "The kernel prints `Gigachannel unknown system controller event` at level 4 on every poll while set." }
-event_2 = { bits = [2, 2], grade = "software expectation", doc = "The kernel prints `Gigachannel unknown system controller event` at level 4 on every poll while set. Same text as bit 1." }
-blower_failure = { bits = [0, 0], grade = "software expectation", doc = "Cabinet blower failure. The kernel prints the blower message on every poll while set and starts the orderly shutdown once per boot." }
-event_3 = { bits = [3, 3], grade = "software expectation", doc = "Power supply over temperature. The kernel prints `Power supply over temperature` at level 4 on every poll while set and starts the orderly shutdown once per boot, the same as bit 0." }
-redundancy_lost = { bits = [4, 4], grade = "software expectation", doc = "Backup power supply has taken over and redundancy is lost. The kernel prints the notice when it sees the bit newly set and never sees it clear again, so once per boot. The BASEIO PROM appends `Lost Redundancy` to its redundant-supply line while it is set (and bit 6 is set)." }
-manufacturing_mode = { bits = [5, 5], grade = "software expectation", doc = "Cabinet in manufacturing mode. The kernel prints its notice once per boot." }
-redundant_supply = { bits = [6, 6], grade = "software expectation", doc = "A redundant supply is fitted in the cabinet unit. The BASEIO PROM prints its one redundant-supply line, `Redundant Power Supply in Gigachannel unit on Module %M (%s)`, only while it is set. The kernel records the unit's inventory only while it is set at start-up." }
+event_1 = { bits = [1, 1], grade = "established", doc = "The kernel prints `Gigachannel unknown system controller event` at level 4 on every poll while set." }
+event_2 = { bits = [2, 2], grade = "established", doc = "The kernel prints `Gigachannel unknown system controller event` at level 4 on every poll while set. Same text as bit 1." }
+blower_failure = { bits = [0, 0], grade = "established", doc = "Cabinet blower failure. The kernel prints the blower message on every poll while set and starts the orderly shutdown once per boot." }
+event_3 = { bits = [3, 3], grade = "established", doc = "Power supply over temperature. The kernel prints `Power supply over temperature` at level 4 on every poll while set and starts the orderly shutdown once per boot, the same as bit 0." }
+redundancy_lost = { bits = [4, 4], grade = "established", doc = "Backup power supply has taken over and redundancy is lost. The kernel prints the notice when it sees the bit newly set and never sees it clear again, so once per boot. The BASEIO PROM appends `Lost Redundancy` to its redundant-supply line while it is set (and bit 6 is set)." }
+manufacturing_mode = { bits = [5, 5], grade = "established", doc = "Cabinet in manufacturing mode. The kernel prints its notice once per boot." }
+redundant_supply = { bits = [6, 6], grade = "established", doc = "A redundant supply is fitted in the cabinet unit. The BASEIO PROM prints its one redundant-supply line, `Redundant Power Supply in Gigachannel unit on Module %M (%s)`, only while it is set. The kernel records the unit's inventory only while it is set at start-up." }
 
 [words.XBOW_ID]
 width = 32

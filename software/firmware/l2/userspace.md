@@ -50,7 +50,7 @@ The tree layout, boot sequence and the file groups are in [rootfs.md](rootfs.md)
 
 ### What the user-mode runs need besides the tree
 
-All from [user-mode.md](user-mode.md), observed with a Debian-packaged user-mode PowerPC emulator and the 1.44.0 tree: a regular file standing in for `/dev/mem` (sparse, with the flash window at its end filled with `0xff`); an `etc/hosts` mapping the host name to `127.0.0.1`; the emulator's guest root prefix and library-path variable. Without the `/dev/mem` stand-in the daemon dies with a segmentation fault after printing its banner (observed, and explained by reading the start-up version lookup). The flash base the library maps (`0xfc000000`, then `0xfe000000`) fails under that emulator with `EOVERFLOW`; the observed workaround, patching those two words, is in the same note.
+All from [user-mode.md](user-mode.md), observed with a Debian-packaged user-mode PowerPC emulator and the 1.44.0 tree: a regular file standing in for `/dev/mem` (sparse, with the flash window at its end filled with `0xff`); an `etc/hosts` mapping the host name to `127.0.0.1`; the emulator's guest root prefix and library-path variable. Without the `/dev/mem` stand-in the daemon dies with a segmentation fault after printing its banner (established, and explained by reading the start-up version lookup). The flash base the library maps (`0xfc000000`, then `0xfe000000`) fails under that emulator with `EOVERFLOW`; the observed workaround, patching those two words, is in the same note.
 
 ## 2. Programs and what starts them
 

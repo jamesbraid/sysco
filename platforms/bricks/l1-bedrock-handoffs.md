@@ -2,7 +2,7 @@
 
 This note lists, in the order the firmware performs them, everything the Origin 300 and C-brick L1 does that the compute node's Bedrock chip (or the node's processors) can observe: the reset sequences with their delays, the soft-reset and NMI bits, the front-panel triggers, and the power-state notice sent to the peer L1. It reuses [power-reset-cbrick.md](../../software/firmware/l1/power-reset-cbrick.md), [power-reset-ibrick-rbrick.md](../../software/firmware/l1/power-reset-ibrick-rbrick.md), [ip45-io-expanders.md](../../software/firmware/l1/ip45-io-expanders.md) and [board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md) and does not repeat their tables. It corrects and extends them where a re-read found more (section 9 lists the changes).
 
-Ratings follow [AGENTS.md](../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown. Codes on this page: **E** established, **I** inferred, **U** unknown. Each unknown names the software test that would settle it (section 8).
+Labels follow [AGENTS.md](../../AGENTS.md): established, inferred, unknown. Codes on this page: **E** established, **I** inferred, **U** unknown. Each unknown names the software test that would settle it (section 8).
 
 ## 0. Inputs and conventions
 
@@ -213,7 +213,7 @@ Both refuse when the supply-state routine (package 0 `0xffe4c6ac`, package 2 `0x
 - The C-brick `cpu d` line is the only per-part signal: a bit of the `PIMMn POWER` expander (established for address and bit). Where it lands in the node is not in any image (unknown); the L1 labels it only through the expander name. A PROM or kernel reading CPU presence from Bedrock would see an absent or silent processor, not a message (inferred).
 - `softreset <n>` on type C is indistinguishable from `softreset`; on type 6 only the chosen node's soft-reset line moves. `nmi` likewise.
 - The strings `FLED_DISABLED` ("CPU is disabled by env variable") and `FLED_KILLED` ("CPU disabled by another") in the package 2 LED-code name table (`0xffe40254`, `0xffe40164`) are PROM-side LED codes the L1 only prints. They show that the PROM has its own disable path (an environment variable) that is separate from the L1 settings above (established for the strings and table; I for their origin).
-- Both stock guests (the boot PROM and the operating system) read a board word at Hub special address `0x34000000`; bits 15:12 select between local routing and routing through an attached brick for I/O requests. It belongs to the Bedrock chip and the board and nothing in the L1 firmware touches it. A C-brick's word reads 0 in bits 15:12 (OpenBSD `ip27.h` lines 43 to 46 define that value for the IP35 C-brick). Software expectation (the guests' use; no manual cited here describes the register).
+- Both stock guests (the boot PROM and the operating system) read a board word at Hub special address `0x34000000`; bits 15:12 select between local routing and routing through an attached brick for I/O requests. It belongs to the Bedrock chip and the board and nothing in the L1 firmware touches it. A C-brick's word reads 0 in bits 15:12 (OpenBSD `ip27.h` lines 43 to 46 define that value for the IP35 C-brick). Established (the guests' use; no manual cited here describes the register).
 - Nothing in these paths changes the power-state word, the peer notice, or the supply sequencing: power remains brick-wide (established).
 
 ### 11.6 Open items and the software test for each

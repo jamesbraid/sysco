@@ -16,7 +16,7 @@ Grade: Established that both strings are printed; inferred which field is which.
 
 The cabinet chassis is labelled CMN A019; both CPU modules of the lot carry CMN A018. The rear of the CMN A019 chassis shows five XIO slots labelled 15, 14, 13, 12 and 11 from left to right; a Crosstown panel with two connectors labelled XIO A (upper) and XIO B (lower), each beside a pair of LEDs labelled RMT and LINK; and four PCI openings labelled 0 to 3. The backplane photograph shows three PCI connectors clearly (the fourth is out of view). The word "CRAYLINK" visible on the units is a plain paper site label of the same kind as the "UNITY", "SLAVE" and "IFMX4" labels on the two CPU modules, not an SGI port marking. A common earlier description (a four-XIO-slot, CrayLink-port chassis with a three-slot backplane, and a "CMN A019 slave" CPU module) is wrong.
 
-Grade: Observed (photographs). Source: Same photograph set as gap 1 (images of the A019 rear label, the rear of all three chassis, and the cabinet interior and PCI backplane). A `030-1275-004` shoehorn also appears in the lot.
+Grade: Established (photographs). Source: Same photograph set as gap 1 (images of the A019 rear label, the rear of all three chassis, and the cabinet interior and PCI backplane). A `030-1275-004` shoehorn also appears in the lot.
 
 ### Part-number recognition of the cabinet board
 
@@ -30,13 +30,13 @@ Grade: Established. Source: IP27 PROM 6.156 (IRIX 6.5.30 payload above), classif
 
 The cabinet's Bridge reports widget revision 4 (Bridge revision D). PROM `hinv -v` prints the cabinet as `PCI_XIO IO Board, Module 1, Slot io7` with `ASIC BRIDGE Rev 4, (widget 8)`. On a one-module system the PROM inventory shows widget 8 as `io7` (the cabinet's Bridge), widget 9 as `io1` (the CPU module's own base I/O Bridge) and widget 11 as `io2` (the first cabinet XIO position). The upgrade guide's example that prints module 1's base I/O as `Slot MotherBoard` at widget 8 cannot hold beside a second widget-8 Bridge under one Crossbow (it matches the guide's loopback example line for line), so the real capture's positions stand. XIO positions `io2` to `io6` are widgets 11 to 15. Real two-module inventories show an InfiniteReality `kona` at `io6` and, on a one-module system, MSCSI at `io2` and `io4` with a MENET at `io3`.
 
-Grade: Observed (three independent inventories agree on widget 4 / rev D); the `io2` to `io6` equals widgets 11 to 15 mapping is inferred from the inventories (widgets 11, 12, 13 and 15 observed). Source: The Origin 200 GIGAchannel upgrade instructions (section pages 3-4 and 3-8; the document number is not known), a hobbyist wiki's *SGI Origin 200* page with two `hinv -vm` inventories, and a 2012 forum thread "Building an Onyx 200. Success" with a PROM `hinv -v` (widgets 8 `io7`, 9 `io1`, 11 `io2`) and a PROM 6.156 boot log.
+Grade: Established (three independent inventories agree on widget 4 / rev D); the `io2` to `io6` equals widgets 11 to 15 mapping is inferred from the inventories (widgets 11, 12, 13 and 15 observed). Source: The Origin 200 GIGAchannel upgrade instructions (section pages 3-4 and 3-8; the document number is not known), a hobbyist wiki's *SGI Origin 200* page with two `hinv -vm` inventories, and a 2012 forum thread "Building an Onyx 200. Success" with a PROM `hinv -v` (widgets 8 `io7`, 9 `io1`, 11 `io2`) and a PROM 6.156 boot log.
 
 ### Base I/O feed passes through the cabinet's Crossbow
 
 On an Origin 200 with a cabinet, the CPU module's base I/O Bridge is reached through the cabinet's Crossbow rather than directly from the Hub (a forum participant's statement); the Crossbow joins the Hub, the CPU module's own base I/O Bridge, the cabinet Bridge on link 8 and the XIO positions. A one-module boot log from IP27 PROM 6.25 shows the IP29 board part number `030-1389-001`, the base I/O at `slot/io1`, and the XBOX form of the I/O PROM load message.
 
-Grade: Observed (boot log, part number and message); inferred (the link layout around the Crossbow, from one participant's statement). Source: 2012 forum thread "Building an Onyx 200. Success" (post by a later participant); 1999 Usenet post "Inst rbaud weirdness" (comp.sys.sgi.misc, 6 December 1999), a PROM 6.25 boot log.
+Grade: Established (boot log, part number and message); inferred (the link layout around the Crossbow, from one participant's statement). Source: 2012 forum thread "Building an Onyx 200. Success" (post by a later participant); 1999 Usenet post "Inst rbaud weirdness" (comp.sys.sgi.misc, 6 December 1999), a PROM 6.25 boot log.
 
 ## Cabling and a missing cabinet
 

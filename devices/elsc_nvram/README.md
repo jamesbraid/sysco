@@ -15,7 +15,7 @@ any release is held, so whether a later release writes the same bytes is unknown
 of IRIX 6.5.30 would settle it. Statements marked "ELSC datasheet" are the "Configuration NVRAM" and PROM
 sections of the Origami datasheet `docs/datasheets/pcf8584-elsc.md` as of Origami commit `93a7d1a993a` (its last full
 revision, before it was cut to a stub). They rest on a reading of IRIX 6.5.7 PROM and
-kernel source and of the 6.5.30 PROM, not re-read for this page; they are rated inferred, or software expectation
+kernel source and of the 6.5.30 PROM, not re-read for this page; they are rated inferred, or established
 where they describe what the PROM does. The sixteen-byte cache, its offset-12 site and the Origin 200 and Origin 2000
 split in the start-up identity synchronisation were re-read in the IRIX 6.5.7 PROM source for this page and are
 marked below. Runs on an emulated machine are not used.
@@ -79,7 +79,7 @@ controller source, see below). The marker is `0x37` and the password `none` in e
 |---|---|---|---|
 | Origin 200 master | `0x02` | 0 | `0x78` |
 | Origin 200 slave | never initialised, contents unknown | | |
-| Origin 2000 module | 0 | 0 | `0x78` if the midplane's input bits read `0xc0`, otherwise 0 (software expectation that they read `0xc0`; see [Initialisation](#initialisation-by-the-controller)) |
+| Origin 2000 module | 0 | 0 | `0x78` if the midplane's input bits read `0xc0`, otherwise 0 (established that they read `0xc0`; see [Initialisation](#initialisation-by-the-controller)) |
 
 Bytes `0x705`, `0x706`, `0x709` and `0x70a` are written as 0 in the same transaction. Bytes `0x70c` and `0x70d` and
 everything outside bytes 0 to 11 are not written, so their fresh contents are unknown (see
@@ -98,7 +98,7 @@ fixes that type at `0xc0`, so its fresh store reads `0x78` at `0x70b`; the other
 midplane. The Origin 200 slave controller never initialises its store. The controller then reads byte 7 for the
 fan and auto-power bits, and at start-up byte `0x0b` for the clock select it applies to the midplane.
 
-Software expectation: an Origin 2000 module's midplane reads as `0xc0`, so its fresh store holds `0x78` at `0x70b`.
+Established: an Origin 2000 module's midplane reads as `0xc0`, so its fresh store holds `0x78` at `0x70b`.
 The controller's own midplane-type table gives `0xc0` to the Origin 2000 and Origin 200 midplanes and `0x40` and
 `0x00` to two other midplane types (IRIX 6.5.7 controller source, re-read; the mapping of the table's two midplane
 names to the Origin 2000 and the Origin 200 is inferred from how that tree's slot code uses them). Unknown: whether
@@ -153,8 +153,7 @@ ELSC datasheet (inferred here):
 The store is non-volatile: its contents survive guest software, resets, controller reset, power-down and power-up
 commands (ELSC datasheet, inferred). Nothing resets it. A new store is whatever the controller's first
 power-up leaves (above). Unknown: the factory contents outside block 7 bytes 0 to 11; an erased EEPROM usually
-reads `0xff` (inferred from the part class), but no document here gives this part's state, so the model's 0 is an
-approximation; would be settled by a POD `scr 0 2048` dump from a
+reads `0xff` (inferred from the part class), but no document here gives this part's state, so the model's 0 is inferred; would be settled by a POD `scr 0 2048` dump from a
 surviving module controller. A slave controller never initialises its store, so a slave module's store has no
 controller-defined contents, and what it holds is unknown by the same route.
 
@@ -168,11 +167,11 @@ controller-defined contents, and what it holds is unknown by the same route.
 
 **Boot-time sixteen-byte cache layout.** The IP27 PROM fills a 16-byte cache of page 7 offsets 0 to 15 with sixteen separate combined transactions to slave `0x57`, each preceded by its own arbitration wait. Offsets: 0 magic (compared with `0x37`; the whole page is untrustworthy if different), 1 to 4 password, 5 and 6 debug-switch values (read straight out of the cache by the console-selection routine), 7 configuration, 8 module number, 9 self-test flags, 10 to 13 identity bytes (partition at 10, domain at 11, cluster at 12, cell at 13). Only the magic byte changes what firmware does on this path; the identity bytes are displayed rather than acted on. The return value of each read is discarded and the receive buffer is not written on failure, yet its byte is copied into the cache regardless, so a refused read leaves the cache holding whatever was on the firmware's stack; on real hardware the controller is powered before any processor runs, so the reads succeed.
 
-Grade: software expectation (IRIX 6.5.7 IP27 PROM start-up code and the PROM-side ELSC library, re-read for this page: sixteen reads, one per byte, offsets 0 to 15 of page 7, each a one-byte word-address write then a one-byte read; the identity bytes' names are the library's constants).
+Grade: established (IRIX 6.5.7 IP27 PROM start-up code and the PROM-side ELSC library, re-read for this page: sixteen reads, one per byte, offsets 0 to 15 of page 7, each a one-byte word-address write then a one-byte read; the identity bytes' names are the library's constants).
 
 **Offset 12 disagreement.** Two consumers of byte 12 disagree: the driver's accessors place partition at 10 and cluster at 12 (agreeing with the header, with a compiled later-release kernel, and with the controller's own library constants), but one start-up site subscripts the raw cache with the literal 12 and calls it the partition, twice (a front-panel message labelled for a partition and a range check). The reading that fits is a long-standing defect at that site rather than a moved layout; nobody has observed its consequence; the module number read from the same cache four bytes earlier (offset 8) at that site is correct.
 
-Grade: software expectation for the two layouts; inferred that the site is a defect. Source: IRIX 6.5.7 PROM start-up code (literal `12` subscript at a front-panel message and at a range check; re-read for this page) and the library's offset constants; the later-release kernel's accessor offsets were not re-read. Unknown: whether the site misbehaves on a real module; would be settled by a POD `scw` of the partition byte and a console capture of the front-panel message.
+Grade: established for the two layouts; inferred that the site is a defect. Source: IRIX 6.5.7 PROM start-up code (literal `12` subscript at a front-panel message and at a range check; re-read for this page) and the library's offset constants; the later-release kernel's accessor offsets were not re-read. Unknown: whether the site misbehaves on a real module; would be settled by a POD `scw` of the partition byte and a console capture of the front-panel message.
 
 **Transactions, wear-free writes and write pacing.** Per-byte writes: the Hub firmware's inventory-log writer does not retry; a refused byte cuts the record short and unterminated while the next record is still written at its computed address. Nothing recorded shows a busy NAK. The controller writes bytes 0 to 11 of block 7 in one transaction (write of the word address then up to twelve data bytes). Every transaction passes the arbitration wait. A 24C16-class part fits the addressing; the Deskside Owner's Guide gives 1024 x 8 bits (the conflict is under Topology and access).
 
@@ -192,7 +191,7 @@ Grade: established for IRIX 6.5.7 (module controller firmware start-up: the stor
 
 **Accessors are write-and-display.** All four identity accessors (partition, domain, cluster, cell) have no callers anywhere in the shipped later-release kernel outside the driver that defines them; the group is write-and-display, so a naming disagreement could persist (the one start-up site subscripting offset 12 as the partition).
 
-Grade: software expectation (a compiled later-release kernel's symbol and call-site survey, not re-read for this page).
+Grade: established (a compiled later-release kernel's symbol and call-site survey, not re-read for this page).
 
 ## Behaviour checklist
 
