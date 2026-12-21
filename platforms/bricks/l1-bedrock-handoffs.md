@@ -2,7 +2,7 @@
 
 This note lists, in the order the firmware performs them, everything the Origin 300 and C-brick L1 does that the compute node's Bedrock chip (or the node's processors) can observe: the reset sequences with their delays, the soft-reset and NMI bits, the front-panel triggers, and the power-state notice sent to the peer L1. It reuses [power-reset-cbrick.md](../../software/firmware/l1/power-reset-cbrick.md), [power-reset-ibrick-rbrick.md](../../software/firmware/l1/power-reset-ibrick-rbrick.md), [ip45-io-expanders.md](../../software/firmware/l1/ip45-io-expanders.md) and [board-boot-contract.md](../../software/firmware/l1/board-boot-contract.md) and does not repeat their tables. It corrects and extends them where a re-read found more (section 9 lists the changes).
 
-Grades follow [../AGENTS.md](../../AGENTS.md): **E** established (routine read in full), **I** inferred, **U** unknown. Each unknown names the software test that would settle it (section 8).
+Ratings follow [AGENTS.md](../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown. Codes on this page: **E** established, **I** inferred, **U** unknown. Each unknown names the software test that would settle it (section 8).
 
 ## 0. Inputs and conventions
 

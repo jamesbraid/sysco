@@ -6,7 +6,7 @@ This note describes what the Origin 300 L1 firmware sends on its operator consol
 
 Everything below is read from the Origin 300 L1 1.44.0 ColdFire body (package 1, `Fuel/PE/O300 1MB`, body sha256 `9db44f3bb06ec90475035781766e1ca7e924f15a0ed215cf855c1f491275fdd1`, loaded at `0xffe00000`; see [l1/package-container.md](package-container.md)). Addresses are first-bank addresses; the second bank is the same code `0x70000` higher. Strings were read at body offset = address minus `0xffe00000` and the command table (295 records of 68 bytes) was decoded from body offsets `0x1c0a0` to `0x20efc`; the last record starts at `0x20eb8`. Brick type character `4` (the Origin 300 board personality) is assumed unless a row says otherwise. Other packages and versions were not read for this note.
 
-Grades follow [AGENTS.md](../../../AGENTS.md): established (read in the image, whole routine), inferred (reasoned from partial evidence), unknown. Each unknown names the software test that would settle it.
+Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown. Each unknown names the software test that would settle it.
 
 Terms: the "console" here means the L1's own operator serial port, called the system management port in the firmware's log texts. It is not the processor console, which the L1 relays when it is in console mode. The "text-command task" is the request endpoint that runs the same commands for host tools; it is covered in [l1/debug-task.md](debug-task.md) and only touched here where a console reply differs.
 

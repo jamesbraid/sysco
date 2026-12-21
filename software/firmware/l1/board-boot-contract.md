@@ -2,7 +2,7 @@
 
 Everything here is read from L1 1.44.0, package 1 (`Fuel/PE/O300 1MB image`, composite offset `0xefdd0`, body sha256 `9db44f3bb06ec90475035781766e1ca7e924f15a0ed215cf855c1f491275fdd1`, loaded at `0xffe00000`). Addresses are in the first of the two program copies; the second is `0x70000` higher. The note describes what the software does, so that a machine hosting the unmodified image can be judged from its own register-access log, with no listing needed. Register meanings come from the MCF5206e User's Manual, revision 1 (chapter 8 for the system integration module, chapter 9 for chip selects, chapter 10 for timers and chapter 11 for the on-chip UARTs); the manual says what a register does, the image says what the software writes.
 
-Grades follow [AGENTS.md](../../../AGENTS.md): established means the whole routine or table was read and the statement follows; inferred means a reasoned reading, with the reasoning given; unknown names what would settle it.
+Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown.
 
 ## Reset entry and early initialisation order
 

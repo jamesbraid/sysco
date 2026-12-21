@@ -2,7 +2,7 @@
 
 What the L2 command interpreter offers an operator, how a command is aimed at bricks, partitions or other L2s, and the refusal texts that bound the system serial number and partition numbers. The wire behaviour of the commands that become L1 traffic is in [l1-conversation.md](l1-conversation.md) and [power-queue.md](power-queue.md); the Altix-era command list is in [altix-l2-model.md](altix-l2-model.md).
 
-Grades follow [AGENTS.md](../../../AGENTS.md): **established** here means a published manual and the image's own help text agree, or a routine was read in full; **inferred** and **unknown** as there.
+Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown.
 
 Sources: *SGI L1 and L2 Controller Software User's Guide* 007-3938-005 (April 2006), printed pp. 8 to 15, 63 to 64, 96 to 97 and 118 to 143; *Origin 3000 Series Owner's Guide* 007-4240-002, pp. 97 and 267 to 284; L2 1.44.0 help strings and daemon.
 

@@ -2,7 +2,7 @@
 
 Which values the L1 accepts for the router role, where each is legal, what the console command is, what is stored, who uses the stored value, and what happens to an illegal one. Every package was read individually. This note supersedes the router-role paragraph of [l1-board-contract.md](../../devices/l1_board/README.md) section 9 where they differ .
 
-Grades follow [../../AGENTS.md](../../AGENTS.md): **E** established, **I** inferred (reasoning stated), **U** unknown (static route in section 8).
+Ratings follow [AGENTS.md](../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown. Codes on this page: **E** established, **I** inferred, **U** unknown.
 
 ## 0. Inputs and method
 

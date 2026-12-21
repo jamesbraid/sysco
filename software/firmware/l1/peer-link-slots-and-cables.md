@@ -4,7 +4,7 @@ The L1-to-L1 links of the Origin 3000 bricks (the "peer links") are carried on t
 
 Read from L1 1.44.0, package 0 (`Base 1MB image`, C-brick, body sha256 `3c8a7aa93eb38502289cf0c2921ea91e6800228005bd8abd67425ce615f7b364`), package 2 (`MIPS 2MB image`, sha256 `ac81f501f01c6789e756ab1f5ec69fadb1e4c04225511d541340831686e04e70`) and package 1 (`Fuel/PE/O300 1MB image`) for the Origin 300; first program copy. Packages 0 and 2 have the same routine bodies at different addresses (package 0 `0xffe2dcfa`, package 2 `0xffe33498`); the table below was decoded in both and the two agree arm for arm. Packages 3 and 5 were not read.
 
-Grades follow [../../../AGENTS.md](../../../AGENTS.md): **established** (the whole table or routine was read), **inferred** (reasoning stated), **unknown**.
+Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown.
 
 ## 1. Where the mapping comes from (established)
 

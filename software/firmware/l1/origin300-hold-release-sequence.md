@@ -4,7 +4,7 @@ What the L1 writes to its I/O expanders, in order, when the console or an automa
 
 Read from L1 1.44.0, package 1 (`Fuel/PE/O300 1MB image`, body sha256 `9db44f3bb06ec90475035781766e1ca7e924f15a0ed215cf855c1f491275fdd1`, loaded at `0xffe00000`), first program copy, in the committed listing ([disasm/mcf5206e-1.44.0-fuel-pe-o300/l1.lst](disasm/mcf5206e-1.44.0-fuel-pe-o300/l1.lst)). It repeats the routine-level reading in [../../../platforms/bricks/l1-bedrock-handoffs.md](../../../platforms/bricks/l1-bedrock-handoffs.md) (section 4) after a second read of every routine named here, and adds the byte values, the wire addresses, the power-up ordering and the answer to the naming question. Expander indexes, wire addresses and input masks are those of [ip45-io-expanders.md](ip45-io-expanders.md).
 
-Grades follow [../../../AGENTS.md](../../../AGENTS.md): **established** (the whole routine was read and the claim follows), **inferred** (reasoning stated), **unknown**.
+Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown.
 
 ## 1. "Reset pulse A" is the soft-reset hook and "reset line B" is the NMI hook (established)
 

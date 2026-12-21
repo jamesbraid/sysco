@@ -2,7 +2,7 @@
 
 This note settles one question from the hand-off note ([l1-bedrock-handoffs.md](l1-bedrock-handoffs.md), section 11): on the two L1 personalities that have several processor parts behind one controller, which console commands reach one node and which reach the whole brick, which lines or registers each one drives, and what each one tells the L2. It re-reads every routine named in that section and in [power-reset-cbrick.md](../../software/firmware/l1/power-reset-cbrick.md); section 6 marks each claim from those sources confirmed, differs, or not re-read.
 
-Grades follow [../../AGENTS.md](../../AGENTS.md). **E** established (routine read in full, claim follows), **I** inferred (reasoning stated), **U** unknown (static route listed in section 8).
+Ratings follow [AGENTS.md](../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown. Codes on this page: **E** established, **I** inferred, **U** unknown.
 
 ## 0. Inputs and how they were read
 

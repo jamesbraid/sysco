@@ -4,7 +4,7 @@ Reading notes for the request side of the chunk codes `0x3001` to `0x3003` in th
 
 Routines: `request_frame_parse` at `0xffe35634`, `chunk_assembler` at `0xffe3519c` (both read in full through the paths below), `response_frame_serialize` at `0xffe35c08` and `outbound_chunked_response` at `0xffe35a18` (read to the first-frame header only).
 
-Grades as in [README.md](README.md): established means the whole path was read and the claim follows from it; inferred means a partial reading or a name; unknown means nothing read settles it.
+Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown.
 
 ## Frame layout and dispatch
 

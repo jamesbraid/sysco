@@ -4,7 +4,7 @@ Each seven-package L1 container of IRIX 6.5.30 (version 1.44.0) and patch SG0007
 
 The file-by-file listing is [../inventory/arm-linux-files.tsv](../../../generated/inventory/arm-linux-files.jsonl). `retools/tools/sysco/sysco_tables.py` writes it, and the `detail` column of [../inventory/packages.tsv](../../../generated/inventory/packages.jsonl) carries the layout figures below.
 
-Grades: **established** means measured from the package bytes or the decompressed kernel or filesystem. **inferred** means read from names or partial evidence, with the reasoning given. **unknown** means nothing read so far settles it. Hashes are SHA-256 of the exact bytes named.
+Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown. Hashes are SHA-256 of the exact bytes named.
 
 ## Packages
 
