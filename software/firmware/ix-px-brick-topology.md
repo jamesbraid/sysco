@@ -2,7 +2,7 @@
 
 Reconciles the published manuals, one real Altix 3300 boot capture, the Linux IA-64 SN code and the shipped PROM images on four questions about the Origin 3000, Onyx 3000 and Altix 3000 I/O bricks: which PCI device number each IO9 function answers at, how the twelve slots are laid out, which widget and XIO port the C-brick sees, and what the PROMs call the two bricks. It settles the device-number conflict that the Altix 3000 pages left open.
 
-Grades follow [AGENTS.md](../../AGENTS.md): **established**, **inferred**, **unknown**. A fact printed in a manual or in a real machine's console output, naming the slot or device, is established. Binary readings are marked as such and carry the image and address.
+Grades follow [AGENTS.md](../../AGENTS.md): **established**, **observed**, **software expectation**, **inferred**, **approximation** or **unknown**. A fact printed in a manual or in a real machine's console output, naming the slot or device, is established. Binary readings are marked as such and carry the image and address.
 
 ## Sources
 

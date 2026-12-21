@@ -24,8 +24,7 @@ Checklist key `f5a07a98fe4c` (159 files in scope); cross-workspace check: skippe
 <!-- re-status:end -->
 
 It's all read out of the firmware images and host tools that ship with IRIX, plus the public IRIX source, SGI
-manuals and the Linux and BSD drivers. Every fact notes where it came from and whether it's established,
-inferred or still unknown.
+manuals and the Linux and BSD drivers. Every fact notes where it came from and whether it's established, observed, software expectation, inferred, approximation or unknown.
 
 What comes out is a description of each controller (its chips, addresses, protocols, how it boots and the
 requests it answers) and headers in C, Rust, Python, JSON and XML.
