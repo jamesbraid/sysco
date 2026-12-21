@@ -4,7 +4,7 @@ What the IRIX kernel's driver object for the Origin 200 / 2000 / Onyx2 module sy
 
 **Read.** `usr/cpu/sysgen/IP27boot/elsc.o` in the 6.5.30 set (`root/6.5.30/`): a relocatable big-endian MIPS 64-bit object, 38,240 bytes, not stripped, with the symbol table and debug sections. `.text` is 0x2230 bytes. Every routine below was disassembled whole; addresses are `.text` offsets. Callee names come from the relocations, not from the call target in the listing (the listing shows every `jal` as a call to offset 0). String addresses are offsets in `.rodata`; the first word of `.srdata` holds that section's base, and every format string is loaded as that base plus a constant. The same object was then read in the 6.4-origin and 6.5.7 sets and compared against every other copy in `root/` (section "Versions").
 
-**Grades** as in [AGENTS.md](../../AGENTS.md): established is a whole routine read and a claim that follows from it; inferred is a reasoned reading. Names of controller commands are the strings the driver sends, in quotation marks; they are the only names the controller ever sees.
+**Grades** as in [AGENTS.md](../../AGENTS.md): established is a whole routine read and a claim that follows from it; inferred is a reasoned reading. **Observed** and **software expectation** are as in [AGENTS.md](../../AGENTS.md), and so are **approximation** and **unknown**. Names of controller commands are the strings the driver sends, in quotation marks; they are the only names the controller ever sees.
 
 ## Transport
 

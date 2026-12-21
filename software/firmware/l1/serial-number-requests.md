@@ -100,7 +100,7 @@ Fuel's EEPROM holds is unknown.
 
 ## Where the serials live, what "assigned" means, and what the `serial` command writes (packages 0 and 1)
 
-Read in the 6.5.30 `l1.bin` (L1 1.44.0), package 0 (`Base 1MB`, C-brick) and package 1 (`Fuel/PE/O300 1MB`). The pre-power check (package 1 `0xffe52d18`, package 0 `0xffe530c8`) and the `serial` handler (`0xffe16110` in both) are instruction-identical between the two packages with addresses masked (300 and 900 instructions compared). Grades: E established, S a published manual, I inferred, U unknown.
+Read in the 6.5.30 `l1.bin` (L1 1.44.0), package 0 (`Base 1MB`, C-brick) and package 1 (`Fuel/PE/O300 1MB`). The pre-power check (package 1 `0xffe52d18`, package 0 `0xffe530c8`) and the `serial` handler (`0xffe16110` in both) are instruction-identical between the two packages with addresses masked (300 and 900 instructions compared). Grades: E established, S a published manual, I inferred, U unknown. **Observed** and **software expectation** are as in [AGENTS.md](../../../AGENTS.md), and so is **approximation**.
 
 **Storage (E).** Both serials are plain ASCII strings in settings record 1 ([settings-record.md](settings-record.md); window layout in [settings-window-blank-image.md](settings-window-blank-image.md)):
 

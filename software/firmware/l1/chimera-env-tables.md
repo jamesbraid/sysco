@@ -1,6 +1,6 @@
 # Chimera `env` tables: the 2U server, blade, rack workstation and workstation profiles
 
-Read from L1 1.44.0, package 2 (`MIPS 2MB image`, body at `0xffe00000`, first bank, container sha256 in [env-fan-power-margin.md](env-fan-power-margin.md)). Addresses are first-bank addresses. The type letters, the shared printer and the tables of the other personalities are in that note; this one covers the letters `7 8 Q V E 0` (the 2U family) and `9` (the workstation). Grades: E established from the bytes named, I inferred.
+Read from L1 1.44.0, package 2 (`MIPS 2MB image`, body at `0xffe00000`, first bank, container sha256 in [env-fan-power-margin.md](env-fan-power-margin.md)). Addresses are first-bank addresses. The type letters, the shared printer and the tables of the other personalities are in that note; this one covers the letters `7 8 Q V E 0` (the 2U family) and `9` (the workstation). Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown. Codes on this page: **E** established, **I** inferred.
 
 ## Short answers
 

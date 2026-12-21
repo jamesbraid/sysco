@@ -1,6 +1,6 @@
 # The node-to-L1 link on SN1 and SN2, side by side: the ColdFire L1 1.44.0 against the ARM Linux L1 1.62.1
 
-The Origin 300 and Origin 3000 nodes (SN1, Bedrock chip, MIPS) talk to a ColdFire L1; the Altix nodes (SN2, SHub chip, IA-64) talk to an ARM Linux L1. Both ends of both links use the same byte framing and request vocabulary, but not the same everything. This note lists, item by item, what is identical, what differs (with the exact difference) and what is unknown, so that nobody has to assume identity. Grades follow [AGENTS.md](../../../AGENTS.md): **established** (the whole routine was read), **inferred** (reasoning stated), **unknown**. "Same" and "different" are always about the bytes of the cited routines.
+The Origin 300 and Origin 3000 nodes (SN1, Bedrock chip, MIPS) talk to a ColdFire L1; the Altix nodes (SN2, SHub chip, IA-64) talk to an ARM Linux L1. Both ends of both links use the same byte framing and request vocabulary, but not the same everything. This note lists, item by item, what is identical, what differs (with the exact difference) and what is unknown, so that nobody has to assume identity. Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown. "Same" and "different" are always about the bytes of the cited routines.
 
 Sources, all disassembled, nothing run:
 

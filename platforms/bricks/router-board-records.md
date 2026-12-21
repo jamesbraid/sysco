@@ -17,7 +17,7 @@ inlet record and the DIMM SPD records of the Cx-brick.
 
 **Grades.** The sysco scheme applies: **established** is read in full from the
 L1 image, **inferred** is a reasoned step from partial evidence, **unknown**
-is not settled by any source found. Host software behaviour (the boot firmware
+is not settled by any source found. **Observed** and **software expectation** are as in [AGENTS.md](../../AGENTS.md), and so is **approximation**. Host software behaviour (the boot firmware
 and the IRIX kernel), public driver source, and inventories posted by owners of
 real machines are software expectations or observations, so they are inferred
 here, not established.

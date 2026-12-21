@@ -1,6 +1,6 @@
 # L1 module table: capacity, who fills it, and what happens past the tenth record
 
-Read from the IRIX 6.5.30 `l1.bin` (L1 1.44.0, sha256 `c355c542554a41b23b69dca4c201c566e8352e8f9fb870d2365c74cdd8ab0c0f`), ColdFire packages 0, 1 and 2 individually (bodies loaded at `0xffe00000`; package 1 has a committed listing, packages 0 and 2 were disassembled for this note with the same decoder settings and are not committed) and packages 3 and 5 for the capacity word only. Addresses are first-bank addresses. Grades as in [../../../AGENTS.md](../../../AGENTS.md): established (whole routine read), inferred (reasoning stated), unknown (routes listed at the end). Written 2026-11-13; it supersedes row 1, 2, 3 and 14 of the capacity table in [../l2/l1-conversation.md](../l2/l1-conversation.md) section 12 where they differ.
+Read from the IRIX 6.5.30 `l1.bin` (L1 1.44.0, sha256 `c355c542554a41b23b69dca4c201c566e8352e8f9fb870d2365c74cdd8ab0c0f`), ColdFire packages 0, 1 and 2 individually (bodies loaded at `0xffe00000`; package 1 has a committed listing, packages 0 and 2 were disassembled for this note with the same decoder settings and are not committed) and packages 3 and 5 for the capacity word only. Addresses are first-bank addresses. Ratings follow [AGENTS.md](../../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown. Written 2026-11-13; it supersedes row 1, 2, 3 and 14 of the capacity table in [../l2/l1-conversation.md](../l2/l1-conversation.md) section 12 where they differ.
 
 ## Answer in short
 
