@@ -286,7 +286,7 @@ Cx-brick SPD dump is known. The nearest real data is the `serial all` DIMM table
 an Origin 350 node board, which prints bytes 64 to 71 and 95 to 98, the part number
 from bytes 73 to 90, the revision from bytes 91 and 92, and a speed from byte 9.
 That capture shows Samsung parts (`M3 46L2820DT2-CA0`, revision `2D`, speed `10.0`),
-so byte 9 is `0xa0` (established in the posted output).
+so byte 9 is `0xa0` (established from the posted output).
 
 The fitted DIMM population per node is unknown. The Cx-brick addendum's rules for
 DIMM pairs (first pair in slots 0 and 1, both DIMMs of a pair alike) are the only
