@@ -8,7 +8,7 @@ Grades: photographs and public inventories are observations of other people's ma
 
 ### Cabinet label values and what they print as
 
-The cabinet's rear label prints two values: `XBOX-RM` and `DYP511`. Which field each fills is not settled. By comparison with the label on the companion CPU module (CMN A018), where the marketing code prints near the "Marketing Code:" line and the serial between that line and "Serial No:", `XBOX-RM` is most likely the marketing code and `DYP511` the serial, but the print is offset on the photographed label.
+The cabinet's rear label prints two values: `XBOX-RM` and `DYP511`. Which field each fills is not settled. By comparison with the label on the companion CPU module (CMN A018), where the marketing code prints near the "Marketing Code:" line and the serial between that line and "Serial No:", `XBOX-RM` reads as the marketing code and `DYP511` as the serial (inferred; the print is offset on the photographed label).
 
 Grade: Established that both strings are printed; inferred which field is which. Source: Photographs of an Origin 200 CPU-module pair and cabinet lot offered by an equipment retailer (title "Silicon Graphics Origin 200 Server CMN A018 Master and Slave, CMN A019 Expansion", retrieved 2026-08-30), images of the CMN A019 rear label and the CMN A018 labels.
 
