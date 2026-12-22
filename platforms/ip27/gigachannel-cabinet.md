@@ -32,6 +32,12 @@ The cabinet's Bridge reports widget revision 4 (Bridge revision D). PROM `hinv -
 
 Grade: Established (three independent inventories agree on widget 4 / rev D); the `io2` to `io6` equals widgets 11 to 15 mapping is inferred from the inventories (widgets 11, 12, 13 and 15 observed). Source: The Origin 200 GIGAchannel upgrade instructions (section pages 3-4 and 3-8; the document number is not known), a hobbyist wiki's *SGI Origin 200* page with two `hinv -vm` inventories, and a 2012 forum thread "Building an Onyx 200. Success" with a PROM `hinv -v` (widgets 8 `io7`, 9 `io1`, 11 `io2`) and a PROM 6.156 boot log.
 
+### Slot numbers in the owner's guide against the chassis and IRIX
+
+The owner's guide's block diagram draws the cabinet's five XIO slots as 11 to 15 on the Crossbow and its four PCI slots as 1 to 4 on the PCI backplane behind the cabinet Bridge, with two cables, each labelled A at one end and B at the other, between the module's Crosstown board and the cabinet's. The chassis labels the PCI openings 0 to 3, and the guide says IRIX numbers PCI slots from 0, so the diagram's PCI numbers run one above the chassis and the hardware graph (inferred: the diagram counts from 1; no capture pairs a slot with a Bridge device). The XIO slot labels 11 to 15 equal the widget numbers `io2` to `io6` take, which is why they are read as links B to F; the one-to-one pairing is not printed anywhere. Which of the two cables carries which Crosstalk link is not stated either (unknown).
+
+Grade: Established that the diagram and text say this; inferred for the slot-to-widget and PCI-number readings; unknown for the cable-to-link pairing. Source: *Origin200 and Origin200 GIGAchannel Owner's Guide* 007-3708-002, Figure 1-5 (printed page 7) and printed page 135; upgrade instructions 108-0187-001 pages 3-4 and 3-8.
+
 ### Base I/O feed passes through the cabinet's Crossbow
 
 On an Origin 200 with a cabinet, the CPU module's base I/O Bridge is reached through the cabinet's Crossbow rather than directly from the Hub (a forum participant's statement); the Crossbow joins the Hub, the CPU module's own base I/O Bridge, the cabinet Bridge on link 8 and the XIO positions. A one-module boot log from IP27 PROM 6.25 shows the IP29 board part number `030-1389-001`, the base I/O at `slot/io1`, and the XBOX form of the I/O PROM load message.
@@ -45,6 +51,18 @@ Grade: Established (boot log, part number and message); inferred (the link layou
 An Origin 200 CPU module configured for a cabinet cannot boot without either the cabinet or a loopback cable on its two XIO cables (loopback mode). Both chassis must be powered off before XIO cables are removed. What the PROM prints and where it stops when neither is present is not established. The PROM 6.156 image contains the text `HubIO Link is down. Never came out of reset` (file offsets `0x60308`, `0x60330`, `0x6ccd8`, `0x70fe8`, `0x70ff8` and `0x710f8` in the decompressed IP27 payload, SHA-256 `c2c69bf33c375b43ec7ac511fab41ddf595be1b6838ae717e58a9a1273437fdd`) and is a plausible but unconfirmed candidate for the message in that state.
 
 Grade: Established that the module cannot boot (manuals); unknown what the PROM prints; the string match is a candidate only (inferred). Source: *Origin200 Owner's Guide* (printed page 63 / PDF 89 for the boot requirement; printed pages 109 to 110 / PDF 135 to 136 for loopback and power-off), and the GIGAchannel upgrade instructions (section page 3-4). Document numbers are not known.
+
+### The guide's loopback inventory
+
+With the XIO A to XIO B loopback cable and no cabinet, the upgrade instructions' example PROM `hinv -m` lists one added board record on module 1, named `2G_MPLN`, part `030-1264-001`, revision B, beside the node's `MotherBoard` record, and its `hinv -v` prints `ASIC BRIDGE Rev 3, (widget 8)` for each module's base I/O. Real inventories print the same part number as `XBOX_EXT` revision C and the base I/O Bridge as revision 4 once a cabinet is fitted, so the guide's names and revisions are those of an example listing, not a measurement; the record is still the one board added, and the base I/O stays at `Slot MotherBoard` with widget 8, which fits there being no Crossbow in the path (inferred).
+
+Grade: Established that the guide prints these lines; inferred that the name and revision differences are the example's, not a second board. Source: upgrade instructions 108-0187-001, printed pages 2-9 to 2-11 (loopback cabling and the two listings).
+
+### IRIX 6.4 needs a patch before the hardware
+
+SGI's release note for patch SG0003174 (a 6.4 kernel rollup for IP27 and IP30, on the *Origin200 GIGAchannel System Disk Patch Supplement* CD, part 812-0788-001, June 1998) cites SGI document 007-3907-001 and says the patch must be installed before the GIGAchannel XIO adapter and connectors are fitted on IRIX 6.4; fitting the hardware first leaves the system unable to boot. Patch 2980 is incompatible with it. IRIX 6.5 and later need no patch for the upgrade. The patch's payload was not examined.
+
+Grade: Established (first-party release note). Source: SGI release note for patch SG0003174, as held in the Library's 812-0788-001 supplement.
 
 ## PROM detection
 
