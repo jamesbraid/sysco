@@ -24,6 +24,14 @@ The IP27 PROM classifies a board whose identity-record part number begins `030-1
 
 Grade: Established. Source: IP27 PROM 6.156 (IRIX 6.5.30 payload above), classifier at image address `0x1fc41538`; public Linux `arch/mips/include/asm/sn/klconfig.h`.
 
+### Two numberings for the cabinet's boards
+
+The shipped IP27 header that comes with IRIX 6.5.30 names three part prefixes for the cabinet: `030-1250-` as its bridge part, `030-1251-` as its midplane and `030-1252-` as its Crosstown part (established that the header says this). Seller listings give `030-1252-001` as the "XBOX XTALK interface board", `030-1250-001` as the "XBOX PCI backplane" and, for the midplane, `030-1380-002` "PCA XBOX MIDPLANE O200"; a community part-number table lists both `030-1251-002` and `030-1380-002` as an Origin 200 XBOX midplane. The PROM classifier knows only 030-1250 and 030-1252, and gives both the same board type, so it does not separate a bridge part from a Crosstown part.
+
+Unknown: what 030-1250 is (the header's "bridge" against the listings' "PCI backplane"), and whether 030-1251 and 030-1380-002 are the same midplane, two revisions of it, or different boards. No capture shows either midplane's board record, and no manual read prints either number. A parts catalogue with supersession data, or the number on a cabinet's midplane, would settle it.
+
+Grade: Established for the header's names and the listings' text; unknown for the reconciliation. Source: IRIX 6.5.30 `sys/SN/SN0/klhwinit.h`; the sellers' parts pages and the community part-number table held in the Library.
+
 ## Composition and inventory
 
 ### Cabinet Bridge revision and inventory positions

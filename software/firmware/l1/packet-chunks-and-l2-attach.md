@@ -82,12 +82,13 @@ read at `+0x18`. If its bit 31 is clear, bits 11 to 5 select the subchannel; if 
 subchannel is chosen and the tag routine receives -1. The first reply frame is written as:
 byte 0, subchannel index with `0x20` set; bytes 1 to 4 zero; bytes 5 and 6 `0x3001`; byte 7,
 the packet's segment counter (`+0x15`, low seven bits); bytes 8 and 9, the packet's 16-bit
-length word at `+0x10`. Payload is taken from packet `+0x10` onward. The frame payload cap is
-0x71 (113) bytes (established: the compare at `0xffe35b22`-`0xffe35b24`). A remaining length of
-0x71 or less is copied as the final frame (`0xffe35b44`-`0xffe35b4e`); otherwise 113 bytes are
-sent. Byte 6 of a continuation frame is 0x03 (code `0x3003`) while data remains (`0xffe35bd6`)
-and 0x02 (code `0x3002`) when the buffer is exhausted (`0xffe35bf0`). Each frame goes to the
-link's write queue (established: the routine calls `ppp_frame_send`).
+length word at `+0x10`. Payload is taken from packet `+0x10` onward (the length word is its first two bytes). The frame payload cap is
+0x71 (113) bytes (established: the limit is loaded at `0xffe35af0` and compared at `0xffe35af6`). A remaining length of 0x71 or less is copied as the final frame of that buffer;
+otherwise 113 bytes are sent. After each frame of a buffer the code bytes are rewritten to `0x3003` with bytes 7 to 9 zero (`0xffe35ba4` to
+`0xffe35bb8`). When a buffer is used up and the chain has another, the next frame carries `0x3002` with byte 7 zero, and bytes 8 and 9 take the
+next buffer's length word (`0xffe35bc4` to `0xffe35bd0`, then the loop at `0xffe35ac6`). `0x3002` therefore starts a further buffer; it is never
+the closing frame. Each frame goes to the link's write queue (established: the routine calls `ppp_frame_send`). How the stock IP35 PROM reads
+these frames is in [chunked-request-frames.md](chunked-request-frames.md#chunked-replies-against-the-stock-ip35-proms-reader).
 
 **1.9 Timeout (established, negative).** None of the routines in 1.1 to 1.6 calls a timer,
 delay or sleep; their call lists contain only logging, buffer and router calls. A partial
