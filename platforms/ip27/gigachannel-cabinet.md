@@ -60,9 +60,9 @@ Grade: Established that the guide prints these lines; inferred that the name and
 
 ### IRIX 6.4 needs a patch before the hardware
 
-SGI's release note for patch SG0003174 (a 6.4 kernel rollup for IP27 and IP30, on the *Origin200 GIGAchannel System Disk Patch Supplement* CD, part 812-0788-001, June 1998) cites SGI document 007-3907-001 and says the patch must be installed before the GIGAchannel XIO adapter and connectors are fitted on IRIX 6.4; fitting the hardware first leaves the system unable to boot. Patch 2980 is incompatible with it. IRIX 6.5 and later need no patch for the upgrade. The patch's payload was not examined.
+SGI's notice for GIGAchannel upgrades (007-3907-001) says patch 3174, a 6.4 kernel rollup for IP27 and IP30 that SGI shipped on the *Origin200 GIGAchannel System Disk Patch Supplement* CD (part 812-0788-001, June 1998), is required on IRIX 6.4 and must be installed before the upgrade hardware (the XIO adapter board and connectors) is fitted; fitting the hardware first leaves the system unable to boot. Patch 2980 is incompatible with it and must be removed first. IRIX 6.5 and later need no patch for the upgrade. The patch's payload was not examined.
 
-Grade: Established (first-party release note). Source: SGI release note for patch SG0003174, as held in the Library's 812-0788-001 supplement.
+Grade: Established (first-party notice). Source: SGI 007-3907-001, "You Must Install Patch 3174 to Upgrade to a GIGAchannel Server" and the two sections after it; the patch's own release note (patchSG0003174-relnotes.txt on the 812-0788-001 CD) for the platform scope.
 
 ## PROM detection
 
