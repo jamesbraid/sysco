@@ -37,7 +37,7 @@ reset value but a cleared valid bit; every other register below is reached throu
 | SWIVR `+0x42` | `0x0f` |
 | PAR `+0xca` | `0x0000` (all bits cleared, 16-bit per the errata) |
 | CSAR0, CSMR0 | `0x0000`, `0x00000000` |
-| CSCR0 `+0x6e` | `0x3c1f` with bit 8 (AA) from the IRQ7 pin and bits 7 and 6 (PS1, PS0) from the IRQ4 and IRQ1 pins, sampled on the last clock edge of reset (manual section 9.4.2.3): wait states 15, burst and external-master acknowledge off, address set-up and both address holds on, reads and writes allowed. IRQ7 high means automatic acknowledge, low means none. IRQ4 and IRQ1 low-low, low-high, high-low and high-high give a 32-bit, 8-bit, 16-bit and 16-bit port |
+| CSCR0 `+0x6e` | `0x3c1f` plus bit 8 (AA) from the IRQ7 pin and bits 7 and 6 (PS1, PS0) from the IRQ4 and IRQ1 pins, sampled on the last clock edge of reset (manual section 9.4.2.3; table 9-4 lists the eight results, `0x3c1f` to `0x3ddf`): wait states 15, burst and external-master acknowledge off, address set-up and both address holds on, reads and writes allowed. IRQ7 high means automatic acknowledge, low means none. IRQ4 and IRQ1 low-low, low-high, high-low and high-high give a 32-bit, 8-bit, 16-bit and 16-bit port |
 | CSAR1 to CSAR7, CSMR1 to CSMR7, CSCR1 to CSCR7 | uninitialised, except the CSCR burst, address-set-up, hold and read/write-only bits are zero |
 | PPDDR `+0x1c5`, PPDAT `+0x1c9` (`PADDR`, `PADAT` in [registers.toml](registers.toml)) | `0x00` |
 | DCRR, DCTR (DRAM) | `0x0000` after a master reset, uninitialised after a normal reset; DCCR0 and DCCR1 `0x00` |
@@ -194,8 +194,8 @@ The L1 image never accesses these registers, and no source of a DMA request exis
   divides and no MAC ([L1 CPU features](../../software/firmware/l1/cpu-features.md#what-the-image-asks-of-a-core)),
   so it needs the 5206e's divide and not the original part's.
 - Manual rev. 1 against the rev. 3 errata (MCF5206EUMAD): the timers are Timer 0 and Timer 1, not 1 and 2 (the
-  register names `TMR1` and `TMR2` in [registers.md](registers.md) follow the older manual); the top clock speed is
-  40 MHz, not 45; IMR resets with the DMA bits set; PAR is a 16-bit register cleared at reset; MBAR's base-address
+  register names `TMR1` and `TMR2` in [registers.md](registers.md) follow the older manual); the lower speed grade is
+  40 MHz, not 45 (the 54 MHz grade remains, manual table 18-1); IMR resets with the DMA bits set; PAR is a 16-bit register cleared at reset; MBAR's base-address
   field is bits 31 to 14; the M-Bus divider and slave-mode corrections in [mbus.md](mbus.md); a level-7 interrupt
   can be missed after a `move to SR` or `rte` that loads mask 7; and the UART is the 5307's, with differences to
   watch.
@@ -276,3 +276,12 @@ Checklist: complete
 - [L1 firmware image layout: the 1.44.0 container, its ColdFire packages, how a controller picks and runs one, and what a C-brick needs](../../software/firmware/l1/image-layout.md)
 - [Origin 300 L1 1.44.0: chunked requests, L2 attach and request 0x0ffff00e](../../software/firmware/l1/packet-chunks-and-l2-attach.md)
 - [L1 pointer-relative setup and window-call paths](../../software/firmware/l1/window-callers.md)
+
+## Cold read
+
+Last read at ee043a3f60b5 on 2026-12-24: 2 gaps fixed, 7 hardware-only, 4 model approximations listed below.
+
+- DMA registers at `+0x200` to `+0x25f` read zero and ignore writes; no DMA engine is modelled.
+- UIP reads `0xff` always; bit 0 (the CTS pin) is fixed high, not read from a pin.
+- External sources 1 to 7 with AVEC clear get the autovector instead of an acknowledge cycle.
+- With PAR bit 6 set, the model takes the highest asserted of its per-level inputs instead of decoding the three pins; the board's encoder is unknown.
