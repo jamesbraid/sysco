@@ -31,10 +31,14 @@ marked below. Runs on an emulated machine are not used.
   two-module Origin 200 only the master module's controller is active. The store belongs to the controller, not to
   the node board, BaseIO or midplane (ELSC datasheet).
 - Unknown: the part, the number of packages and the board that carries them. One 24C16-class part fits the
-  addressing. The Origin 2000 Deskside Owner's Guide (007-3453-002, printed page 65) and Rackmount Owner's Guide
-  (007-3456-003, printed page 113) both give the controller's NVRAM as 1024 x 8 bits, which conflicts with the 2048
-  addresses the firmware uses; would be settled by a module-controller parts list, board photograph or
-  replacement-part document.
+  addressing; would be settled by a module-controller parts list, board photograph or replacement-part document.
+- Inferred: the store holds 2048 bytes, and the owner's guides' figure is not its capacity. Four Origin 2000 and Onyx2
+  guides give the controller's NVRAM as 1024 x 8 bits (007-3453-002, printed page 65; 007-3456-003, page 113;
+  007-3454-005, page 91; 007-3457-005, page 128). The IP27 PROM Technical Reference gives addresses 0 to 2047
+  (108-0170-001, printed page 4-22), the controller keeps block 7 at `0x57`, and both its configuration dump and the
+  PROM's inventory log use `0x000` upwards with `0x700` as the limit (IRIX 6.5.7 controller and PROM source). The
+  guides may be wrong or may count one of two parts. Software alone cannot exclude a 1024-byte part that repeats
+  through the address range, which would show only once the log passed `0x2ff` and overwrote block 7's alias.
 - Unknown: which store the second module's Hub reaches in a two-module Origin 200; would be settled by a capture of
   that module's I2C traffic or the module wiring.
 
@@ -176,7 +180,7 @@ Grade: established (IRIX 6.5.7 IP27 PROM start-up code and the PROM-side ELSC li
 
 Grade: established for the two layouts; inferred that the site is a defect. Source: IRIX 6.5.7 PROM start-up code (literal `12` subscript at a front-panel message and at a range check; re-read for this page) and the library's offset constants; the later-release kernel's accessor offsets were not re-read. Unknown: whether the site misbehaves on a real module; would be settled by a POD `scw` of the partition byte and a console capture of the front-panel message.
 
-**Transactions, wear-free writes and write pacing.** Per-byte writes: the Hub firmware's inventory-log writer does not retry; a refused byte cuts the record short and unterminated while the next record is still written at its computed address. Nothing recorded shows a busy NAK. The controller writes bytes 0 to 11 of block 7 in one transaction (write of the word address then up to twelve data bytes). Every transaction passes the arbitration wait. A 24C16-class part fits the addressing; the Deskside Owner's Guide gives 1024 x 8 bits (the conflict is under Topology and access).
+**Transactions, wear-free writes and write pacing.** Per-byte writes: the Hub firmware's inventory-log writer does not retry; a refused byte cuts the record short and unterminated while the next record is still written at its computed address. Nothing recorded shows a busy NAK. The controller writes bytes 0 to 11 of block 7 in one transaction (write of the word address then up to twelve data bytes). Every transaction passes the arbitration wait. A 24C16-class part fits the addressing; the owner's guides' 1024 x 8 bits figure is weighed under Topology and access.
 
 Grade: inferred for the log writer (read in the IRIX 6.5.7 PROM; not re-read for this page); established for the controller's initialisation write (controller source above); unknown for the busy NAK, which would be settled by the part's data sheet.
 
@@ -223,7 +227,7 @@ Checklist: complete
 
 ## Cold read
 
-Last read at ee043a3f60b5 on 2026-12-24: 3 gaps fixed, 8 hardware-only, 6 model approximations listed below. Partial: whether the Owner's Guides' 1024 x 8 NVRAM figure describes this 2048-byte store.
+Last read at 60b1aba47156 on 2026-12-24: 4 gaps fixed, 8 hardware-only, 6 model approximations listed below.
 
 - Origin 2000 fresh store writes 0 at `0x70b`; the page's table gives `0x78` when the midplane reads `0xc0` (inferred).
 - Origin 2000 fresh store holds the machine's selected module number at `0x708`; the page's table gives 0.
