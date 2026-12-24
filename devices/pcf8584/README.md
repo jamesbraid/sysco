@@ -129,8 +129,8 @@ OpenBSD headers for that register; the bit is bit 3 ([Board wiring](#board-wirin
 
 The Hub driver defines the ENI bit but never sets it in any control write, so it never uses the interrupt:
 every wait is a poll of the PIN flag (established, IRIX 6.5.7 Hub driver). Per the specification, with ENI set
-the INT output goes active (low) each time PIN goes low, that is after every byte and on BER (section 6.8.2.1;
-inferred). INT is a level that follows PIN, not a pulse: it stays asserted until software sets PIN again, by
+the INT output goes active (low) each time PIN goes low, that is after every byte, on BER and on a STOP seen as a slave receiver (section 6.8.2.1, page 12;
+established). INT is a level that follows PIN, not a pulse: it stays asserted until software sets PIN again, by
 reading S0 (receiver), writing S0 (transmitter), writing PIN to S1 or setting STA, and clearing ENI releases it
 too (the application note AN96040, section 3.2.2, shows INT released at the end of the data write; inferred). Whether any other guest enables ENI is not known; would be settled by reading each guest's driver
 for writes of bit `0x08` to the control register.
@@ -156,7 +156,7 @@ for writes of bit `0x08` to the control register.
   register, so a stale data byte cannot be mistaken for a signal. The controller does the same after its own
   transfers.
 - Status bits the driver tests: PIN `0x80` (clear = a byte finished), BER `0x10`, LRB `0x08`, AAS `0x04`, LAB
-  `0x02`, and BNB `0x01` ("bus not busy", set = idle). A transfer is refused with "unexpected chip state" if BER,
+  `0x02`, and BNB `0x01` ("bus not busy", set = idle; the specification calls this bit BB, section 6.8.2.7). A transfer is refused with "unexpected chip state" if BER,
   AAS or LAB is set at entry. An idle bus with no pending event therefore reads `0x89` when the last received
   bit was a one (`0x88` means the bus is busy).
 - Address and error numbers the driver uses: the controller is 7-bit `0x08`; the controller's NVRAM is `0x50`
@@ -275,7 +275,7 @@ the token):
   measured as `floor(8 * raw / 10)` on the Hub's real-time counter, so the test is `converted_now > converted_start
   + 250`. A start residue matters: a raw advance of 314 ticks is always enough.
 - One counter tick is 800 ns, 1.25 MHz, so the converted unit is a microsecond and the 250 unit hold is 250
-  microseconds (established). The IRIX kernel and PROM both convert with the same 0.8 factor, IRIX's
+  microseconds (established as IRIX's constant only; the counter's silicon rate is unknown). The IRIX kernel and PROM both convert with the same 0.8 factor, IRIX's
   Hub configuration constant for the counter is 1.25 MHz (800 ns cycle time), and the kernel panics at
   start-up if the PROM's recorded counter frequency is anything else. That is the software's belief, not a
   measurement of the silicon: public Linux's IP27 timer hard-codes the same 0.8 ratio and calls it a hack
@@ -361,7 +361,7 @@ Chip side (specification section 6.8.2 and AN96040 sections 6.4 and 7.2; inferre
 
 - BER is set by a misplaced START or STOP. It forces PIN active and reads BB as free. A valid repeated START from the active master is not a misplaced START and does not set BER.
 - As an addressed slave, PIN becomes active only after all nine clocks of the byte, including the acknowledge clock. A receiver's data moves into the read buffer during that acknowledge phase. The addressed receiver then holds the next SCL low phase until software reads S0, and an addressed transmitter holds it until software writes S0. Each chip owns its own hold, so servicing one chip does not release another chip's hold (inferred, specification sections 6.5 and 6.8).
-- LAB is set when another master wins arbitration. The chip releases the bus and becomes a slave receiver. PIN is not raised at the loss; it rises when the winning master's byte has finished at its acknowledge clock. If the winner addressed this chip or sent a general call, AAS is set, and AD0 is set as well for a general call.
+- LAB is set when another master wins arbitration. The chip releases the bus and becomes a slave receiver. PIN is not raised at the loss; it rises when the winning master's byte has finished at its acknowledge clock. If the winner addressed this chip or sent a general call, AAS is set, and AD0 is set as well for a general call (Philips sections 6.8.2.4 and 6.8.2.5, page 12; established).
 - LRB holds the last received bit while AAS is clear, so a NAK from the target shows as LRB set after the address byte.
 - To end a lost transfer, read S1 then S0, or read S1, write PIN to S1 and set ESO again. In both cases the chip no longer tracks the bus, so software should wait longer than the longest message before it tries again (AN96040 section 7.2).
 
@@ -397,7 +397,7 @@ Open point: the specification promises passive capture of every address on the b
 - The chip sits in the Hub's micro-controller register 0 window at Hub offset `0x220000` (data) and `0x220008` (control and status). Public Linux names the window "uController/UART 0 register" and uses it as the I2C register (`hubmd.h`, `addrs.h`; inferred for this board).
 - Processor address for a given NASID: `0x9200000001a20000 + (NASID << 32)` for data, eight bytes higher for control (established, [liveness probe](#bus-liveness-probe)). That is the node's I/O base, plus the 16 MiB small window of the Hub register widget (`0x1000000`), plus `0x800000` that the remote-register address macro adds, plus the window offset `0x220000` (established, IRIX 6.5.7 address headers, read). The Hub-local alias `0x9200000001220000` is the same registers through the alias window of the Hub register widget on node 0, which has no `0x800000` term, so the two differ by exactly that term; it is valid only from the node itself, and no image uses it.
 - Bus addresses, all as 7-bit values: Hub chips take `0x09` plus the node slot minus one; the module controller answers at `0x08`; its configuration store answers at `0x50` to `0x57`. The wire byte is the 7-bit value shifted left by one with the direction bit in bit 0, so the controller's own 8-bit form of its store, `0xa0` or-ed with the page value (`0xae` for page 7), is 7-bit `0x57`, and the slot 1 Hub's 8-bit form `0x12` is 7-bit `0x09` ([Hub driver](#hub-driver), [configuration store](../elsc_nvram/README.md)).
-- Interrupt: the chip's INT output reaches bit 3 of the Hub's slot-identity and micro-controller status register at `0x220048` (public Linux `hubmd.h`, name `MSU_I2CINTR`; established). Which Hub interrupt that sets, and whether the line is wired on every module type, is unknown; would be settled by the Hub register manual or the board netlist.
+- Interrupt: the chip's INT output reaches bit 3 of the Hub's slot-identity and micro-controller status register at `0x220048` (the register and bit are established from public Linux `hubmd.h`, name `MSU_I2CINTR`; that INT drives this bit is inferred from the name alone). Which Hub interrupt that sets, and whether the line is wired on every module type, is unknown; would be settled by the Hub register manual or the board netlist.
 - Unknown: pull-up values, the other devices on the module bus (temperature and fan parts that IRIX driver comments mention) and the chip's clock input. The PROM programs the clock register for 12 MHz, which is the board's clock if the program is right (inferred); would be settled by a board photograph or schematic.
 
 ## Hub driver details
@@ -507,3 +507,16 @@ Checklist: complete
 - [ELSC host request set](../../formats/elsc_host/README.md), the requests sent after arbitration
 - [Multi-node console and master election](../../formats/msc_multinode/README.md)
 - [Origin 2000 module management](../../platforms/ip27/module-management.md)
+
+## Cold read
+
+Last read at ee043a3f60b5 on 2026-12-24: 5 gaps fixed, 9 hardware-only, 8 model approximations listed below.
+
+- Reset of the clock register S2 and data register S0: the model resets both to 0; the page leaves them unknown.
+- ESO clear with ES1 and ES2 both set: the model selects the clock register; the page leaves the selection unknown.
+- INT output: the model leaves it unconnected rather than driving Hub bit 3 at `0x220048`; the page leaves the wiring unknown.
+- Unmatched address with a nonzero own address: the model copies an unmatched `0xe0` to `0xef` address into the data register and keeps it through STOP; the page leaves this unknown.
+- STOP written with a byte on the wire: the model defers the STOP to the byte's end; the page leaves silicon behaviour unknown.
+- START written while the bus is busy: the model keeps the request as waiting; the page leaves it unknown.
+- SCL edge placement: the model splits each period evenly (5556 ns low and high); the page infers the split and leaves the real edges unknown.
+- General call: the model does not set AAS for a general call, but the page and Philips sections 6.8.2.4 and 6.8.2.5 say it does. Model fix, not a page gap.
