@@ -14,9 +14,9 @@ word at widget 8 offset `0xe0_0000`, the blower failure and backup supply notice
 **How this was read.** Everything here comes from disassembly of shipped software: the IRIX 6.5.30 IP27
 kernel, the BASEIO PROM 6.156 and 6.11, and the IP27 PROM 6.156 and 6.11. No image writes the word, so
 nothing says what sets its bits. Each fact carries one of three labels. *Established*: the routine or
-table was read in full in the binary and the claim follows. *Established*: what the shipped
-software assumes the hardware does. *Inferred*: a reasoned reading from partial evidence. *Established*,
-*inferred* and *unknown* are used as the manual pages define them.
+table was read in full in the binary and the claim follows from it. *Inferred*: a reasoned reading
+from partial evidence. *Unknown*: no held source settles it. The three labels are used as the manual
+pages define them.
 
 ## The word and how it is reached
 
@@ -102,7 +102,7 @@ The Rating column uses the three labels; [registers.toml](registers.toml) grades
 | 4 | `0x10` | Backup power supply has taken over, redundancy lost. The kernel prints `Backup power supply kicked in - redundancy lost` once per boot, and the BASEIO PROM appends `Lost Redundancy` to its one redundant-supply line when bit 6 is also set (`Enabled` when bit 4 is clear). | IRIX kernel, BASEIO PROM | established |
 | 5 | `0x20` | Manufacturing mode. The kernel prints `Manufacturing mode` once per boot. | IRIX kernel | established |
 | 6 | `0x40` | Redundant supply fitted in the cabinet unit. The BASEIO PROM prints `Redundant Power Supply in Gigachannel unit on Module %M (%s)` while set, and prints nothing for the cabinet supply when clear. The kernel records the inventory item only at start-up. | BASEIO PROM, IRIX kernel | established |
-| 7 to 15 | `0xff80` | No reading. The kernel keeps only the low byte, and the PROM tests only bits 4 and 6. | none | unknown |
+| 7 to 15 | `0xff80` | No reading. Bit 7 is in the low byte the kernel keeps, but no reader tests it; bits 8 to 15 are dropped; the PROM tests only bits 4 and 6. | none | unknown |
 
 The notice texts are the six strings of the kernel's notice table, read in full (table under
 [the kernel's notice table](#the-kernels-notice-table-and-literal-addresses)); the text of each bit is
@@ -123,11 +123,11 @@ hardware. The poll period is one minute. The poll loop (`0xc00000000003ff18`) mu
 the image) by 100 and hands the result to the kernel's `delay` routine, which converts ticks to time with
 a tick of 10,000,000 ns, so the multiplier and the tick agree and the period is 60 s. Established for the
 loop and `delay` in the 6.5.30 image. The tunable's default is a kernel configuration value, not hardware.
-When bit 0 or bit 3 first sets, the kernel asks init for an orderly shutdown, and if the system is
+The first time bit 0 or bit 3 sets in a boot, the kernel asks init for an orderly shutdown, and if the system is
 still up two minutes later it sends the module-controller reset text command and, if that fails,
 writes a warm reset to the Hub port-reset register. The sequence is what the kernel does
 (established by the routines named below); that init treats the signal as a shutdown request is
-inferred. The Hub register's bit meanings are not in this repository.
+inferred. The Hub register's bits are given under [the warm-reset write address](#the-warm-reset-write-address).
 
 ## Further readings: PROM line, kernel tables and addresses
 
@@ -198,7 +198,7 @@ Rating: established for the `/hw` path and the `hinv` line. Source: kernel first
 
 The forced reset's fallback stores the 64-bit value `0x81` to `0x9200_0000_0160_0008`: widget 1's window on node zero plus `0x60_0008`. That is the position-independent path to the executing processor's own Hub, not necessarily node 0's; offset `0x60_0008` is the Hub network-interface port-reset register, where bit 7 sends a warm reset over the CrayLink port and bit 0 resets the Hub itself.
 
-Rating: established. Source: kernel forced-reset routine; literal read from the global-pointer table at offset `-0x5e90`.
+Rating: established. Source: kernel forced-reset routine; literal read from the global-pointer table at offset `-0x5e90`. The bit meanings are those of public Linux `arch/mips/include/asm/sn/sn0/hubni.h` (`NI_PORT_RESET`, `0x600008`: bit 7 sends a warm reset, bit 0 resets the whole Hub), which the IRIX source confirms.
 
 ### What the node number in the channel record steers
 
@@ -329,7 +329,7 @@ would be settled by the cabinet controller's firmware or the Bridge and Crossbow
 ## Revision differences
 
 - Crossbow identification: the kernel accepts part `0x0000` only. BASEIO PROM 6.156 accepts `0x0000` and
-  `0xd000`; the IP27 PROM 6.156 accepts both and the IP27 PROM 6.11 `0x0000` only. The BASEIO PROM 6.11 has
+  `0xd000`; the IP27 PROM 6.156 accepts both and the IP27 PROM 6.11 `0x0000` only ([the cabinet page](../../platforms/ip27/gigachannel-cabinet.md#how-the-prom-detects-the-cabinet-and-the-per-node-variable-it-records)). The BASEIO PROM 6.11 has
   no part test and no status read at all (inferred from a string and instruction scan; see [the word and how
   it is reached](#the-word-and-how-it-is-reached)), so it prints no cabinet supply line. `0x0000` is the
   Crossbow and `0xd000` is the crossbar of the XBridge ASIC (see [the Crossbow identity bullet](#the-word-and-how-it-is-reached)).
@@ -356,6 +356,7 @@ would be settled by the cabinet controller's firmware or the Bridge and Crossbow
 - The notices suggest the bits come from the cabinet's blower and power-supply sensors through its system
   controller (inferred from the notice text). Which sensor drives which bit, and the controller part, are
   unknown; would be settled by the controller's firmware or a board photograph and schematic.
+- Unknown: whether any interrupt pin or GPIO carries a change in the word, and which pin or GPIO the cabinet's sensors use. Software only polls the word, so no image assigns one; would be settled by the cabinet schematic.
 
 ## Behaviour checklist
 
@@ -381,3 +382,14 @@ Checklist: complete
 ## Used by
 
 No software page touches this unit yet.
+
+## Cold read
+
+Last read at ee043a3f60b5 on 2026-12-24: 6 gaps fixed, 13 hardware-only, 6 model approximations listed below.
+
+- Reset value: the model answers 0 by default. Partial: the value a real cabinet's word holds at power-up.
+- Other offsets: the model repeats the word at every 16-bit position of the chip select. Partial: what the other offsets return on a real cabinet.
+- Writes: the model logs and drops them. Partial: what a write to the word does.
+- Static word: the model fixes the word at construction, so it never changes, raises no interrupt and never reports a powered-down controller. Partial: what sets the bits and when, whether a change raises an interrupt, and what a read returns while the controller is off.
+- Byte lane: the model presents the word as a big-endian halfword. Partial: which byte lane carries the value on the cabinet's flash port.
+- Crossbow revision: the model's cabinet Crossbow reports revision 2, which the model notes no capture confirms. Partial: which revision a real cabinet's Crossbow reports.
