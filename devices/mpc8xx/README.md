@@ -138,7 +138,7 @@ The chip-select map is the bank table above; the devices behind each bank are in
 | revision differences | [Revision differences](#revision-differences) |
 | software expectations | [Decoded start-up values](#decoded-start-up-values) |
 | pixel formats and arithmetic | Not applicable: the communications controller has no pixel path; the LCD controller is a separate device on bank 2 |
-| algorithms | [Timing and ordering](#timing-and-ordering) |
+| algorithms | Not applicable: the page describes no device-specific computation |
 | errata and driver workarounds | Unknown: the stepping fitted to the board and its errata; would be settled by the IMMR part and mask number from a running board or a part marking, then that stepping's published errata |
 | board wiring | [Board wiring](#board-wiring) |
 
@@ -149,3 +149,7 @@ Checklist: complete
 - [L2 board contract: the core, the memory map and the devices the shipped firmware expects](../../platforms/l2/board-contract.md)
 - [L2 image: container, kernel and root file system](../../software/firmware/l2/image-layout.md)
 - [L2: what the user-space programs need from the kernel and the board](../../software/firmware/l2/kernel-interface.md)
+
+## Cold read
+
+Last read at ee043a3f60b5 on 2026-12-24: 1 gaps fixed, 3 hardware-only, 0 model approximations listed below. Partial: the QSpan bridge's register byte order (no QSpan manual found).
