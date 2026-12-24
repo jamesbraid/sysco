@@ -23,6 +23,19 @@ Source: the `Linux L1 image` (package 4) of `l1-1.62.1.bin`, its `/stand/sysco/b
 - **No default is written to `+0x1c`, `+0x1d`, `+0x1e` or `+0x1f`.** A scan of `nvramInit`, the header rebuild and the record initialiser for any access at those four offsets finds none, so after a rebuild they are zero. **Setting 3 is 0 on a blank or reset ARM L1, so request `0x0001` is answered with status 0 and the integer 0** (bit 11 clear). The ColdFire image's default is also zero for the same reason ([settings-window-blank-image.md](settings-window-blank-image.md): every byte not listed is zero, and `+0x1c` is not listed); its `debug` command reads and writes the same 16-bit field ([debug-console.md](debug-console.md)).
 - **Mirror recovery matters.** A record whose primary fails the sum but whose mirror passes is restored from the mirror, so a partly damaged image keeps its previous setting 3; only an image with no valid copy goes to zero.
 
+## Rack, bay and partition on a blank L1
+
+**Established.** A blank or rebuilt image reports **rack 0, bay 0, partition 0**. `nvramGet(1)` (`0x302dc`) is bits 17:8 of the
+little-endian word at record `+0` (rack), `nvramGet(2)` (`0x302fc`) is byte `+2` shifted right 2 (bay), and `nvramGet(14)`
+(`0x30318`) is byte `+0x1f` (partition). The record initialiser stores only `0xa0` at `+0` and nothing at `+1` to `+3` or
+`+0x1f` ([above](#what-a-blank-or-reset-image-holds)). `L1CfgInit` copies rack and bay without substituting a value (`0xa1c1c` to
+`0xa1c34`) and only replaces a partition above `0xfe` with 0 (`0xa1c84` to `0xa1cb0`). Request `0x0003` therefore answers the
+integer 0 and `0x0009` answers 0. A rack and bay are set by the console's brick commands or a configuration event from another
+controller. No part of the type identification sets them.
+
+The program names no IOC4, so the L1 has no view of the clock or RAM on the IOC4's byte bus. Whether an L1 reset keeps them is
+**unknown** from the L1 side.
+
 ## Who changes setting 3
 
 **Established (constant-key call-site scan of the whole program for `nvramSet` and `nvramGet` with key 3; each site read).**
