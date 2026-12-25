@@ -43,10 +43,10 @@ Identification word of the Crossbow, read through each node's Hub at the widget-
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
-| 31:28 | `revision` | established |  |  | Revision of the Crossbow, counting from 1. No cabinet code here reads it. The kernel's Crossbow driver reads it and warns for values 0 and 1 only; the README has the decode. |
-| 27:12 | `part` | established |  |  | Part field. The kernel accepts only zero; the BASEIO PROM also accepts the value in the constant below. The PROM shifts the word right by 12, keeps the low 16 bits and compares the result with zero and with the constant below (BASEIO PROM 6.156); the kernel masks the same field and compares it with zero. |
-| 11:1 | `manufacturer` | established |  |  | Manufacturer identity, zero in the XBridge crossbar's register. No cabinet code reads it. |
-| 0 | `always_one` | established |  |  | Reads as 1, as in the JTAG device identification format. No cabinet code reads it. |
+| 31:28 | `revision` | established |  | XBridge ASIC specification revision 0.5, section 4.3.8 (Crossbow identification register); IRIX 6.5.30 kernel, Crossbow attach routine | Revision of the Crossbow, counting from 1. No cabinet code here reads it. The kernel's Crossbow driver reads it and warns for values 0 and 1 only; the README has the decode. |
+| 27:12 | `part` | established |  | IRIX 6.5.30 kernel, cabinet-node test and Crossbow attach routine; BASEIO PROM 6.156, Crossbow test routine at 0xc000000011c4a84c | Part field. The kernel accepts only zero; the BASEIO PROM also accepts the value in the constant below. The PROM shifts the word right by 12, keeps the low 16 bits and compares the result with zero and with the constant below (BASEIO PROM 6.156); the kernel masks the same field and compares it with zero. |
+| 11:1 | `manufacturer` | established |  | XBridge ASIC specification revision 0.5, section 4.3.8 (Crossbow identification register) | Manufacturer identity, zero in the XBridge crossbar's register. No cabinet code reads it. |
+| 0 | `always_one` | established |  | XBridge ASIC specification revision 0.5, section 4.3.8 (Crossbow identification register) | Reads as 1, as in the JTAG device identification format. No cabinet code reads it. |
 
 ## Constants
 
@@ -55,4 +55,4 @@ Identification word of the Crossbow, read through each node's Hub at the widget-
 | `STATUS_OFFSET` | 0xe00000 | inferred | shipped IRIX kernel and BASEIO PROM images, read by disassembly: established | Offset of the status word within the widget-8 window of the node's Hub I/O window. |
 | `WIDGET0_ID_OFFSET` | 0xe0000004 | inferred | shipped IRIX kernel and BASEIO PROM images, read by disassembly: established | Offset of the Crossbow identification word through the Hub top big I/O window (window 6), the form the IRIX kernel uses. The BASEIO PROM reaches the same word at offset 0x4 through small window 0. Both are one register at widget offset 4. |
 | `XBOW_PART_KERNEL` | 0x0 | inferred | shipped IRIX kernel and BASEIO PROM images, read by disassembly: established | Part field the IRIX kernel accepts as a Crossbow. |
-| `XBOW_PART_PROM` | 0xd000 | established |  | Second part field the BASEIO PROM accepts as a Crossbow. It is the part number of the crossbar built into the XBridge ASIC (XBridge ASIC specification revision 0.5, section 4.3.8; public Linux names it XXBOW_WIDGET_PART_NUM). |
+| `XBOW_PART_PROM` | 0xd000 | established | BASEIO PROM 6.156, Crossbow test routine at 0xc000000011c4a84c (compare at 0xc000000011c4a874); XBridge ASIC specification revision 0.5, section 4.3.8 | Second part field the BASEIO PROM accepts as a Crossbow. It is the part number of the crossbar built into the XBridge ASIC (XBridge ASIC specification revision 0.5, section 4.3.8; public Linux names it XXBOW_WIDGET_PART_NUM). |

@@ -26,6 +26,7 @@ The last word of an entry is 1 when the entry is left out of the command listing
 Which entry sits at which position in each package is in the per-package console units.
 
 Unit `l1_console`, macro prefix `L1C`, register block `ENTRY`.
+Default source: IRIX 6.5.30 l1.bin (L1 1.44.0) console command parser.
 
 Every item has a grade: established, inferred or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
 
@@ -33,11 +34,11 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 
 | Register | Offset | Access | Width | Count | Space | Reset | Grade | Source |
 |---|---|---|---|---|---|---|---|---|
-| `pattern` | 0x0 | r | 32 | 10 |  | unknown | established |  |
-| `handler` | 0x28 | r | 32 |  |  | unknown | established |  |
-| `arg` | 0x2c | r | 32 | 4 |  | unknown | established |  |
-| `help` | 0x3c | r | 32 |  |  | unknown | established |  |
-| `hidden` | 0x40 | r | 32 |  |  | unknown | established |  |
+| `pattern` | 0x0 | r | 32 | 10 |  | unknown | established | IRIX 6.5.30 l1.bin (L1 1.44.0) console command parser |
+| `handler` | 0x28 | r | 32 |  |  | unknown | established | IRIX 6.5.30 l1.bin (L1 1.44.0) console command parser |
+| `arg` | 0x2c | r | 32 | 4 |  | unknown | established | IRIX 6.5.30 l1.bin (L1 1.44.0) console command parser |
+| `help` | 0x3c | r | 32 |  |  | unknown | established | IRIX 6.5.30 l1.bin (L1 1.44.0) console command parser |
+| `hidden` | 0x40 | r | 32 |  |  | unknown | established | IRIX 6.5.30 l1.bin (L1 1.44.0) console command parser |
 
 ### Register `pattern`
 
@@ -59,19 +60,19 @@ Array of 4 registers, stride 4.
 
 | Word | Width | Grade | Source |
 |---|---|---|---|
-| `TOKEN` | 32 | established |  |
+| `TOKEN` | 32 | established | IRIX 6.5.30 l1.bin (L1 1.44.0) console command parser |
 
 ### Word `TOKEN`
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
-| 3:0 | `kind` | established | end=0, number=1, decimal=2, hex=3, octal=4, word=5, rest_of_line=6, port_l1=8, rack_slot=11 |  |  |
+| 3:0 | `kind` | established | end=0, number=1, decimal=2, hex=3, octal=4, word=5, rest_of_line=6, port_l1=8, rack_slot=11 | IRIX 6.5.30 l1.bin (L1 1.44.0) console command parser |  |
 
 ## Constants
 
 | Constant | Value | Grade | Source | Description |
 |---|---|---|---|---|
-| `ENTRY_SIZE` | 0x44 | established |  |  |
-| `ENTRY_WORDS` | 0x11 | established |  |  |
-| `PATTERN_WORDS` | 0xa | established |  |  |
-| `TABLES_MAX` | 0xa | established |  |  |
+| `ENTRY_SIZE` | 0x44 | established | IRIX 6.5.30 l1.bin (L1 1.44.0) console command parser |  |
+| `ENTRY_WORDS` | 0x11 | established | IRIX 6.5.30 l1.bin (L1 1.44.0) console command parser |  |
+| `PATTERN_WORDS` | 0xa | established | IRIX 6.5.30 l1.bin (L1 1.44.0) console command parser |  |
+| `TABLES_MAX` | 0xa | established | IRIX 6.5.30 l1.bin (L1 1.44.0) console command parser |  |

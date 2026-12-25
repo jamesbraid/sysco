@@ -14,6 +14,7 @@ transfer routine takes it as one; the routine is in the kernel, not in the objec
 is inferred.
 
 Unit `elsc_host`, macro prefix `ELSC`.
+Default source: IRIX 6.5.30 elsc.o host driver object.
 
 Every item has a grade: established, inferred or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
 
@@ -21,9 +22,9 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 
 | Constant | Value | Grade | Source | Description |
 |---|---|---|---|---|
-| `MAILBOX_SLAVE` | 0x8 | established |  | established: the argument in the call; 7-bit form inferred |
-| `NVRAM_PAGES` | 0x8 | established |  | established: addresses 0 to 0x7ff |
-| `NVRAM_PAGE_BITS` | 0x7 | established |  | established |
-| `NVRAM_PAGE_LOW_BIT` | 0x8 | established |  | established: address bits 10:8 select the page |
-| `NVRAM_SLAVE_BASE` | 0x50 | established |  | established |
-| `UST_SLAVE` | 0x20 | established |  | established for the call; meaning unknown |
+| `MAILBOX_SLAVE` | 0x8 | established | IRIX 6.5.30 elsc.o host driver object | established: the argument in the call; 7-bit form inferred |
+| `NVRAM_PAGES` | 0x8 | established | IRIX 6.5.30 elsc.o host driver object | established: addresses 0 to 0x7ff |
+| `NVRAM_PAGE_BITS` | 0x7 | established | IRIX 6.5.30 elsc.o host driver object | established |
+| `NVRAM_PAGE_LOW_BIT` | 0x8 | established | IRIX 6.5.30 elsc.o host driver object | established: address bits 10:8 select the page |
+| `NVRAM_SLAVE_BASE` | 0x50 | established | IRIX 6.5.30 elsc.o host driver object | established |
+| `UST_SLAVE` | 0x20 | established | IRIX 6.5.30 elsc.o host driver object | established for the call; meaning unknown |

@@ -8,6 +8,7 @@
 Request codes of the L2 controller partition task image. Codes are unique within the image.
 
 Unit `l2_partition_requests`, macro prefix `L2P`.
+Default source: L2 1.44.0 partition task image (l2part).
 
 Every item has a grade: established, inferred or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
 
@@ -15,10 +16,10 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 
 | Word | Width | Grade | Source |
 |---|---|---|---|
-| `CMD` | 32 | established |  |
+| `CMD` | 32 | established | L2 1.44.0 partition task image (l2part) |
 
 ### Word `CMD`
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
-| 15:0 | `code` | established | partition_for_brick=1, partition_environment=2, database_get=3, database_time=4, database_set=5, mode_set=6, park_request=7, release_parked=8 |  |  |
+| 15:0 | `code` | established | partition_for_brick=1, partition_environment=2, database_get=3, database_time=4, database_set=5, mode_set=6, park_request=7, release_parked=8 | L2 1.44.0 partition task image (l2part) |  |

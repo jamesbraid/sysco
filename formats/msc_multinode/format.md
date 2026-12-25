@@ -15,6 +15,7 @@ base are unverified. The two family codes agree with the published 1-Wire family
 here.
 
 Unit `msc_multinode`, macro prefix `MSCMN`.
+Default source: IRIX 6.5.7 IP27 PROM master election and console code and kernel system-controller driver; no image address recorded; not re-read in this check.
 
 Every item has a grade: established, inferred or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
 
@@ -22,8 +23,8 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 
 | Constant | Value | Grade | Source | Description |
 |---|---|---|---|---|
-| `MODULE_RECORD_FAMILY` | 0x9 | inferred |  | two-wire device family of the hub-side module manufacturing record, enumerated on the node-local hub bus |
-| `NI_SCRATCH_IDENTITY` | 0x0 | inferred |  | hub network-interface scratch register 0: board identity (NIC) and partition id, written first thing at power-on |
-| `NI_SCRATCH_STATUS` | 0x1 | inferred |  | hub network-interface scratch register 1: node identity and status fields; the node number is added after arbitration |
-| `NODE_RECORD_FAMILY` | 0xb | inferred |  | two-wire device family of the node and PIMM record, enumerated on the same node-local hub bus as the module record |
-| `SLICE_LETTER_BASE` | 0x41 | inferred |  | console line letter for CPU slice 0 within a node; slice n prints this value plus n; the letter does not identify the node or module |
+| `MODULE_RECORD_FAMILY` | 0x9 | inferred | IRIX 6.5.7 IP27 PROM master election and console code and kernel system-controller driver; no image address recorded; not re-read in this check | two-wire device family of the hub-side module manufacturing record, enumerated on the node-local hub bus |
+| `NI_SCRATCH_IDENTITY` | 0x0 | inferred | IRIX 6.5.7 IP27 PROM master election and console code and kernel system-controller driver; no image address recorded; not re-read in this check | hub network-interface scratch register 0: board identity (NIC) and partition id, written first thing at power-on |
+| `NI_SCRATCH_STATUS` | 0x1 | inferred | IRIX 6.5.7 IP27 PROM master election and console code and kernel system-controller driver; no image address recorded; not re-read in this check | hub network-interface scratch register 1: node identity and status fields; the node number is added after arbitration |
+| `NODE_RECORD_FAMILY` | 0xb | inferred | IRIX 6.5.7 IP27 PROM master election and console code and kernel system-controller driver; no image address recorded; not re-read in this check | two-wire device family of the node and PIMM record, enumerated on the same node-local hub bus as the module record |
+| `SLICE_LETTER_BASE` | 0x41 | inferred | IRIX 6.5.7 IP27 PROM master election and console code and kernel system-controller driver; no image address recorded; not re-read in this check | console line letter for CPU slice 0 within a node; slice n prints this value plus n; the letter does not identify the node or module |
