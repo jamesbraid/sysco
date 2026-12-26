@@ -40,14 +40,14 @@ The node's `version` probe uses the destination word `0x1ffff003`. **Established
 
 ## Event clear `0x100a`
 
-Established (`0xffe3df54`, same as the sn2-prom-link page): no reply; the event word becomes -1 and setting `0x13` is cleared. The node sends it only on the type `l` power-down path, which no Altix 350 letter reaches.
+Established (`0xffe3df54`, same as the sn2-prom-link page): the event word becomes -1 and setting `0x13` is cleared, and the reply is status 0. The node sends it on the power-down path, which SAL 4.20 takes on every brick and SAL 4.43 and later only on type `l` ([sn2-power-down.md](sn2-power-down.md)).
 
 ## What an emulated L1 needs
 
 - `0x200e`: status 0, six integers, four-digit year first, host UTC (setting 72 is the zone offset; zero unless set; its default was not read).
 - `0x200d`: status 0 and no other effect (ColdFire `O`).
-- `0x0000` text `version` to `0x0ffff003`: the handler `0xffe4c01c` was not read. To `0x1ffff003` (what the PROM sends): an error status, never 0. Text `* rst`: any reply frame, then reset the machine; `p <n> rst` is only sent when the probe saw status 0. Text `* pwr d` or `p <n> pwr d` is never sent for the letters `f` and `o`.
-- `0x100a`: no reply.
+- `0x0000` text `version` to `0x0ffff003`: the handler `0xffe4c01c` was not read. To `0x1ffff003` (what the PROM sends): an error status, never 0. Text `* rst`: any reply frame, then reset the machine; `p <n> rst` is only sent when the probe saw status 0. Text `* pwr d` or `p <n> pwr d` is not sent for the letters `f` and `o` by SAL 4.43 and later; older PROMs send it.
+- `0x100a`: status 0.
 
 ## Not read
 
