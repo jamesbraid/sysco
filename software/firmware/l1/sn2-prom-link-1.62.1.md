@@ -316,6 +316,31 @@ The request carries four ints: device id (argument 1), selector (2), byte offset
 
 **The PROM's I/O-discovery read (device id 98).** SAL_B asks `0x0006` with the integers 98, 2, 0 and 64 once per PIC widget when the type letter it holds is `o`, and then at offsets 64, 128 and so on while the bytes-left integer is not 0 (the chips repository, `software/firmware/snprom/l1-requests.md`, "Request `0x0006` in I/O discovery"). In this program id 98 is table entry 18 (RISER), selector 2 its board information area. A present, parsed record gives status 0, the bytes left and the raw bytes; a clear presence flag gives -104; a present flag whose boot-time read of the EEPROM header failed gives -107. The PROM treats any negative status as "no EEPROM info" and carries on; only silence is fatal for it. Established for the handler. An `F` L1 holds type `f` in the PROM, which asks for id 1, so this id-98 path is reached only by an L1 that reports `O`.
 
+## A router brick's L1 and the requests from the router mailbox
+
+Which requests a NUMAlink 4 router's controller must answer. L1 side: the ARM `l1` program of 1.62.1 (SHA-256
+`22cb62871e447a394acbd662f4f49f3146580afec93839953b37a5354545bfc5`, package 4 of `l1-1.62.1.bin`,
+`b4b5634949a93f05ad6eb24462e6cd7f10104dd42ff5c2ae8616dd5d87697790`; 1.60.3's `L1ReqIRouter` is byte-identical). PROM side:
+the chips repository, `software/firmware/snprom/numalink-neighbours.md`.
+
+- **Brick type.** A board record named `NL4_RTR` gives type `D` ([arm-brick-identity-1.62.1.md](arm-brick-identity-1.62.1.md));
+  of the 1.62.1 packages only the two ARM ones serve `D`. That the Altix 350 router brick is this type is inferred. The
+  SHub 1 PROM stores a `d` answer as `r`.
+- **Path in.** `NL4R_SysComInt` (`0x37d80`) calls `SysComJTagReadReady` (`0xc1650`), which calls `JTAG_UART_read`
+  (`0xc182c`) and `PPPDecode` (`0xc19ac`) (established). That the decoded frame reaches the same `L1ReqIRouter` (`0xc8388`)
+  as a node's UART frame is inferred from the shared codec.
+- **Requests.** The PROM sends a router `0x0003`, `0x0013` and `0x000e` and never `0x100b`.
+
+| Code | Must answer | Status 0 reply for type `D` | Grade |
+|---|---|---|---|
+| `0x0003` | yes | two integers: `rack << 6 \| bay`, then `D` | established (handler `0xc8bb8`) |
+| `0x0013` | yes | two integers: 0, then `D` | established for the branch (`0xca2f8`); that `D` has one slot is inferred |
+| `0x000e` | yes | one integer: the slab | established (handler `0xca214`; `SysComGetSlab` `0xc1084` to `0xc10bc` gives tag / 32 for `D`); 0 on a one-router brick is inferred |
+| `0x100b` | not sent; the handler (`0xcb474`) would send nothing | | established |
+
+The frame is the one in [the reply frame on the wire](#what-the-arm-l1-sends-back-for-the-nodes-early-requests-l1-1621-opus-tio-and-ip57-personality):
+`0x20 | subchannel`, status, argument count, arguments.
+
 ## The 0x100b reply
 
 The question: the node firmware sends `0x100b` as its first request and waits for a reply frame; does the real L1 answer it? **Answer: no frame of any kind comes back (established), so the node's wait for it times out (established). After the timeout the boot processor parks; the node does not carry on (see [Resolution](#resolution-of-the-0x100b-conflict)).** The L1 sends nothing, and the node does wait.
