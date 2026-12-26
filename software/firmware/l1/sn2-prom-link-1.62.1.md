@@ -341,6 +341,44 @@ the chips repository, `software/firmware/snprom/numalink-neighbours.md`.
 The frame is the one in [the reply frame on the wire](#what-the-arm-l1-sends-back-for-the-nodes-early-requests-l1-1621-opus-tio-and-ip57-personality):
 `0x20 | subchannel`, status, argument count, arguments.
 
+### The router blades of an Altix 4700 or 450
+
+An IRU's router blades have no controller of their own. The IRU's L1 answers for them: its router blade driver adds one
+system-controller channel for each NL4 router on the blade with `SysComAdd` (the 4700's blade, `0x5452c`: two, devices
+`0x600` and `0x601`; the 450's, call at `0x5e0f8`: one; established). That a mailbox request on those channels reaches
+the same `L1ReqIRouter` as a node's is inferred, as for the router brick above. So the two type requests give different
+letters. Read in the same `l1` program (package 4 of the 1.62.1 container, which is byte-identical to the `l1.bin` of
+CD-IST 3.24's `snxsc_firmware` 1.62.1), with Capstone and Ghidra.
+
+| IRU | `0x0003` second integer (the L1's own type) | `0x0013` integers for a router blade |
+|---|---|---|
+| Altix 4700, ten blade slots | `.` (`0x2e`) | router slot 10 or 11, then `D` (`0x44`) |
+| Altix 450, five blade slots | `}` (`0x7d`) | router slot 5 or 6, then `D` |
+
+- **The enclosure letter (established).** `brickInit` (`0x31c40`) stores `.` for a board record beginning `DUAL_NL4R`
+  (`0x323bc` to `0x323dc`) or `FAN_CTRL` (`0x320a4` to `0x320c4`), and `}` for `1955_NL4R` (`0x323e8` to `0x32408`) or
+  `1955_FAN_CTRL` (`0x320d0` to `0x320f0`); it logs them as the `191010` and `1955` chassis (`0x326f0`, `0x326fc`). The
+  `0x0003` block (`0xc8bb8`) sends the `brickGetType` byte read on entry (`0xc83b4`); the only change is `=` to `#`.
+- **Which chassis is which machine (inferred, strongly).** The `191010` slot set-up (`0x55538`) makes twelve slots, ten
+  blades then `ROUTER LEFT` and `ROUTER RIGHT` (table `0x1ae574`), the 4700's IRU (007-4823-001 p.50). The `1955`
+  set-up (`0x5eae0`) makes seven, five blades and the two routers (table `0x1afdcc`), the 450's 5U IRU. No record from a
+  real IRU is held.
+- **The router blade's letter (established).** `0x0013` for an L1 of type `,` `}` `.` `$` takes the blade path
+  (`0xca2f8` to `0xca4e4`): it sends the slot, then the halfword at `+0x12` of the blade's driver record if that is not
+  zero, else the board code at `+0x10`. The record of `DUAL_NL4R` (`0x1ae4e4`, "Dual Router board (191010 chassis)") and
+  of `1955_NL4R` (`0x1afd3c`, "Router board (1955 chassis)") hold `0x0044` at `+0x12`; compute and I/O blades hold 0
+  there. A blade that fails `bladeCheckState` gets `-106`. That the slot integer is the table index above is inferred.
+- **The other router types (established).** A board record `NL4_RTR` makes a stand-alone router brick's L1 type `D`
+  (`0x31f9c` to `0x31fbc`), and `SNOOPDOG` type `S`, the other NL4 router personality (`0x3204c` to `0x3206c`). A
+  `DROUTER_L1` or `DROUTER` record makes the dense router's L1 type `-`, and its router boards answer `D` to `0x0013`
+  (record `0x1afac8`). The NL3 R-brick's `R` belongs to the ColdFire packages ([sn2-brick-packages.md](sn2-brick-packages.md)).
+- **Why `c` appears in names (established).** `brickTypeToChar` (`0x111778`) folds `.`, `,` and `}` to `c` for a
+  formatted brick name such as `001c07` (callers `0x9eefc`, `0xe1f64`, `0xeb850`), and `D` and `-` to `r`. The `0x0003`
+  reply does not go through it, so an IRU's L1 does not send `c`.
+
+What the SHub 2 PROM does with these replies is in the chips repository,
+`software/firmware/snprom/numalink-neighbours.md`.
+
 ## The 0x100b reply
 
 The question: the node firmware sends `0x100b` as its first request and waits for a reply frame; does the real L1 answer it? **Answer: no frame of any kind comes back (established), so the node's wait for it times out (established). After the timeout the boot processor parks; the node does not carry on (see [Resolution](#resolution-of-the-0x100b-conflict)).** The L1 sends nothing, and the node does wait.
